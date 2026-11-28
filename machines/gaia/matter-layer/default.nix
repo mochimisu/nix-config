@@ -13,7 +13,13 @@
   };
   matterLayerBindings = builtins.fromJSON (builtins.readFile ./bindings.json);
   moduleCompatibleBindings = lib.mapAttrs (_: binding: builtins.removeAttrs binding ["unique_id" "unique_id_env"]) matterLayerBindings;
-  matterLayerPackage = inputs.matter-layer.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  matterLayerPackage = inputs.matter-layer.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (prev: {
+    # Matter Server uses error_code = 0 for an unknown error, including aborted commands.
+    postPatch = (prev.postPatch or "") + ''
+      substituteInPlace src/providers/matter/provider.ts \
+        --replace-fail 'if (message.error_code || message.error)' 'if ("error_code" in message || message.error)'
+    '';
+  });
   matterLayerStart = pkgs.writeShellScript "matter-layer-with-dev-live-lock" ''
     for _ in $(${pkgs.coreutils}/bin/seq 1 60); do
       if ${pkgs.bash}/bin/bash -c 'exec 3<>/dev/tcp/127.0.0.1/${matterWsPort}' 2>/dev/null; then
