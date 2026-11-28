@@ -60,9 +60,17 @@ If a BILRESA remote answers `ping_node` or Identify but button events arrive min
 matter-health | head
 ```
 
-or a direct `server_info` websocket call; it should not report the old floating `stable` image's `matter-server/0.6.4` build. After reviewing and deploying a new pinned image, restart `podman-matter-server.service`, run `matterjs-set-thread-dataset.service`, restart `matter-layer.service`, then watch `journalctl -u podman-matter-server.service` for `Replacing subscription to @1:2ec` and delayed `node_id: 748` Switch events.
+or read the server's opening WebSocket message on `ws://127.0.0.1:5580/ws` to verify the running SDK. Watch the controller journal for subscription replacements and timestamped Switch events.
 
-## Immutable image reference (2026-10-14)
+## Controller update and rollback
 
 The module now selects `gaia.homeAssistant.matterjs.image`, defaulting to the digest
 in `../container-images.nix`, with `pull = "missing"`. See `docs/pins.md` at the repository root for updates.
+
+Matter Server 1.6.1 adds recovery when an established subscription loses a report chunk or an eligible final acknowledgment. A switch that never answers the initial bootstrap read fails earlier. [SDK release notes](https://github.com/matter-js/matter.js/blob/v0.18.1/CHANGELOG.md).
+
+1. Before maintenance, record `matter-health` and the active system generation. Pre-pull the candidate digest into the system Podman store. Compare the generated Matter unit and launcher to their active versions. For a controller-only trial, the launcher should differ only by the image digest.
+2. Stop `podman-matter-server.service` and take a protected local cold backup of the entire `/earth/home-assistant/matterjs-server` directory, preserving ownership and modes. Do this before the candidate opens the data. Matter events and commands through Gaia pause while the controller is stopped.
+3. For the trial, use a runtime systemd drop-in for that unit to clear `ExecStart` and set it to the verified Nix-built candidate launcher. Reload systemd and start the controller. Its existing dependencies handle Thread credential seeding. Retain the candidate store path for the trial.
+4. Check the WebSocket greeting, registered-node count, Thread credential flag and `matter-health`. Compare fresh shower and bathtub reports, Front Door’s next natural retry, and report acknowledgment errors over comparable windows. Node availability can take time to settle. Once validated, deploy the reviewed pin through the normal NixOS generation and remove the trial drop-in.
+5. To roll back the trial, stop the controller, move its candidate data aside, restore the cold backup, remove only the trial drop-in and reload systemd. Start the controller with its previous launcher and check its version, node count and fresh reports.

@@ -29,14 +29,15 @@ Matter.js uses the `gaia.homeAssistant.matterjs.image` option. OTBR's recovery
 scripts use the same configured image reference for their ancestor filters.
 Matter.js no longer pulls a floating tag on each restart.
 
-Registry manifests were fetched on 2026-10-14 through the authenticated public
-registry APIs and the linux/amd64 child manifests inspected:
+The registry index and linux/amd64 manifests were checked on November 28 for Matter.js and October 14 for the other images (2026).
 
 | Image | Manifest/index digest | amd64 config/image ID | Deployment comparison |
 | --- | --- | --- | --- |
-| Matter.js | `54232d0d3e7dff5a54759469d2753399270412b4c30c55b31750a4595e4cb236` | `a0e4feb33520b3ea1924c246914c84edcce3cf5bebb31855bc8dfff4aad451bc` | Matches Gaia's October 12 pull event |
+| Matter.js 1.6.1 | `5591f9f65926ca4b13b34cfd9c9888cb9d9ee9f147fe0b04c8e025cbeeee0eb7` | `e0c80a6a58ca8a44fe3ffbd05137f1308a11a414ccf4a8f297fc88a7632322f4` | Official stable release, Matter.js 0.18.1. Tested in an isolated rootless container. |
 | KOReader sync | `bb3f13615365703315a43b9059f65e71e876440f867e23a42bf27f2fa18264e1` | `d8449a32a7f08c839e9edde34aa2b1715022b0743e3ea7870761d9873eb656f7` | Matches Gaia's October 12 pull event |
 | OTBR | `0010a108f54d352e293ea352e58a10a0831dcf7595e5eb598f4162b6267f28d1` | `3c9b07ad03c544b721f6f63fd1bc6f5f2e6c58398b3837f6ef57d7ccabac84f2` | **Update**: recent Gaia pull events show `fe1fc0ad…`; registry latest was published October 13 |
+
+The previous Matter Server 1.4.0 index was `54232d0d3e7dff5a54759469d2753399270412b4c30c55b31750a4595e4cb236`. Keep its matching controller data backup for rollback. [Matter Server 1.6.1 release notes](https://github.com/matter-js/matterjs-server/blob/v1.6.1/CHANGELOG.md).
 
 These are source pins, not a claim of runtime verification. The OTBR update must
 be verified for radio attachment and Matter/Thread reports after activation.
