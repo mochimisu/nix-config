@@ -54,7 +54,7 @@ in {
     };
   };
   systemd.timers.matter-pantry-route-recovery = {
-    wantedBy = ["timers.target"];
+    # Kept for manual rollback. The fleet timer also manages the pantry.
     timerConfig = {
       OnActiveSec = "1min";
       OnUnitInactiveSec = "4min";

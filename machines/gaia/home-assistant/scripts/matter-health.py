@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import asyncio
 import base64
 import json
@@ -39,6 +40,10 @@ async def _call(ws, message_id: str, command: str, args: dict | None = None) -> 
 
 
 async def _run() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--offline-thread-count", action="store_true",
+                        help="Print the unavailable count for paired nodes with a Thread interface or diagnostics.")
+    args = parser.parse_args()
     ws_url = os.getenv("MATTER_WS_URL", WS_URL_DEFAULT)
 
     async with websockets.connect(ws_url, max_size=None) as ws:
@@ -50,7 +55,21 @@ async def _run() -> int:
             print(f"start_listening failed: {details}", file=sys.stderr)
             return 1
 
-        nodes = start.get("result") or []
+        nodes = start.get("result")
+        if not isinstance(nodes, list):
+            print("Matter server returned no node inventory", file=sys.stderr)
+            return 1
+        if args.offline_thread_count:
+            thread = []
+            for n in nodes:
+                attrs = n.get("attributes") or {}
+                if "0/53/1" in attrs or any(i.get("7") == 4 for i in attrs.get("0/51/0") or []):
+                    thread.append(n)
+            if not thread or any(not isinstance(n.get("available"), bool) for n in thread):
+                print("Matter Thread availability is unknown", file=sys.stderr)
+                return 1
+            print(sum(not n["available"] for n in thread))
+            return 0
         print("node_id\tavailable\tlabel\tmac\tvendor\tproduct")
 
         for node in sorted(nodes, key=lambda n: n.get("node_id", 0)):

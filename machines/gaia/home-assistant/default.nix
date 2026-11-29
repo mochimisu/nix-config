@@ -50,6 +50,7 @@ in {
     ./matterjs.nix
     ./remote-actions.nix
     ./pantry-route.nix
+    ./device-route.nix
     ./presence-actions.nix
     ./pairings.nix
   ];
