@@ -1,0 +1,16 @@
+--- NetworkClient.js
++++ NetworkClient.js
+@@ -142,6 +142,13 @@
+         }
+       }
+     };
++    // Gaia's bedroom sensor repeatedly loses the fragmented subscription request.
++    // Let this peer return current values for all default paths. Matter.js applies
++    // this flag on both the bootstrap read and refreshed subscription attempts.
++    const peerAddress = this.#node.state.commissioning.peerAddress;
++    if (peerAddress?.fabricIndex === 1 && peerAddress.nodeId === 715n) {
++      request.includeKnownVersions = true;
++    }
+     this.internal.subscriptionOwner = owner;
+     let subscription;
+     try {

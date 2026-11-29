@@ -48,6 +48,7 @@ in {
   imports = [
     ./devices.nix
     ./matterjs.nix
+    ./bedroom-subscription.nix
     ./remote-actions.nix
     ./pantry-route.nix
     ./device-route.nix
