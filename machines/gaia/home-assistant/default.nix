@@ -49,6 +49,7 @@ in {
     ./devices.nix
     ./matterjs.nix
     ./remote-actions.nix
+    ./pantry-route.nix
     ./presence-actions.nix
     ./pairings.nix
   ];
