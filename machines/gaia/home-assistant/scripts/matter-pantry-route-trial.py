@@ -35,6 +35,12 @@ def routes(*args):
     return json.loads(subprocess.check_output(["ip", "-j", "-6", "route", *args]))
 
 
+def trial_route_present(host, source):
+    return any(r.get("dev") == "wpan0" and r.get("metric") == 91
+               and r.get("protocol") == "static" and r.get("prefsrc") == source
+               for r in routes("show", "exact", host))
+
+
 def subscription_evidence(node_id, since):
     # Keep controller message headers on Gaia; return only the two evidence flags.
     answer = subprocess.run(
@@ -47,7 +53,9 @@ def subscription_evidence(node_id, since):
         header = re.sub(r"\x1b\[[0-9;]*m", "", raw).split("payload:", 1)[0]
         if "Message «" in header and "I/SubscribeResponse" in header:
             established = True
-        if established and "Message »" in header and "I/StatusResponse" in header and "subId:" in header and "empty" not in header:
+        if ("Message »" in header and "I/StatusResponse" in header and "subId:" in header
+                and re.search(r"\bstatus: Success\b", header) and re.search(r"\b(?:attr|ev):", header)
+                and "empty" not in header):
             report = True
     return established, report
 
@@ -111,6 +119,7 @@ async def trial():
     metric = RECOVERY_METRIC if options.recover_if_offline else 91
     selector = [host, "dev", "wpan0", "metric", str(metric), "proto", "static"]
     ip_route = [*sudo, which("ip"), "-6", "route"]
+    since = time.time()
     subprocess.run([*ip_route, "change" if renew else "add", *selector,
                     "src", source, "expires", "600"], check=True)
     entries = routes("show", "exact", host)
@@ -122,11 +131,10 @@ async def trial():
     if options.recover_if_offline:
         return
     started = time.monotonic()
-    since = time.time()
     available = established = report = False
     while time.monotonic() - started < 570:
         await asyncio.sleep(10)
-        if not routes("show", "exact", host):
+        if not trial_route_present(host, source):
             break
         try:
             available = (await request("get_node", args)).get("available") is True
@@ -137,7 +145,7 @@ async def trial():
             if established and report:
                 break
     try:
-        if routes("get", dest)[0]["dev"] == "wpan0":
+        if trial_route_present(host, source) and routes("get", dest)[0]["dev"] == "wpan0":
             result = await request("read_attribute", {**args, "attribute_path": "0/40/5"}, timeout=20)
             print(f"Authenticated {label} read:", "confirmed" if result.get("0/40/5") == label else "unconfirmed", flush=True)
     except (TimeoutError, RuntimeError, OSError):
@@ -146,7 +154,15 @@ async def trial():
     print("Controller availability:", available, "new subscription:", established,
           "fresh nonempty subscription report acknowledged:", report, flush=True)
     await asyncio.sleep(max(0, 604 - (time.monotonic() - started)))
-    print("Trial route expired:", not routes("show", "exact", host), flush=True)
+    # Kernel removal can lag expiry. Another service can also acquire its own
+    # lease for this host after expiry. Observe only the trial's route.
+    deadline = time.monotonic() + 60
+    while trial_route_present(host, source):
+        if time.monotonic() >= deadline:
+            print("Trial route still listed after expiry deadline; removal unconfirmed.", flush=True)
+            return
+        await asyncio.sleep(2)
+    print("Trial route expired: True", flush=True)
 
 
 if __name__ == "__main__":
