@@ -15,6 +15,7 @@ import websockets
 
 SWITCHES = {"pantry": (701, "Pantry Light"), "bathroom": (630, "MBR Bathroom Main")}
 WS = "ws://127.0.0.1:5580/ws"
+RECOVERY_METRIC = 42701
 
 
 async def request(command, args, timeout=10):
@@ -69,7 +70,8 @@ async def trial():
     if (attrs.get("0/40/5"), attrs.get("0/40/1"), attrs.get("0/40/3")) != (label, "Inovelli", "VTM31-SN"):
         raise RuntimeError("Switch identity does not match the trial")
     if options.recover_if_offline and node.get("available") is not False:
-        return
+        if not any(r.get("metric") == RECOVERY_METRIC for r in routes("show", "dev", "wpan0")):
+            return
     local = [ipaddress.IPv6Network(r["dst"]) for r in routes("show", "dev", "wpan0")
              if r.get("dst", "").startswith("fd") and r["dst"].endswith("/64")]
     advertised = await request("get_node_ip_addresses", {**args, "prefer_cache": True})
@@ -79,11 +81,15 @@ async def trial():
         raise RuntimeError("Cannot identify one switch address on the local Thread prefix")
     dest = str(candidates.pop())
     host = dest + "/128"
-    if routes("show", "exact", host):
+    entries = routes("show", "exact", host)
+    renew = (options.recover_if_offline and len(entries) == 1 and entries[0].get("dev") == "wpan0"
+             and entries[0].get("metric") == RECOVERY_METRIC and entries[0].get("protocol") == "static"
+             and "expires" in entries[0])
+    if entries and not renew:
         if options.recover_if_offline:
             return
         raise RuntimeError("An exact route already exists; leaving it in place")
-    if routes("get", dest)[0]["dev"] != "enp5s0":
+    if not renew and routes("get", dest)[0]["dev"] != "enp5s0":
         raise RuntimeError("Switch is no longer using the Ethernet path")
     source = routes("get", dest, "oif", "wpan0")[0]["prefsrc"]
     if not any(ipaddress.IPv6Address(source) in network and ipaddress.IPv6Address(dest) in network for network in local):
@@ -94,18 +100,23 @@ async def trial():
     if options.recover_if_offline:
         ping = ["ping", "-6", "-n", "-c", "1", "-W", "3"]
         # Exit 1 means no reply. A failed probe program must not authorize a route.
-        if subprocess.run([*ping, dest], stdout=subprocess.DEVNULL).returncode != 1:
+        normal_path = ["-I", "enp5s0"] if renew else []
+        if subprocess.run([*ping, *normal_path, dest], stdout=subprocess.DEVNULL).returncode != 1:
             return
         if subprocess.run([*ping, "-I", "wpan0", dest], stdout=subprocess.DEVNULL).returncode != 0:
             return
-        if (await request("get_node", args)).get("available") is not False:
+        if not renew and (await request("get_node", args)).get("available") is not False:
             return
     sudo = [] if os.geteuid() == 0 else ["/run/wrappers/bin/sudo", *([] if sys.stdin.isatty() else ["-n"]), "--"]
-    subprocess.run([*sudo, which("ip"), "-6", "route", "add", host, "dev", "wpan0",
-                    "src", source, "metric", "91", "expires", "600"], check=True)
+    metric = RECOVERY_METRIC if options.recover_if_offline else 91
+    selector = [host, "dev", "wpan0", "metric", str(metric), "proto", "static"]
+    ip_route = [*sudo, which("ip"), "-6", "route"]
+    subprocess.run([*ip_route, "change" if renew else "add", *selector,
+                    "src", source, "expires", "600"], check=True)
     entries = routes("show", "exact", host)
-    if not any(r.get("dev") == "wpan0" and 0 < float(r.get("expires", 0)) <= 600 for r in entries):
-        subprocess.run([*sudo, which("ip"), "-6", "route", "del", host, "dev", "wpan0", "metric", "91"], check=True)
+    if not any(r.get("dev") == "wpan0" and r.get("metric") == metric
+               and 0 < float(r.get("expires", 0)) <= 600 for r in entries):
+        subprocess.run([*ip_route, "del", *selector], check=True)
         raise RuntimeError("Kernel expiry was not confirmed; trial route removed")
     print(f"{label} route active for ten minutes.", flush=True)
     if options.recover_if_offline:
