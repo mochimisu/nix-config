@@ -9,6 +9,14 @@
   };
 in {
   system.build.matter-pantry-route-trial = pantryRouteTool;
+  system.build.matter-bedroom-route-trial = pkgs.writeShellApplication {
+    name = "matter-bedroom-route-trial";
+    runtimeInputs = [pkgs.iproute2 pkgs.systemd];
+    text = ''
+      exec ${pythonEnv}/bin/python3 -I ${./scripts/matter-bedroom-route-trial.py} \
+        ${./scripts/matter-device-route-recovery.py} ${./scripts/matter-pantry-route-trial.py} "$@"
+    '';
+  };
 
   # Activate just these units pending the next normal NixOS switch. The runtime
   # roots keep their store paths alive until reboot, including between runs.
