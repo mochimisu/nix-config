@@ -1,4 +1,4 @@
-{
+{pkgs, ...}: {
   services.aerospace = {
     enable  = true;                   # toggles all launchd glue
     settings = {
@@ -11,6 +11,7 @@
       on-focus-changed = ["move-mouse window-lazy-center"];
 
       mode.main.binding = {
+        "alt-q" = "exec-and-forget /usr/bin/open -n ${pkgs.kitty}/Applications/kitty.app --args --single-instance"; # Dvorak apostrophe
 
         ## layout toggles
         "alt-m"        = "enable toggle";                    # suspend tiling
