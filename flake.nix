@@ -182,6 +182,26 @@
     };
 
     darwinConfigurations = {
+      m2-air = nix-darwin.lib.darwinSystem {
+        system = "aarch64-darwin";
+        specialArgs = {inherit inputs;};
+        modules = [
+          ./vars.nix
+          ./machines/m2-air/configuration.nix
+          home-manager.darwinModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "before-m2-air";
+            home-manager.extraSpecialArgs = {inherit inputs;};
+            home-manager.users.brandonwang.imports = [
+              inputs.catppuccin.homeModules.catppuccin
+              self.homeModules.home
+              ./machines/m2-air/home
+            ];
+          }
+        ];
+      };
       oai-dev = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         modules = [
