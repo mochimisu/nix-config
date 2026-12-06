@@ -65,7 +65,23 @@
     { name = "seahorse"; package = seahorse; }
     { name = "pulseaudio"; package = pulseaudio; }
     { name = "chatgpt"; package = (pkgs.callPackage ./pkgs/chatgpt/package.nix {}); }
-    { name = "discord"; package = discord; }
+    {
+      name = "discord";
+      package =
+        if stdenv.hostPlatform.isLinux && discord.version == "1.0.171" then
+          discord.override {
+            unwrappedDiscord = discord.unwrappedDiscord.overrideAttrs (old: {
+              # This bootstrap reads localModulesRoot to register distro-provided modules.
+              postInstall = old.postInstall + ''
+                info="$out/opt/Discord/resources/build_info.json"
+                ${lib.getExe jq} --arg root "$out/opt/Discord/modules" \
+                  '.localModulesRoot = $root' "$info" > "$info.tmp"
+                mv "$info.tmp" "$info"
+              '';
+            });
+          }
+        else discord;
+    }
     { name = "proton-pass"; package = proton-pass; }
     { name = "caprine"; package = caprine; }
     { name = "vlc"; package = vlc; }
