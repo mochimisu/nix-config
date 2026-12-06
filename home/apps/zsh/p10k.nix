@@ -2,7 +2,7 @@
   programs.zsh.zplug.plugins = [
     {
       name = "romkatv/powerlevel10k";
-      tags = [ as:theme depth:1 ];
+      tags = ["as:theme" "depth:1"];
     }
   ];
 

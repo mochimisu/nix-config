@@ -19,6 +19,8 @@
 - Store secrets (tokens, passwords, API keys) in `.AGENTS.LOCAL.md` only and keep it out of git.
 
 ### Maintenance
+
+- Runtime secret paths passed to systemd must be quoted strings, not Nix path literals. In particular, keep Gaia's `services.matter-layer.environmentFile = "/etc/secret/matter-reconcile.env"`; an unquoted path fails pure evaluation and can copy secrets into the store under impure evaluation.
 - `python3 scripts/validate.py` evaluates every NixOS, Home Manager, Darwin and package output without lock updates or activation. ARM import-from-derivation dependencies require an ARM builder/native runner; failed targets are reported, never skipped.
 - `vars.nix` declares typed shared policy. Add options there rather than adding arbitrary `variables` keys.
 - `mkNixosHost` in `flake.nix` shares wiring; host role imports stay explicit. Keep the shared application catalog and NixOS/Home Manager desktop boundary.
@@ -114,3 +116,5 @@
 - wvkbd 0.21 moved motion-key lookup ahead of the swipe branch; `overlays/wvkbd-nodrag.patch` must match that body while preserving disabled drag/popups and single-touch handling. Gaia Matter Layer `environmentFile` must remain a quoted runtime path, never a Nix path literal (pure evaluation rejects/imports the secret path).
 
 - Avante 0.4.8 needs system AWS-LC and Oniguruma with the current Rust setup hook. `home/apps/nixvim/plugins/avante.nix` adds them to its native library through a scoped package override; remove when upstream declares both dependencies.
+
+- Shared headless dot execution is declared by `home/dot-executor.nix` (`services.dot-executor`) and packaged in `pkgs/dot-executor/` for x86-64 and ARM Linux. Gaia opts in through `machines/gaia/home/dot-executor.nix`; other hosts require their own approved identity and private login. Preserve the existing granted environment ID and keep writable login state outside Git/store. Do not run the GUI and headless service against the same ID concurrently. Use only scoped user-unit activation when the host checkout has unrelated changes; retain `home-manager-files` ownership links and GC roots. See `docs/dot-executor.md` for setup and service-name migration; `docs/gaia-dot-executor.md` retains historical verification and rollback.

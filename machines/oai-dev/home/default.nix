@@ -7,6 +7,7 @@
   imports = [
     ./fastfetch.nix
     ./mac-apps.nix
+    ./shortcuts.nix
   ];
 
   home.packages = with pkgs; [
@@ -77,8 +78,22 @@
   #   enable = true;
   #   flavor = "mocha";
   # };
+  # Override the shared cdx flags on this host only (cdxr inherits this alias).
+  programs.zsh.shellAliases.cdx = lib.mkForce "codex";
+  programs.zsh.sessionVariables = lib.mkForce {};
+  programs.zsh.profileExtra = ''
+    if [[ -x /opt/homebrew/bin/brew ]]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    fi
+
+    if [[ -r ~/.zprofile-local ]]; then
+      source ~/.zprofile-local
+    fi
+  '';
   programs.zsh.envExtra = ''
-    source ~/.zshenv-local
+    if [[ -r ~/.zshenv-local ]]; then
+      source ~/.zshenv-local
+    fi
   '';
 
   # Prefer kitty on macOS for this machine.
