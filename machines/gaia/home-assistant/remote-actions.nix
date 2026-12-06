@@ -63,6 +63,8 @@
     '';
   };
 in {
+  systemd.services.matter-thread-watchdog.path = [matterHealthTool];
+
   environment.systemPackages = [
     matterKeepaliveTool
     matterEventsTool

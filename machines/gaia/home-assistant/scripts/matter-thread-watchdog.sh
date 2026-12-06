@@ -69,7 +69,8 @@ thread_fast_ctl_response() {
 
 thread_fast_recover() (
   local run_dir="${RUNTIME_DIRECTORY:-/run/matter-thread-watchdog-fast}"
-  local prefix event now invocation token previous last age
+  local prefix event now invocation token previous last age pending_inv pending_event
+  local recent=0 deferred=0 checks=0
   [ -d "$run_dir" ] || return 1
   exec 9>"$run_dir/gate.lock"
   flock -n 9 || return 1
@@ -78,6 +79,7 @@ thread_fast_recover() (
   # wpan0 typically vanishes after an RCP abort. Avoid redundant state writes.
   case "$ot_state" in
     child|router|leader)
+      rm -f "$run_dir/pending-rcp"
       if ! prefix="$(thread_fast_common_routes)"; then
         # A healthy controller with no unambiguous shared prefix invalidates
         # the old witness; never reuse a prefix after a topology change.
@@ -88,43 +90,87 @@ thread_fast_recover() (
       [ "$prefix" = "$previous" ] || printf '%s\n' "$prefix" >"$run_dir/verified-omr"
       return 1 ;;
     "") ;;
-    *) return 1 ;;
+    *) rm -f "$run_dir/pending-rcp"; return 1 ;;
   esac
-  [ -n "$otbr_container" ] || return 1
-  [ -n "$otbr_age_sec" ] && [ "$otbr_age_sec" -ge "$settle_sec" ] || return 1
+  if [ -z "$otbr_container" ] || [ -z "$otbr_age_sec" ]; then
+    rm -f "$run_dir/pending-rcp"
+    return 1
+  fi
   prefix="$(cat "$run_dir/verified-omr" 2>/dev/null)" || return 1
   [[ "$prefix" =~ ^fd[0-9a-f:]+/64$ ]] || return 1
   thread_fast_alternate_exists "$prefix" || return 1
 
   invocation="$(systemctl show -P InvocationID podman-otbr.service 2>/dev/null)" || return 1
   [[ "$invocation" =~ ^[0-9a-f]{32}$ && "$invocation" != 00000000000000000000000000000000 ]] || return 1
+  now="$(awk '{printf "%.0f", $1*1000000}' /proc/uptime)" || return 1
+  [[ "$now" =~ ^[0-9]+$ ]] || return 1
+  if [ -r "$run_dir/pending-rcp" ]; then
+    read -r pending_inv pending_event <"$run_dir/pending-rcp" || true
+    if [ "${pending_inv:-}" = "$invocation" ] && [[ "${pending_event:-}" =~ ^[0-9]+$ ]] &&
+       [ "$pending_event" -ge "$active_usec" ] && [ "$pending_event" -le "$now" ] &&
+       [ "$((now - pending_event))" -le "$(((settle_sec + 180) * 1000000))" ]; then
+      deferred=1
+    else
+      rm -f "$run_dir/pending-rcp"
+    fi
+  fi
   event="$(journalctl -b _SYSTEMD_INVOCATION_ID="$invocation" CONTAINER_NAME="$otbr_container" SYSLOG_IDENTIFIER=otbr \
       --grep='HandleRcpTimeout.*RadioSpinelNoResponse' --since '135 seconds ago' -n 1 --no-pager -o json 2>/dev/null \
-    | jq -er '.__MONOTONIC_TIMESTAMP | tonumber | floor')" || return 1
-  now="$(awk '{printf "%.0f", $1*1000000}' /proc/uptime)" || return 1
-  [[ "$event" =~ ^[0-9]+$ && "$now" =~ ^[0-9]+$ ]] || return 1
-  age=$((now - event))
-  [ "$age" -ge 0 ] && [ "$age" -le 135000000 ] && [ "$event" -ge "$active_usec" ] || return 1
+    | jq -er '.__MONOTONIC_TIMESTAMP | tonumber | floor')" || event=""
+  if [[ "$event" =~ ^[0-9]+$ ]]; then
+    age=$((now - event))
+    if [ "$age" -ge 0 ] && [ "$age" -le 135000000 ] && [ "$event" -ge "$active_usec" ]; then
+      recent=1
+    fi
+  fi
+  if [ "$recent" -eq 0 ]; then
+    [ "$deferred" -eq 1 ] || return 1
+    event="$pending_event"
+  fi
 
   token="$invocation:$event"
   if [ -r "$run_dir/last-attempt" ]; then
     read -r previous last <"$run_dir/last-attempt" || true
   fi
-  [ "$token" != "${previous:-}" ] || return 1
+  if [[ "${previous:-}" == "$invocation:"* ]]; then
+    rm -f "$run_dir/pending-rcp"
+    return 1
+  fi
   [[ "${last:-}" =~ ^[0-9]+$ ]] || last=0
-  [ "$last" -eq 0 ] || [ "$((now - last))" -ge 900000000 ] || return 1
 
   # Two bounded control failures inside one timer tick. A responsive REST
   # endpoint also vetoes recovery (any HTTP reply means the server is alive).
-  thread_fast_ctl_response && return 1
+  if thread_fast_ctl_response; then rm -f "$run_dir/pending-rcp"; return 1; fi
   sleep 2
-  thread_fast_ctl_response && return 1
-  if curl --silent --noproxy "*" --max-time 2 --output /dev/null http://127.0.0.1:8081/node; then return 1; fi
+  if thread_fast_ctl_response; then rm -f "$run_dir/pending-rcp"; return 1; fi
+  if curl --silent --noproxy "*" --max-time 2 --output /dev/null http://127.0.0.1:8081/node; then
+    rm -f "$run_dir/pending-rcp"
+    return 1
+  fi
   thread_fast_alternate_live "$prefix" || return 1
   [ "$(systemctl show -P InvocationID podman-otbr.service 2>/dev/null)" = "$invocation" ] || return 1
 
+  if [ "$otbr_age_sec" -lt "$settle_sec" ] || { [ "$last" -ne 0 ] && [ "$((now - last))" -lt 900000000 ]; }; then
+    # Keep a corroborated fresh hang that would otherwise age out while the
+    # replacement OTBR invocation is still settling. No persistent state.
+    if [ "$recent" -eq 1 ] && [ "$deferred" -eq 0 ]; then
+      printf '%s %s\n' "$invocation" "$event" >"$run_dir/pending-rcp" || return 1
+      echo "matter-thread-watchdog: retaining confirmed RCP failure until the OTBR settle window and targeted cooldown end"
+    fi
+    return 1
+  fi
+  if [ "$recent" -eq 0 ]; then
+    checks="$(cat "$bad_checks_file" 2>/dev/null || true)"
+    [[ "$checks" =~ ^[0-9]+$ ]] && [ "$checks" -ge "$recovery_after_checks" ] || return 1
+  fi
+
   printf '%s %s\n' "$token" "$now" >"$run_dir/last-attempt" || return 1
-  echo "matter-thread-watchdog: early targeted ZBT-2 recovery: fresh RCP hang, two failed control probes, REST down, alternate OMR route present"
+  rm -f "$run_dir/pending-rcp"
+  if [ "$recent" -eq 1 ]; then
+    echo "matter-thread-watchdog: early targeted ZBT-2 recovery: fresh RCP hang, two failed control probes, REST down, alternate OMR route present"
+  else
+    echo "matter-thread-watchdog: deferred targeted ZBT-2 recovery: settle complete, same RCP episode, failed control and REST, alternate OMR route present"
+  fi
   if recover_zbt2; then
     echo "$now_epoch" >"$last_restart_file"
     rm -f "$bad_checks_file"
@@ -189,16 +235,7 @@ thread_fast_recover() (
           exit 0
         fi
 
-        offline_thread_nodes=0
-        if command -v matter-health >/dev/null 2>&1; then
-          offline_thread_nodes="$(
-            matter-health 2>/dev/null \
-              | awk -F '\t' '
-                  NR==1 { next }
-                  $2=="False" && $5 ~ /(Inovelli|Meross|IKEA of Sweden|SmartWings|Aqara|Nanoleaf)/ { c++ }
-                  END { print c+0 }
-                '
-          )"
+        if offline_thread_nodes="$(timeout --kill-after=1s 8s matter-health --offline-thread-count)" && [[ "$offline_thread_nodes" =~ ^[0-9]+$ ]]; then
           if [ "$offline_thread_nodes" -ge "$offline_threshold" ]; then
             if [ -n "$bad_reason" ]; then
               bad_reason="$bad_reason; offline_thread_nodes=$offline_thread_nodes"
@@ -207,6 +244,13 @@ thread_fast_recover() (
               rm -f "$bad_checks_file"
               exit 0
             fi
+          fi
+        else
+          offline_thread_nodes=unknown
+          echo "matter-thread-watchdog: Matter availability unknown (OTBR state: ${ot_state:-unknown})" >&2
+          if [ -z "$bad_reason" ]; then
+            rm -f "$bad_checks_file"
+            exit 0
           fi
         fi
 

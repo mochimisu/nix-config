@@ -31,24 +31,6 @@
     proxy_set_header Accept-Encoding "";
     proxy_redirect off;
   '';
-  matterLayerSubstitutions = ''
-    sub_filter_once off;
-    sub_filter_types text/html application/javascript text/javascript;
-    sub_filter 'src="/assets/' 'src="/matter-layer/assets/';
-    sub_filter 'href="/assets/' 'href="/matter-layer/assets/';
-    sub_filter 'src="/src/' 'src="/matter-layer/src/';
-    sub_filter 'from "/src/' 'from "/matter-layer/src/';
-    sub_filter 'import "/src/' 'import "/matter-layer/src/';
-    sub_filter 'src="/@vite/' 'src="/matter-layer/@vite/';
-    sub_filter '"/@vite/' '"/matter-layer/@vite/';
-    sub_filter '"/@fs/' '"/matter-layer/@fs/';
-    sub_filter 'from "/@fs/' 'from "/matter-layer/@fs/';
-    sub_filter 'import "/@fs/' 'import "/matter-layer/@fs/';
-    sub_filter '"/api/' '"/matter-layer/api/';
-    sub_filter 'fetch("/api/' 'fetch("/matter-layer/api/';
-    sub_filter '`/api/' '`/matter-layer/api/';
-    sub_filter 'host}/events' 'host}/matter-layer/events';
-  '';
   # Bump when response rewrites change: upstream asset hashes do not include them.
   blackvueAssetPrefix = "/blackvue/proxy-v2/assets/";
   blackvueSubstitutions = ''
@@ -84,14 +66,48 @@
       inherit statsMountsJson btrfsMountsJson;
     };
   };
+  lanApps = config.gaia.lanAppPorts;
+  lanAddress = "192.168.1.35";
+  lanCard = enabled: port: wan: lib.optionalString enabled
+    '' data-lan-href="http://${lanAddress}:${toString port}/" data-lan-label="LAN · Port ${toString port}" data-wan-href="${wan}" data-wan-label="Private · Google sign-in"'';
   homepage = pkgs.writeTextDir "index.html" (renderTemplate ./homepage/index.html {
     inherit hostName hostLabel sambaShare;
+    dotTasksLan = lanCard lanApps.dotTasks 3748 "https://gaia.bwang.dev/dot-tasks/";
+    sureLan = lanCard lanApps.sure 3717 "https://sure.bwang.dev/";
     matterjsWebPort = toString matterjsWebPort;
     otbrWebPort = toString otbrWebPort;
     fileDispatchCard = lib.optionalString config.services.gaiaMedia.enable
       (builtins.readFile ./homepage/file-dispatch.html);
   });
 in {
+  options.gaia.lanAppPorts = {
+    dotTasks = lib.mkEnableOption "Dot Tasks on the trusted Gaia LAN (no app login)";
+    sure = lib.mkEnableOption "Sure on the trusted Gaia LAN (HTTP; keeps its own login)";
+  };
+
+  config = {
+    assertions = lib.optional (lanApps.dotTasks || lanApps.sure) {
+      assertion = config.networking.firewall.enable && !config.networking.nftables.enable;
+      message = "The Gaia LAN app ports require the existing scoped IPv4 firewall backend.";
+    };
+    environment.etc = lib.optionalAttrs lanApps.dotTasks {
+      "systemd/user/gaia-task-board.service.d/50-gaia-lan.conf".text = ''
+        [Service]
+        Environment=GAIA_BOARD_LAN_IP=${lanAddress}
+      '';
+    };
+    home-manager.users.brandon.home.file = lib.optionalAttrs lanApps.sure {
+      ".config/containers/systemd/sure-finance-web.container.d/50-gaia-lan.conf".text = ''
+        [Container]
+        PublishPort=${lanAddress}:3717:3000
+      '';
+    };
+    networking.firewall.extraCommands = lib.mkAfter (lib.concatMapStrings (port:
+      ''
+        ${pkgs.iptables}/bin/iptables -A nixos-fw -i enp5s0 -s 192.168.1.0/24 -d ${lanAddress}/32 -p tcp --dport ${toString port} -j nixos-fw-accept
+      ''
+    ) (lib.optional lanApps.dotTasks 3748 ++ lib.optional lanApps.sure 3717));
+
   services.nginx = {
     enable = true;
     recommendedGzipSettings = true;
@@ -198,36 +214,7 @@ in {
         return = "302 /matter-layer/";
       };
       locations."/matter-layer/" = {
-        proxyPass = "http://127.0.0.1:3010/";
-        extraConfig = (proxiedServiceHeaders "/matter-layer") + matterLayerSubstitutions;
-      };
-      locations."/matter-layer/assets/" = {
-        proxyPass = "http://127.0.0.1:3010/assets/";
-        extraConfig = (proxiedServiceHeaders "/matter-layer") + matterLayerSubstitutions;
-      };
-      locations."/matter-layer/src/" = {
-        proxyPass = "http://127.0.0.1:3010/src/";
-        extraConfig = (proxiedServiceHeaders "/matter-layer") + matterLayerSubstitutions;
-      };
-      locations."/matter-layer/@vite/" = {
-        proxyPass = "http://127.0.0.1:3010/@vite/";
-        proxyWebsockets = true;
-        extraConfig = (proxiedServiceHeaders "/matter-layer") + matterLayerSubstitutions;
-      };
-      locations."/matter-layer/@fs/" = {
-        proxyPass = "http://127.0.0.1:3010/@fs/";
-        extraConfig = (proxiedServiceHeaders "/matter-layer") + matterLayerSubstitutions;
-      };
-      locations."/matter-layer/node_modules/" = {
-        proxyPass = "http://127.0.0.1:3010/node_modules/";
-        extraConfig = (proxiedServiceHeaders "/matter-layer") + matterLayerSubstitutions;
-      };
-      locations."/matter-layer/api/" = {
-        proxyPass = "http://127.0.0.1:3010/api/";
-        extraConfig = proxiedServiceHeaders "/matter-layer";
-      };
-      locations."/matter-layer/events" = {
-        proxyPass = "http://127.0.0.1:3010/events";
+        proxyPass = "http://127.0.0.1:${toString config.services.matter-layer.port}";
         proxyWebsockets = true;
         extraConfig = proxiedServiceHeaders "/matter-layer";
       };
@@ -331,4 +318,5 @@ in {
   networking.firewall.allowedTCPPorts = [80 otbrWebPort];
   # Direct agent access is LAN-only; the existing homepage also proxies it.
   networking.firewall.interfaces.enp5s0.allowedTCPPorts = [4317];
+  };
 }

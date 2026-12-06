@@ -2,7 +2,10 @@ import { any, defineRoomDevices, pulse, signal, state } from "matter-layer/rules
 import { fp300, haEnvironmentSensor, innovelli, matterSwitch, ms605Presence, myggbett } from "matter-layer/presets";
 
 export default defineRoomDevices("mbrBathroom", ({ room }) => {
-  room.main = innovelli("mbrBathroom.main");
+  room.main = innovelli("mbrBathroom.main", {
+    commandTimeoutMs: 30_000,
+    useLevelForOn: true,
+  });
   room.mirror = innovelli("mbrBathroom.mirror");
   room.warm = innovelli("mbrBathroom.warm", {
     on: { level: "40%" },

@@ -62,6 +62,14 @@ matter-health | head
 
 or read the server's opening WebSocket message on `ws://127.0.0.1:5580/ws` to verify the running SDK. Watch the controller journal for subscription replacements and timestamped Switch events.
 
+## Diagnosing an offline Inovelli dimmer
+
+Matter Server schedules subscription retries. A dimmer can answer a small diagnostic read and still time out on the larger subscription bootstrap read. Check the controller journal for a successful subscription, confirm availability with `matter-health`, and watch for a fresh unsolicited report.
+
+For Thread attachment checks, read the selected device’s current `0/51/0` network interfaces and `0/53/1` routing role. The server’s cached router locator can survive a parent change. Treat a kernel route lookup as the predicted first hop. The switch’s wireless parent can be different.
+
+Gaia’s October 13 OTBR image can report a completed, locator-addressed `getNetworkDiagnosticTask` with an empty result ID even after the router replied. An empty result provides no forwarding counters. OpenThread fixed the result association in [PR 3632](https://github.com/openthread/ot-br-posix/pull/3632).
+
 ## Controller update and rollback
 
 The module now selects `gaia.homeAssistant.matterjs.image`, defaulting to the digest
