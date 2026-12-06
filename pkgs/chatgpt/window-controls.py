@@ -3,14 +3,19 @@
 
 def patch(text):
     changes = [
-        # Reviewed 26.1111.71704: two background creation sites, two explicit
-        # initial reveals, and three primary/progress-window visibility predicates.
-        ('background:B.isBackgroundLaunch}',
-         'background:B.isBackgroundLaunch||codexNixStartHidden}', 2),
-        ('||B.isBackgroundLaunch||',
-         '||B.isBackgroundLaunch||codexNixStartHidden||', 2),
-        ('!B.isBackgroundLaunch',
-         '!B.isBackgroundLaunch&&!codexNixStartHidden', 3),
+        # Reviewed 26.1201.41126 startup and fallback visibility decisions.
+        ('!$.isBackgroundLaunch,hasActiveComputerUseTurn',
+         '!($.isBackgroundLaunch||codexNixStartHidden),hasActiveComputerUseTurn', 1),
+        ('"startup"===e&&$.isBackgroundLaunch?',
+         '"startup"===e&&($.isBackgroundLaunch||codexNixStartHidden)?', 1),
+        ('$.isBackgroundLaunch||tF(!ti)',
+         '($.isBackgroundLaunch||codexNixStartHidden)||tF(!ti)', 1),
+        ('||ti||$.isBackgroundLaunch||',
+         '||ti||($.isBackgroundLaunch||codexNixStartHidden)||', 1),
+        ('background:$.isBackgroundLaunch,restoreLastRoute',
+         'background:($.isBackgroundLaunch||codexNixStartHidden),restoreLastRoute', 1),
+        ('ri===tM||$.isBackgroundLaunch||',
+         'ri===tM||($.isBackgroundLaunch||codexNixStartHidden)||', 1),
     ]
     if 'codexNixStartHidden' in text or 'codexNixDisableMini' in text:
         raise ValueError('Window controls already patched')

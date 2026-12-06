@@ -12,21 +12,21 @@ import sys
 import tempfile
 
 
-# Exact chunk and inline helpers reviewed against ChatGPT 26.1111.71704.
+# Exact chunk and inline helpers reviewed against ChatGPT 26.1201.41126.
 # The entry point now loads webpack chunks; patch only this reviewed runtime chunk.
-MAIN_MEMBER = ".vite/build/early-bootstrap-100-449e39ca9c7eadbd.js"
-EXECUTOR_COPY = 'await tr().cp(r.cwd,e,{recursive:!0})'
-EXECUTOR_HELPER = 'async function({executorPluginRoot:e,resourcesPath:t}){let r=await aM({useWsl:!1,resourcesPath:t});return null==r?null:(await tr().cp(r.cwd,e,{recursive:!0}),"win32"!==process.platform&&(r.command=eQ().join(e,eQ().relative(r.cwd,r.command))),r.cwd=e,r.enabled=!0,r.env={...r.env,CODEX_APP_TOOLS_CALLER_HOST_ID:e0.iwv},await tr().writeFile(eQ().join(e,".mcp.json"),`${JSON.stringify({mcpServers:{codex_app:r}},null,2)}\n`,"utf8"),e)}'
+MAIN_MEMBER = ".vite/build/early-bootstrap-916-3539fd2a37f1bebe.js"
+EXECUTOR_COPY = 'await tx().cp(r.cwd,e,{recursive:!0})'
+EXECUTOR_HELPER = 'async function({executorPluginRoot:e,resourcesPath:t}){let r=await ot({useWsl:!1,resourcesPath:t});return null==r?null:(await tx().cp(r.cwd,e,{recursive:!0}),"win32"!==process.platform&&(r.command=tc().join(e,tc().relative(r.cwd,r.command))),r.cwd="win32"===process.platform?await tx().realpath(e):e,r.enabled=!0,delete r.env?.CODEX_MCP_PARENT_BINDING_ID,r.env={...r.env,CODEX_APP_TOOLS_CALLER_HOST_ID:tp.iwv},await tx().writeFile(tc().join(e,".mcp.json"),`${JSON.stringify({mcpServers:{codex_app:r}},null,2)}\n`,"utf8"),r.cwd)}'
 EXECUTOR_REPLACEMENT = (
-    "await codexNixCopyExecutorPlugin({fs:tr(),path:eQ(),"
+    "await codexNixCopyExecutorPlugin({fs:tx(),path:tc(),"
     "sourceRoot:r.cwd,pluginRoot:e})"
 )
-CUSTOMIZATION_START = "async function(e){let t,r=e.pluginName===nR.t_&&iW();"
+CUSTOMIZATION_START = "async function(e){let t,r=e.pluginName===iD.t_&&iO();"
 CUSTOMIZATION_END = "({liveVisualizationSkillVariant:e.liveVisualizationSkillVariant,pluginName:t.name,pluginRoot:i})"
 # Covers the full reviewed function: audio skill + manifest writes, and removal
 # of visualize/skills/live. The existing helper makes owned directories writable
 # for removal but only the same two non-executable manifest/skill files writable.
-CUSTOMIZATION_SHA256 = "dccd40f102ef9067554efaf90f5c0a21a8484dfeac859ac0a21df35ea9ca35cf"
+CUSTOMIZATION_SHA256 = "96937da1785c14cf43647d76581e3b5fcc5e193cbdcbbd3a9c8a1608a799910a"
 
 
 def entries(node, prefix=""):
@@ -78,8 +78,8 @@ def main(archive, helper, window_patch, window_test):
     copy_call = "}(n,i),await " + CUSTOMIZATION_START
     replacement = (
         "}(n,i),await codexNixPrepareBundledCopy({"
-        "fs:tr(),path:eJ,pluginRoot:i,pluginName:t.name,"
-        'computerUseAudioEnabled:t.name==="computer-use"&&iW()}),await '
+        "fs:tx(),path:tl,pluginRoot:i,pluginName:t.name,"
+        'computerUseAudioEnabled:t.name==="computer-use"&&iO()}),await '
         + CUSTOMIZATION_START
     )
     with archive.open("rb") as src:

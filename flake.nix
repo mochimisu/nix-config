@@ -64,6 +64,11 @@
       system = "x86_64-linux";
       config.allowUnfree = true;
     };
+    standaloneNixBuildSettings = {pkgs, ...}: {
+      imports = [./nix-build-parallelism.nix];
+      # Home Manager uses this package to validate the user-level nix.conf.
+      nix.package = pkgs.nix;
+    };
     # Host policy stays explicit below; this helper owns only common wiring.
     mkNixosHost = {hostModules, modules ? [], homeModules, homeArgs ? {}}:
       nixpkgs.lib.nixosSystem {
@@ -157,6 +162,7 @@
         pkgs = pkgsX86Linux;
         extraSpecialArgs = {inherit inputs;};
         modules = [
+          standaloneNixBuildSettings
           inputs.catppuccin.homeModules.catppuccin
           self.homeModules.home
           ./machines/cove/home.nix
@@ -170,6 +176,7 @@
         };
         extraSpecialArgs = {inherit inputs;};
         modules = [
+          standaloneNixBuildSettings
           inputs.catppuccin.homeModules.catppuccin
           self.homeModules.home
           ./machines/comet/home.nix
@@ -179,6 +186,7 @@
       brandon = home-manager.lib.homeManagerConfiguration {
         pkgs = pkgsX86Linux;
         modules = [
+          standaloneNixBuildSettings
           inputs.catppuccin.homeModules.catppuccin
           self.homeModules.home
           ./home/desktop.nix
@@ -191,9 +199,31 @@
     };
 
     darwinConfigurations = {
+      m2-air = nix-darwin.lib.darwinSystem {
+        system = "aarch64-darwin";
+        specialArgs = {inherit inputs;};
+        modules = [
+          ./nix-build-parallelism.nix
+          ./vars.nix
+          ./machines/m2-air/configuration.nix
+          home-manager.darwinModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "before-m2-air";
+            home-manager.extraSpecialArgs = {inherit inputs;};
+            home-manager.users.brandonwang.imports = [
+              inputs.catppuccin.homeModules.catppuccin
+              self.homeModules.home
+              ./machines/m2-air/home
+            ];
+          }
+        ];
+      };
       oai-dev = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         modules = [
+          ./nix-build-parallelism.nix
           ./vars.nix
           ./machines/oai-dev/configuration.nix
           home-manager.darwinModules.home-manager

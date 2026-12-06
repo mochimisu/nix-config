@@ -32,6 +32,7 @@
   '';
 in {
   imports = [
+    ./nix-build-parallelism.nix
     ./obsidian-sync.nix
     ./wikimem-client.nix
   ];
@@ -41,8 +42,6 @@ in {
     package = pkgs.nixVersions.stable;
     extraOptions = "experimental-features = nix-command flakes";
     settings = {
-      cores = lib.mkDefault 4;
-      max-jobs = lib.mkDefault 4;
       extra-substituters = [
         "http://gaia:5000"
       ];

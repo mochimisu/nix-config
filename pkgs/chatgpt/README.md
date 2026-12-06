@@ -74,8 +74,8 @@ Manager activation and a new shell); use the direct command until then.
 
 On 2026-11-07, 26.1103.32239 moved the application entry point to
 `.vite/build/early-bootstrap.js` and split its code into webpack chunks. The
-runtime reviewed on 2026-11-18 for 26.1111.71704 lives in
-`early-bootstrap-100-449e39ca9c7eadbd.js`. The patcher
+runtime reviewed on 2026-12-05 for 26.1201.41126 lives in
+`early-bootstrap-916-3539fd2a37f1bebe.js`. The patcher
 requires that exact member, the complete executor helper, a SHA256 of the full
 inline customization function, and exact startup anchor counts. Changed upstream
 code must be reviewed again rather than widening these matches. The new visualize
@@ -88,9 +88,9 @@ all 20,220 other member metadata entries were preserved apart from shifted offse
 ARM64 and live GUI behavior have not been tested.
 
 `window-controls.py` patches only exact, count-checked lifecycle anchors in the
-reviewed runtime chunk. Hidden startup uses the upstream background creation path, avoids
-its fallback show timer, skips both initial reveal sites and progress windows,
-and defers renderer-driven primary-window presentation until explicitly shown.
+reviewed runtime chunk. Upstream creates the initial window in the background. Hidden startup suppresses
+its first reveal, uses background creation for the fallback window, and defers
+primary-window presentation, startup route restoration and content-ready reporting.
 It does not change the second-instance restore/show/focus path.
 
 `patch-bundled-copy.py` applies both permission and window patches in one ASAR

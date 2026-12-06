@@ -108,6 +108,14 @@ in {
         default 0;
         192.168.1.0/24 1;
       }
+      # The existing Gaia Cloudflare hostname is Access-protected. This map
+      # admits only LAN clients and the loopback origin, not the tailnet.
+      map "$server_addr:$house_lan_client:$remote_addr:$host" $syncthing_route_allowed {
+        default 0;
+        ~^192[.]168[.]1[.]35:1: 1;
+        "127.0.0.1:0:127.0.0.1:gaia.bwang.dev" 1;
+        "::1:0:::1:gaia.bwang.dev" 1;
+      }
       # Exact destination/source pairs: existing LAN, approved Z Flip7 and localhost.
       map "$server_addr:$house_lan_client:$remote_addr" $house_route_allowed {
         default 0;
@@ -132,6 +140,40 @@ in {
         proxyPass = "http://100.120.132.40:18841/";
         extraConfig = ''
           if ($house_route_allowed = 0) { return 403; }
+          proxy_set_header Host $host;
+        '';
+      };
+      locations."= /pixel-sync" = {
+        extraConfig = ''
+          absolute_redirect off;
+          return 308 /pixel-sync/;
+        '';
+      };
+      locations."^~ /pixel-sync/" = {
+        proxyPass = "http://192.168.1.62:8787/";
+        extraConfig = ''
+          proxy_set_header Accept-Encoding "";
+          proxy_set_header Cookie "";
+          proxy_set_header Authorization "";
+          proxy_set_header Cf-Access-Jwt-Assertion "";
+          proxy_set_header Cf-Access-Authenticated-User-Email "";
+          # Compatibility with the existing Pixel build until its next update.
+          sub_filter_once off;
+          sub_filter "src='/preview/" "src='/pixel-sync/preview/";
+          sub_filter '<h2>Latest verified photo</h2>' '<h2>Latest verified photo and sync time</h2>';
+        '';
+      };
+      locations."= /syncthing" = {
+        extraConfig = ''
+          if ($syncthing_route_allowed = 0) { return 403; }
+          absolute_redirect off;
+          return 308 /syncthing/;
+        '';
+      };
+      locations."^~ /syncthing/" = {
+        proxyPass = "http://127.0.0.1:8384/";
+        extraConfig = ''
+          if ($syncthing_route_allowed = 0) { return 403; }
           proxy_set_header Host $host;
         '';
       };
