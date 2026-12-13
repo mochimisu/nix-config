@@ -74,17 +74,17 @@ Manager activation and a new shell); use the direct command until then.
 
 On 2026-11-07, 26.1103.32239 moved the application entry point to
 `.vite/build/early-bootstrap.js` and split its code into webpack chunks. The
-runtime reviewed on 2026-12-05 for 26.1201.41126 lives in
-`early-bootstrap-916-3539fd2a37f1bebe.js`. The patcher
+runtime reviewed on 2026-12-12 for 26.1209.41427 lives in
+`early-bootstrap-916-d7f9461fabeceed4.js`. The patcher
 requires that exact member, the complete executor helper, a SHA256 of the full
 inline customization function, and exact startup anchor counts. Changed upstream
 code must be reviewed again rather than widening these matches. The new visualize
 customizer can remove `skills/live`; existing directory permission preparation
 covers this without making additional files writable.
 
-The 26.1111.71704 x64 package build passed with no unresolved ELF dependencies
-and a successful bundled-Node check. The patched runtime integrity was verified;
-all 20,220 other member metadata entries were preserved apart from shifted offsets.
+The 26.1209.41427 x64 package passed its bundled Node 24.22.3 install check.
+The patched runtime passed its ASAR integrity check. All 870 other entries
+retained their contents and metadata apart from shifted offsets.
 ARM64 and live GUI behavior have not been tested.
 
 `window-controls.py` patches only exact, count-checked lifecycle anchors in the

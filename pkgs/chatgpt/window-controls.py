@@ -3,19 +3,19 @@
 
 def patch(text):
     changes = [
-        # Reviewed 26.1201.41126 startup and fallback visibility decisions.
-        ('!$.isBackgroundLaunch,hasActiveComputerUseTurn',
-         '!($.isBackgroundLaunch||codexNixStartHidden),hasActiveComputerUseTurn', 1),
-        ('"startup"===e&&$.isBackgroundLaunch?',
-         '"startup"===e&&($.isBackgroundLaunch||codexNixStartHidden)?', 1),
-        ('$.isBackgroundLaunch||tF(!ti)',
-         '($.isBackgroundLaunch||codexNixStartHidden)||tF(!ti)', 1),
-        ('||ti||$.isBackgroundLaunch||',
-         '||ti||($.isBackgroundLaunch||codexNixStartHidden)||', 1),
-        ('background:$.isBackgroundLaunch,restoreLastRoute',
-         'background:($.isBackgroundLaunch||codexNixStartHidden),restoreLastRoute', 1),
-        ('ri===tM||$.isBackgroundLaunch||',
-         'ri===tM||($.isBackgroundLaunch||codexNixStartHidden)||', 1),
+        # Reviewed 26.1209.41427 startup and fallback visibility decisions.
+        ('!q.isBackgroundLaunch,hasActiveComputerUseTurn',
+         '!(q.isBackgroundLaunch||codexNixStartHidden),hasActiveComputerUseTurn', 1),
+        ('"startup"===e&&q.isBackgroundLaunch?',
+         '"startup"===e&&(q.isBackgroundLaunch||codexNixStartHidden)?', 1),
+        ('q.isBackgroundLaunch||tW(!ts)',
+         '(q.isBackgroundLaunch||codexNixStartHidden)||tW(!ts)', 1),
+        ('||ts||q.isBackgroundLaunch||',
+         '||ts||(q.isBackgroundLaunch||codexNixStartHidden)||', 1),
+        ('background:q.isBackgroundLaunch,restoreLastRoute',
+         'background:(q.isBackgroundLaunch||codexNixStartHidden),restoreLastRoute', 1),
+        ('rc===tL||q.isBackgroundLaunch||',
+         'rc===tL||(q.isBackgroundLaunch||codexNixStartHidden)||', 1),
     ]
     if 'codexNixStartHidden' in text or 'codexNixDisableMini' in text:
         raise ValueError('Window controls already patched')

@@ -10,11 +10,13 @@ function between(start, end) {
 }
 const ensure = between('async ensureWindow(e){', 'refreshNativeActiveAppearance(e){');
 const present = between('shouldPresentWindow(){', 'updateRendererActivity(){');
-const initial = between('let tM=tn.deepLinks.isWakeOnlyLaunch()', ',ep("startup window created"');
-const fallback = between('let ri=tM;', ',ew.add((d=');
+const initial = between('let tL=tn.deepLinks.isWakeOnlyLaunch()', ',eg("startup window created"');
+const fallback = between('let rc=tL;', ',ey.add((c=');
 (async () => {
   assert.ok(!source.includes('codexNixDisableMini'), 'no injected Mini suppression');
-  const manager = vm.runInNewContext(`({${ensure},${present}})`);
+  const manager = vm.runInNewContext(`({${ensure},${present}})`, {
+    gB: {$: w => w != null && !w.isDestroyed()},
+  });
   let created = 0;
   const window = {isDestroyed: () => false};
   Object.assign(manager, {
@@ -33,19 +35,19 @@ const fallback = between('let ri=tM;', ',ew.add((d=');
         const creations = [], reveals = [];
         const window = {once() {}, isDestroyed: () => false};
         const launch = {isBackgroundLaunch: background};
-        const code = isInitial ? initial + ';return tM;' : fallback + ';return ri;';
+        const code = isInitial ? initial + ';return tL;' : fallback + ';return rc;';
         const result = await vm.runInNewContext(`(async()=>{${code}})()`, {
-          codexNixStartHidden: hidden, $: launch,
-          tn: {deepLinks: {isWakeOnlyLaunch: () => false}}, eU: false,
-          eB: {
+          codexNixStartHidden: hidden, q: launch,
+          tn: {deepLinks: {isWakeOnlyLaunch: () => false}}, e$: false,
+          eW: {
             ensureWindow: async options => { creations.push(options.background); return window; },
             windowManager: {
               getPersistenceWindowId: () => "primary",
               whenReadyToShow: (w, callback) => callback(),
             },
           },
-          ts: w => reveals.push(w), ti: false, ej: {handleInitialWindowVisible() {}},
-          tM: null, ta: null, to: () => undefined, X: {reach() {}},
+          ta: w => reveals.push(w), ts: false, eL: {handleInitialWindowVisible() {}},
+          tL: null, tl: null, tp: () => undefined, ee: {reach() {}},
         });
         assert.equal(result, window);
         assert.deepEqual(creations, [isInitial || hidden || background]);
