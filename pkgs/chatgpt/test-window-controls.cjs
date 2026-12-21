@@ -10,12 +10,12 @@ function between(start, end) {
 }
 const ensure = between('async ensureWindow(e){', 'refreshNativeActiveAppearance(e){');
 const present = between('shouldPresentWindow(){', 'updateRendererActivity(){');
-const initial = between('let tL=tn.deepLinks.isWakeOnlyLaunch()', ',eg("startup window created"');
-const fallback = between('let rc=tL;', ',ey.add((c=');
+const initial = between('let tx=ta.deepLinks.isWakeOnlyLaunch()', ',eg("startup window created"');
+const fallback = between('let tG=tx;', ',ev.add((d=');
 (async () => {
   assert.ok(!source.includes('codexNixDisableMini'), 'no injected Mini suppression');
   const manager = vm.runInNewContext(`({${ensure},${present}})`, {
-    gB: {$: w => w != null && !w.isDestroyed()},
+    ft: {$: w => w != null && !w.isDestroyed()},
   });
   let created = 0;
   const window = {isDestroyed: () => false};
@@ -34,25 +34,26 @@ const fallback = between('let rc=tL;', ',ey.add((c=');
       for (const isInitial of [true, false]) {
         const creations = [], reveals = [];
         const window = {once() {}, isDestroyed: () => false};
-        const launch = {isBackgroundLaunch: background};
-        const code = isInitial ? initial + ';return tL;' : fallback + ';return rc;';
+        const launch = {shouldShowPrimaryWindow: !background};
+        const code = isInitial ? initial + ';return tx;' : fallback + ';return tG;';
         const result = await vm.runInNewContext(`(async()=>{${code}})()`, {
-          codexNixStartHidden: hidden, q: launch,
-          tn: {deepLinks: {isWakeOnlyLaunch: () => false}}, e$: false,
-          eW: {
+          codexNixStartHidden: hidden, V: launch, ft: {$: w => w != null && !w.isDestroyed()},
+          ta: {deepLinks: {isWakeOnlyLaunch: () => false}}, eV: false,
+          eq: {
             ensureWindow: async options => { creations.push(options.background); return window; },
             windowManager: {
               getPersistenceWindowId: () => "primary",
               whenReadyToShow: (w, callback) => callback(),
             },
           },
-          ta: w => reveals.push(w), ts: false, eL: {handleInitialWindowVisible() {}},
-          tL: null, tl: null, tp: () => undefined, ee: {reach() {}},
+          tl: w => reveals.push(w), to: false, eW: {handleInitialWindowVisible() {}},
+          tx: null, tu: null, td: () => undefined, er: {reach() {}},
         });
         assert.equal(result, window);
         assert.deepEqual(creations, [isInitial || hidden || background]);
         assert.equal(reveals.length, hidden || background ? 0 : 1);
         if (isInitial) {
+          launch.shouldShowPrimaryWindow = true;
           launch.onInteractiveLaunch();
           assert.equal(reveals.at(-1), window, 'interactive reopen reveals initial window');
         }

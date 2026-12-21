@@ -12,21 +12,21 @@ import sys
 import tempfile
 
 
-# Exact chunk and inline helpers reviewed against ChatGPT 26.1209.41427.
+# Exact chunk and inline helpers reviewed against ChatGPT 26.1215.41732.
 # The entry point now loads webpack chunks; patch only this reviewed runtime chunk.
-MAIN_MEMBER = ".vite/build/early-bootstrap-916-d7f9461fabeceed4.js"
-EXECUTOR_COPY = 'await tP().cp(r.cwd,e,{recursive:!0})'
-EXECUTOR_HELPER = 'async function({executorPluginRoot:e,resourcesPath:t}){let r=await oS({useWsl:!1,resourcesPath:t});return null==r?null:(await tP().cp(r.cwd,e,{recursive:!0}),"win32"!==process.platform&&(r.command=td().join(e,td().relative(r.cwd,r.command))),r.cwd="win32"===process.platform?await tP().realpath(e):e,r.enabled=!0,delete r.env?.CODEX_MCP_PARENT_BINDING_ID,r.env={...r.env,CODEX_APP_TOOLS_CALLER_HOST_ID:tg.iwv},await tP().writeFile(td().join(e,".mcp.json"),`${JSON.stringify({mcpServers:{codex_app:r}},null,2)}\n`,"utf8"),r.cwd)}'
+MAIN_MEMBER = ".vite/build/early-bootstrap-134-42cb6f78356a6467.js"
+EXECUTOR_COPY = 'await s().cp(r.cwd,e,{recursive:!0})'
+EXECUTOR_HELPER = 'async function({executorPluginRoot:e,resourcesPath:t}){let r=await k({useWsl:!1,resourcesPath:t});return null==r?null:(await s().cp(r.cwd,e,{recursive:!0}),"win32"!==process.platform&&(r.command=o().join(e,o().relative(r.cwd,r.command))),r.cwd="win32"===process.platform?await s().realpath(e):e,r.enabled=!0,delete r.env?.CODEX_MCP_PARENT_BINDING_ID,r.env={...r.env,CODEX_APP_TOOLS_CALLER_HOST_ID:c.nV},await s().writeFile(o().join(e,".mcp.json"),`${JSON.stringify({mcpServers:{codex_app:r}},null,2)}\n`,"utf8"),r.cwd)}'
 EXECUTOR_REPLACEMENT = (
-    "await codexNixCopyExecutorPlugin({fs:tP(),path:td(),"
+    "await codexNixCopyExecutorPlugin({fs:s(),path:o(),"
     "sourceRoot:r.cwd,pluginRoot:e})"
 )
-CUSTOMIZATION_START = "async function(e){let t,r=e.pluginName===nG.t_&&nQ();"
-CUSTOMIZATION_END = "({liveVisualizationSkillVariant:e.liveVisualizationSkillVariant,pluginName:t.name,pluginRoot:n})"
+CUSTOMIZATION_START = "async function(e){let t,r=e.pluginName===A.t&&x();"
+CUSTOMIZATION_END = "({liveVisualizationSkillVariant:e.liveVisualizationSkillVariant,pluginName:t.name,pluginRoot:i})"
 # Covers the full reviewed function: audio skill + manifest writes, and removal
 # of visualize/skills/live. The existing helper makes owned directories writable
 # for removal but only the same two non-executable manifest/skill files writable.
-CUSTOMIZATION_SHA256 = "fec960d6581a90ebce328008735d0fae67f188df1e291dbd992813f74002741e"
+CUSTOMIZATION_SHA256 = "fe22bab693ac8f87da3f7fe9924d2fdca436425d8de3a094cc21590768df1180"
 
 
 def entries(node, prefix=""):
@@ -75,11 +75,11 @@ def main(archive, helper, window_patch, window_test):
     if any(helper_text.count("async function " + name + "(") != 1 for name in (
             "codexNixPrepareBundledCopy", "codexNixCopyExecutorPlugin")):
         raise ValueError("Expected both permission helper definitions exactly once")
-    copy_call = "}(i,n),await " + CUSTOMIZATION_START
+    copy_call = "}(n,i),await " + CUSTOMIZATION_START
     replacement = (
-        "}(i,n),await codexNixPrepareBundledCopy({"
-        "fs:tP(),path:tc,pluginRoot:n,pluginName:t.name,"
-        'computerUseAudioEnabled:t.name==="computer-use"&&nQ()}),await '
+        "}(n,i),await codexNixPrepareBundledCopy({"
+        "fs:o(),path:l,pluginRoot:i,pluginName:t.name,"
+        'computerUseAudioEnabled:t.name==="computer-use"&&x()}),await '
         + CUSTOMIZATION_START
     )
     with archive.open("rb") as src:

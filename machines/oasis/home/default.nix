@@ -18,7 +18,7 @@
         local function main_on()
           hl.monitor({
             output = main_output,
-            mode = "2560x1600@60",
+            mode = "2560x1600@180",
             position = "0x0",
             scale = 1.25,
           })
@@ -118,7 +118,7 @@ in {
       monitor = [
         {
           output = "eDP-1";
-          mode = "2560x1600@60";
+          mode = "2560x1600@180";
           position = "0x0";
           scale = 1.25;
         }
