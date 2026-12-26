@@ -12,7 +12,8 @@
         local xreal_output = "DP-1"
 
         local function xreal_connected()
-          return hl.get_monitor(xreal_output) ~= nil
+          local dp = hl.get_monitor(xreal_output)
+          return dp ~= nil and not dp.description:find("Dell AW3423DW", 1, true)
         end
 
         local function main_on()
@@ -87,16 +88,14 @@ in {
       path = ${config.home.homeDirectory}/.config/hypr/black.png
     }
   '';
-  variables.ewwSidebarFontSize = "24px";
-  variables.ewwSidebarIconSize = "32";
-  variables.quickshellSidebar = {
-    workspaceHeight = "38";
-    workspaceSpacing = "8";
+  # Show the sidebar on every output. Only the touchscreen needs larger controls.
+  variables.ewwSidebarScreens = [];
+  variables.quickshellSidebar.sizesByOutput."eDP-1" = {
+    fontSize = 24;
+    iconSize = 32;
+    workspaceHeight = 38;
+    workspaceSpacing = 8;
   };
-  variables.ewwSidebarScreens = [
-    "eDP-1"
-    "DP-1"
-  ];
   variables.touchscreen = {
     enable = true;
     enableHyprgrass = true;
@@ -114,7 +113,18 @@ in {
   };
   wayland.windowManager.hyprland = {
     systemd.enable = false;
+    extraConfig = builtins.readFile ./dell.lua;
+    # Hyprland 0.57.2 can dereference a detached output in supportsWideColor
+    # during workspace restoration on hotplug. Skip the automatic HDR probe.
+    settings.config.render.cm_auto_hdr = 0;
     settings = {
+      # The Alice already places Backspace and backslash on the intended keys.
+      device = map (name: {
+        inherit name;
+        kb_layout = "us";
+        kb_variant = "dvorak";
+      }) ["alice-qk-alice" "alice-qk-alice-keyboard"];
+
       monitor = [
         {
           output = "eDP-1";

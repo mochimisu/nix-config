@@ -22,24 +22,7 @@ ShellRoot {
     readonly property bool mediaFeedbackEnabled: @mediaFeedbackEnabled@
     readonly property bool pttEnabled: "@pttStateFile@" !== ""
 
-    readonly property int iconSize: {
-        const parsed = parseInt("@iconSize@", 10);
-        return isNaN(parsed) ? 16 : parsed;
-    }
-    readonly property int fontSizePx: {
-        const parsed = parseInt("@fontSize@", 10);
-        return isNaN(parsed) ? 13 : parsed;
-    }
-    readonly property int workspaceHeightPx: {
-        const parsed = parseInt("@workspaceHeight@", 10);
-        return isNaN(parsed) ? 18 : parsed;
-    }
-    readonly property int workspaceSpacingPx: {
-        const parsed = parseInt("@workspaceSpacing@", 10);
-        return isNaN(parsed) ? 2 : parsed;
-    }
-    // Keep panel width in sync with content scaling from icon/text size.
-    readonly property int sidebarWidth: Math.max(20, Math.round(Math.max(iconSize * 1.35, fontSizePx * 1.5)))
+    readonly property var sizesByOutput: (@sizesByOutputJson@)
 
     // A small shared palette is injected only for Blackmoon.
     readonly property var theme: (@themePaletteJson@)
@@ -62,15 +45,7 @@ ShellRoot {
     readonly property color urgentColor: themed ? theme.urgent : "#f38ba8"
     readonly property var blockedAudioDescriptions: @blockedAudioDescriptionsJson@
     readonly property string baseFont: "Montserrat Bold"
-    readonly property int tinyTextPx: Math.max(8, Math.round(fontSizePx * 0.65))
-    readonly property int clockMainPx: Math.max(11, Math.round(fontSizePx * 1.2))
-    readonly property int dateTextPx: Math.max(7, Math.round(fontSizePx * 0.55))
     readonly property real clockLetterSpacing: -0.6
-    readonly property int trayIconPx: Math.max(16, Math.round(iconSize * 1.2))
-    readonly property int statusIconPx: Math.max(12, Math.round(Math.max(iconSize, fontSizePx * 1.3)))
-    readonly property int cavaTextPx: Math.max(10, Math.round(fontSizePx * 0.8))
-    readonly property int batteryIconPx: Math.max(statusIconPx + 4, Math.round(fontSizePx * 1.45))
-    readonly property int trayToStatusGapPx: Math.max(4, Math.round(trayIconPx * 0.3))
 
     // Decorative cards do not own input: existing handlers keep their targets.
     component RailCard: Rectangle {
@@ -800,16 +775,35 @@ ShellRoot {
             readonly property int monitorIndex: root.screenIndex(modelData)
             readonly property bool enabledForScreen: root.isScreenEnabled(modelData.name, monitorIndex)
 
+            readonly property var sizes: root.sizesByOutput[modelData.name] || ({})
+            function dimension(value, fallback) {
+                const parsed = parseInt(value, 10);
+                return isNaN(parsed) ? fallback : parsed;
+            }
+            readonly property int iconSize: dimension(sizes.iconSize ?? "@iconSize@", 16)
+            readonly property int fontSizePx: dimension(sizes.fontSize ?? "@fontSize@", 13)
+            readonly property int workspaceHeightPx: dimension(sizes.workspaceHeight ?? "@workspaceHeight@", 18)
+            readonly property int workspaceSpacingPx: dimension(sizes.workspaceSpacing ?? "@workspaceSpacing@", 2)
+            readonly property int sidebarWidth: Math.max(20, Math.round(Math.max(iconSize * 1.35, fontSizePx * 1.5)))
+            readonly property int tinyTextPx: Math.max(8, Math.round(fontSizePx * 0.65))
+            readonly property int clockMainPx: Math.max(11, Math.round(fontSizePx * 1.2))
+            readonly property int dateTextPx: Math.max(7, Math.round(fontSizePx * 0.55))
+            readonly property int trayIconPx: Math.max(16, Math.round(iconSize * 1.2))
+            readonly property int statusIconPx: Math.max(12, Math.round(Math.max(iconSize, fontSizePx * 1.3)))
+            readonly property int cavaTextPx: Math.max(10, Math.round(fontSizePx * 0.8))
+            readonly property int batteryIconPx: Math.max(statusIconPx + 4, Math.round(fontSizePx * 1.45))
+            readonly property int trayToStatusGapPx: Math.max(4, Math.round(trayIconPx * 0.3))
+
             screen: modelData
             visible: enabledForScreen
             color: "transparent"
-            implicitWidth: root.sidebarWidth
+            implicitWidth: panel.sidebarWidth
             anchors {
                 top: true
                 bottom: true
                 right: true
             }
-            exclusiveZone: root.sidebarWidth
+            exclusiveZone: panel.sidebarWidth
             focusable: false
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.namespace: "quickshell-sidebar"
@@ -847,7 +841,7 @@ ShellRoot {
                                 id: topSection
                                 width: parent.width
                                 y: root.themed ? 4 : 0
-                                spacing: root.workspaceSpacingPx
+                                spacing: panel.workspaceSpacingPx
 
                                 Repeater {
                                     model: contentRoot.monitorWorkspaces
@@ -859,14 +853,14 @@ ShellRoot {
                                         readonly property var workspace: modelData
 
                                         width: topSection.width
-                                        height: root.workspaceHeightPx
+                                        height: panel.workspaceHeightPx
 
                                         Text {
                                             anchors.centerIn: parent
                                             text: modelData.urgent ? ("!" + modelData.name + "!") : (modelData.active && !root.themed ? ("-" + modelData.name + "-") : String(modelData.name))
                                             color: modelData.urgent ? (root.themed ? root.theme.pink : root.urgentColor) : (modelData.active && root.themed ? root.theme.teal : root.railForeground)
                                             font.family: root.baseFont
-                                            font.pixelSize: Math.max(8, root.fontSizePx - 2)
+                                            font.pixelSize: Math.max(8, panel.fontSizePx - 2)
                                             font.bold: !!modelData.active || !!modelData.urgent
                                             renderType: Text.NativeRendering
                                         }
@@ -946,11 +940,11 @@ ShellRoot {
                                             property bool longPressTriggered: false
 
                                             width: bottomSection.width
-                                            height: root.trayIconPx + 4
+                                            height: panel.trayIconPx + 4
 
                                             IconImage {
                                                 anchors.centerIn: parent
-                                                implicitSize: root.trayIconPx
+                                                implicitSize: panel.trayIconPx
                                                 source: root.trayIconSource(modelData.icon, modelData.id)
                                             }
 
@@ -997,7 +991,7 @@ ShellRoot {
                             // Gap between tray items and status icons.
                             Item {
                                 width: parent.width
-                                height: root.trayToStatusGapPx
+                                height: panel.trayToStatusGapPx
                                 visible: !root.themed
                             }
 
@@ -1023,7 +1017,7 @@ ShellRoot {
                                                 text: ""
                                                 color: root.railForeground
                                                 font.family: "Font Awesome 7 Brands"
-                                                font.pixelSize: root.statusIconPx
+                                                font.pixelSize: panel.statusIconPx
                                                 horizontalAlignment: Text.AlignHCenter
                                                 renderType: Text.NativeRendering
                                             }
@@ -1045,7 +1039,7 @@ ShellRoot {
                                 text: root.networkIconGlyph()
                                 color: root.railForeground
                                 font.family: "Font Awesome 7 Free Solid"
-                                font.pixelSize: root.statusIconPx
+                                font.pixelSize: panel.statusIconPx
                                 horizontalAlignment: Text.AlignHCenter
                                 renderType: Text.NativeRendering
                             }
@@ -1062,7 +1056,7 @@ ShellRoot {
 
                                     Item {
                                         width: parent.width
-                                        height: root.cavaTextPx
+                                        height: panel.cavaTextPx
                                         clip: true
 
                                         Text {
@@ -1070,7 +1064,7 @@ ShellRoot {
                                             text: root.cavaBars
                                             color: root.railForeground
                                             font.family: "monospace"
-                                            font.pixelSize: root.cavaTextPx
+                                            font.pixelSize: panel.cavaTextPx
                                             renderType: Text.NativeRendering
                                             x: Math.round((parent.width - (cavaText.implicitWidth * 0.16)) / 2)
 
@@ -1170,7 +1164,7 @@ ShellRoot {
                             Item {
                                 visible: String(root.batteryState.state || "") !== ""
                                 width: parent.width
-                                height: visible ? Math.max(28, root.batteryIconPx + root.tinyTextPx) : 0
+                                height: visible ? Math.max(28, panel.batteryIconPx + panel.tinyTextPx) : 0
 
                                 Column {
                                     anchors.centerIn: parent
@@ -1180,7 +1174,7 @@ ShellRoot {
                                         text: root.batteryIcon()
                                         color: root.railForeground
                                         font.family: root.baseFont
-                                        font.pixelSize: root.batteryIconPx
+                                        font.pixelSize: panel.batteryIconPx
                                         rotation: -90
                                         horizontalAlignment: Text.AlignHCenter
                                     }
@@ -1209,7 +1203,7 @@ ShellRoot {
                                         text: ""
                                         color: root.toastNotifications.length > 0 ? (root.themed ? root.theme.teal : root.accentColor) : root.railForeground
                                         font.family: "Font Awesome 7 Free Solid"
-                                        font.pixelSize: root.statusIconPx
+                                        font.pixelSize: panel.statusIconPx
                                         horizontalAlignment: Text.AlignHCenter
                                         renderType: Text.NativeRendering
                                     }
@@ -1254,7 +1248,7 @@ ShellRoot {
                                         text: String(root.clockState.hour || "00")
                                         color: root.railForeground
                                         font.family: root.baseFont
-                                        font.pixelSize: root.clockMainPx
+                                        font.pixelSize: panel.clockMainPx
                                         font.letterSpacing: root.clockLetterSpacing
                                         font.bold: true
                                         horizontalAlignment: Text.AlignHCenter
@@ -1266,7 +1260,7 @@ ShellRoot {
                                         text: String(root.clockState.minute || "00")
                                         color: root.railForeground
                                         font.family: root.baseFont
-                                        font.pixelSize: root.clockMainPx
+                                        font.pixelSize: panel.clockMainPx
                                         font.letterSpacing: root.clockLetterSpacing
                                         font.bold: true
                                         horizontalAlignment: Text.AlignHCenter
@@ -1278,7 +1272,7 @@ ShellRoot {
                                         text: String(root.clockState.ampm || "am")
                                         color: root.railForeground
                                         font.family: root.baseFont
-                                        font.pixelSize: root.tinyTextPx
+                                        font.pixelSize: panel.tinyTextPx
                                         horizontalAlignment: Text.AlignRight
                                     }
 
@@ -1287,7 +1281,7 @@ ShellRoot {
                                         text: String(root.clockState.date || "01/01")
                                         color: root.railForeground
                                         font.family: root.baseFont
-                                        font.pixelSize: root.dateTextPx
+                                        font.pixelSize: panel.dateTextPx
                                         horizontalAlignment: Text.AlignHCenter
                                     }
                                 }
@@ -1316,7 +1310,7 @@ ShellRoot {
                         return opener ? opener.children.values : [];
                     }
                     property real originY: 0
-                    implicitWidth: Math.min(340, panel.screen.width - root.sidebarWidth - 24)
+                    implicitWidth: Math.min(340, panel.screen.width - panel.sidebarWidth - 24)
                     implicitHeight: Math.min(panel.height - 16, trayMenuColumn.implicitHeight + 40)
                     anchor {
                         window: panel
@@ -2096,7 +2090,7 @@ ShellRoot {
                     }
                     margins {
                         top: 10
-                        right: root.sidebarWidth + 10
+                        right: panel.sidebarWidth + 10
                     }
                     exclusiveZone: 0
                     focusable: false

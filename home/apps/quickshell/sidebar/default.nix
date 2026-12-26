@@ -77,6 +77,7 @@ in {
 
     file = {
       ".config/quickshell/sidebar/shell.qml".source = pkgs.replaceVars ./shell.qml {
+        sizesByOutputJson = builtins.toJSON (quickshellSidebar.sizesByOutput or {});
         sidebarScreensJson = builtins.toJSON sidebarScreens;
         mediaOsdBin = if config.variables.desktopStyle.mediaFeedback.enable
           then "${import ../../../theme/media-osd {inherit pkgs;}}/bin/sekai-media-osd" else "";
