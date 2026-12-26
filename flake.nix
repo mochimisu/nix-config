@@ -37,7 +37,7 @@
     };
     nixos-xivlauncher-rb = {
       url = "github:drakon64/nixos-xivlauncher-rb";
-      inputs.nixpkgs.follows = "nixpkgs";
+      flake = false;
     };
     catppuccin.url = "github:catppuccin/nix";
     matter-layer = {

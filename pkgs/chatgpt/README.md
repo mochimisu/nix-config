@@ -74,8 +74,8 @@ Manager activation and a new shell); use the direct command until then.
 
 On 2026-11-07, 26.1103.32239 moved the application entry point to
 `.vite/build/early-bootstrap.js` and split its code into webpack chunks. The
-runtime reviewed on 2026-12-20 for 26.1215.41732 lives in
-`early-bootstrap-134-42cb6f78356a6467.js`. The patcher
+runtime reviewed on 2026-12-25 for 26.1218.51550 lives in
+`early-bootstrap-601-8efd8a7a6c8f8eea.js`. The patcher
 requires that exact member, the complete executor helper, a SHA256 of the full
 inline customization function, and exact startup anchor counts. Changed upstream
 code must be reviewed again rather than widening these matches. The new visualize
