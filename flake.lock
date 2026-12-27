@@ -804,6 +804,24 @@
         "type": "github"
       }
     },
+    "rex": {
+      "inputs": {
+        "nixpkgs": [
+          "tmux-rex-bridge",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796314905,
+        "narHash": "sha256-XsMHbwTwIsvGv53ffvOh1uXjt6u3FiDJWQxrCCQEXO0=",
+        "type": "tarball",
+        "url": "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+      }
+    },
     "root": {
       "inputs": {
         "catppuccin": "catppuccin",
@@ -822,6 +840,7 @@
         "rose-pine-hyprcursor": "rose-pine-hyprcursor",
         "skwd-wall": "skwd-wall",
         "sops-nix": "sops-nix",
+        "tmux-rex-bridge": "tmux-rex-bridge",
         "wikimem-skill": "wikimem-skill"
       }
     },
@@ -960,6 +979,27 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tmux-rex-bridge": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rex": "rex"
+      },
+      "locked": {
+        "lastModified": 1798277531,
+        "narHash": "sha256-dZdLRXhBDiSj8WkoKR055SYCrT5z4zAKfxjnmgeeyOY=",
+        "owner": "mochimisu",
+        "repo": "tmux-rex-bridge",
+        "rev": "f11412f2215375d9dbcfddd670e0d63f2e656461",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mochimisu",
+        "repo": "tmux-rex-bridge",
         "type": "github"
       }
     },

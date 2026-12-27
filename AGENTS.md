@@ -20,6 +20,8 @@
 
 ### Maintenance
 
+- The standalone `tmux-rex-bridge` flake owns the Rex release, CLI, server, shell hooks, launchd/systemd units and tmux mirror. Shared policy lives in `home/apps/rex.nix`. Keep `oai-dev` excluded and use the account's actual login shell for startup hooks. The embedded Tailscale node uses a unique `rex-<host>` name and needs one-time owner enrollment per machine. After publishing a bridge revision, run `nix flake update tmux-rex-bridge` here. For local development use `--no-write-lock-file --override-input tmux-rex-bridge "git+file://$HOME/stuff/tmux-rex-bridge"`. Never commit that local override. Restarting only `tmux-rex-bridge.service` preserves tmux jobs and existing Rex clients. After upgrading, reload the generated tmux configuration once in a running server for the desktop switch guards. Use `tmux-rex-bridge status` to inspect `healthy`, individual bindings and the `recoverable` window IDs before using `recover @ID`.
+
 - Runtime secret paths passed to systemd must be quoted strings, not Nix path literals. In particular, keep Gaia's `services.matter-layer.environmentFile = "/etc/secret/matter-reconcile.env"`; an unquoted path fails pure evaluation and can copy secrets into the store under impure evaluation.
 - `python3 scripts/validate.py` evaluates every NixOS, Home Manager, Darwin and package output without lock updates or activation. ARM import-from-derivation dependencies require an ARM builder/native runner; failed targets are reported, never skipped.
 - `vars.nix` declares typed shared policy. Add options there rather than adding arbitrary `variables` keys.

@@ -17,6 +17,7 @@ in {
   ];
 
   imports = [
+    ./apps/rex.nix
     ./dot-executor.nix
     ./wikimem.nix
     ../vars.nix

@@ -33,6 +33,9 @@ in {
   targets.genericLinux.enable = true;
   targets.genericLinux.gpu.enable = false;
   programs.home-manager.enable = true;
+  # Rex restores terminals through the SteamOS login shell, independently
+  # of the Zsh used inside tmux. Install the bridge's Bash hook as well.
+  programs.bash.enable = true;
   programs.tmux.shell = lib.mkForce "${pkgs.zsh}/bin/zsh";
   home.activation.cloneRepo = lib.mkForce (lib.hm.dag.entryAfter ["writeBoundary"] "");
   home.shellAliases = {
