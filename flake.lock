@@ -990,11 +990,11 @@
         "rex": "rex"
       },
       "locked": {
-        "lastModified": 1798277531,
-        "narHash": "sha256-dZdLRXhBDiSj8WkoKR055SYCrT5z4zAKfxjnmgeeyOY=",
+        "lastModified": 1798360047,
+        "narHash": "sha256-GvHKDNroGw6Ql9yDu8nqJ161kQZGZ6vh+3oGrQy5xQ4=",
         "owner": "mochimisu",
         "repo": "tmux-rex-bridge",
-        "rev": "f11412f2215375d9dbcfddd670e0d63f2e656461",
+        "rev": "fdb15c9c10ec41b5e90c52e941245aca16bca270",
         "type": "github"
       },
       "original": {
