@@ -1,0 +1,50 @@
+[
+  {
+    "id": "office",
+    "room": "office",
+    "title": "Office",
+    "stats": [
+      {
+        "label": "Temp",
+        "source": "office.airQuality.temperature",
+        "unit": "°",
+        "format": "integer",
+        "minUpdateMs": 300000
+      },
+      {
+        "label": "CO2",
+        "source": "office.airQuality.co2",
+        "unit": "ppm",
+        "format": "integer",
+        "minUpdateMs": 300000
+      }
+    ]
+  },
+  {
+    "id": "mbrBathroom",
+    "room": "mbrBathroom",
+    "title": "MBR Bathroom",
+    "hiddenTargets": [
+      "mbrBathroom.environment"
+    ],
+    "stats": [
+      {
+        "label": "Temp",
+        "source": "mbrBathroom.mainPresence.temperature",
+        "unit": "°",
+        "format": "integer"
+      },
+      {
+        "label": "Humidity",
+        "signal": "mbrBathroom.humidity",
+        "unit": "%",
+        "format": "integer"
+      },
+      {
+        "label": "Mode",
+        "signal": "mbrBathroom.daytime",
+        "format": "day-night"
+      }
+    ]
+  }
+]

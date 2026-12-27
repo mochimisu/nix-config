@@ -1,4 +1,4 @@
-import { any, defineRoomDevices, pulse, signal } from "matter-layer/rules";
+import { any, defineRoom, signal } from "matter-layer/rules";
 import {
   bilresa,
   matterLight,
@@ -9,22 +9,24 @@ import {
   smartwings,
   smartwingsGroup,
 } from "matter-layer/presets";
+import { doorPulse } from "./door";
 
-export default defineRoomDevices("mbr", ({ room }) => {
-  room.bedLight = nanoleafLight("mbr.bedLight", {
+export default defineRoom("mbr", key => {
+  const bedLight = nanoleafLight(key("bedLight"), {
     on: { level: 2 },
   });
-  room.blindsRemote = bilresa("mbr.blindsRemote");
-  room.blindsRemote2 = bilresa("mbr.blindsRemote2");
-  room.doorBlinds = smartwingsGroup([
-    "mbr.doorBlindsLeft",
-    "mbr.doorBlindsRight",
-  ]);
-  room.windowBlinds = smartwings("mbr.windowBlinds", {
+  const blindsRemote = bilresa(key("blindsRemote"));
+  const blindsRemote2 = bilresa(key("blindsRemote2"));
+  const doorBlinds = smartwingsGroup([
+    key("doorBlindsLeft"),
+    key("doorBlindsRight"),
+  ], { travelTime: "45s" });
+  const windowBlinds = smartwings(key("windowBlinds"), {
     openPosition: "70%",
+    travelTime: "15s",
   });
-  room.blinds = smartwingsGroup([...room.doorBlinds.covers, room.windowBlinds]);
-  room.blindsStatus = matterLight("mbr.blindsStatus", {
+  const blinds = smartwingsGroup([...doorBlinds.covers, windowBlinds]);
+  const blindsStatus = matterLight(key("blindsStatus"), {
     vendor: "Brandon Wang",
     product: "Custom LED",
     color: {
@@ -37,24 +39,26 @@ export default defineRoomDevices("mbr", ({ room }) => {
       },
     },
   });
-  const blindLayers = room.blinds.covers.map((blind) => blind.activeLayer());
-  room.blindsOverrideActive = signal(() =>
-    blindLayers.some((layer) => {
-      const active = layer.read();
-      return active?.layer === "override" || active?.layer === "webOverride";
-    }),
+  const blindLayers = blinds.covers.map((blind) => blind.activeLayer());
+  const blindsOverrideActive = signal(() =>
+    blindLayers.some(({ layer }) => layer === "override" || layer === "webOverride"),
   );
-  room.door = myggbett("mbr.door");
-  room.occupancy = ms605Presence("mbr.presence2");
-  room.bedLeft = myggspray("mbr.bedLeft");
-  room.bedRight = myggspray("mbr.bedRight");
+  const door = myggbett(key("door"));
+  const recentEntry = doorPulse(door);
+  const occupancy = ms605Presence(key("presence2"));
+  const bedLeft = myggspray(key("bedLeft"));
+  const bedRight = myggspray(key("bedRight"));
 
-  room.presence = signal(() =>
+  const presence = signal(() =>
     any(
-      room.occupancy.presence,
-      room.bedLeft.presence,
-      room.bedRight.presence,
-      pulse(room.door.open, { activeWhen: true, for: "15s" }),
+      occupancy.presence,
+      bedLeft.presence,
+      bedRight.presence,
+      recentEntry.read(),
     ),
   );
+  return {
+    bedLight, blindsRemote, blindsRemote2, doorBlinds, windowBlinds, blinds, blindsStatus, blindsOverrideActive,
+    door, recentEntry, occupancy, bedLeft, bedRight, presence,
+  };
 });
