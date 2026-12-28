@@ -602,11 +602,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798430300,
-        "narHash": "sha256-7SsXGL8HZkwFVsnWtf4BG+aNrfaIzvBwWRmKNNYf0h0=",
+        "lastModified": 1798434681,
+        "narHash": "sha256-+v6deMyNOh3ibSWLt+08W//JAC3Kth2/t0MO3rum2bs=",
         "owner": "mochimisu",
         "repo": "matter-layer",
-        "rev": "e06338db21dcb36d0695ed0a275836378d996379",
+        "rev": "cd7a732588d24a2f694e74ac26c45ffcaef7bdac",
         "type": "github"
       },
       "original": {

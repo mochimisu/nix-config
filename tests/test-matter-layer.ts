@@ -179,6 +179,29 @@ test("a cached zero lux reading cannot keep the main office light on in daylight
   assert.equal(main(), "off");
 });
 
+test("the office paddle keeps the selected brightness for 30 minutes while the room keeps tracking daylight", async t => {
+  const { runtime, api, report, advance } = await simulate(t);
+  const light = () => api.device("office.light");
+  report("office.presence.presence", true);
+  report("office.presence.lux", 35);
+  report("office.presenceFar.lux", 220);
+  assert.deepEqual(light().desired, { power: "on", level: "15%" });
+  const releasedAt = Date.now();
+  advance(200);
+  assert(runtime.dispatchEvent("office.light.paddle.up.dim", { releasedAt, level: 173 }));
+  assert.deepEqual(light().desired, { power: "on", level: 173 });
+  assert.equal(light().winners.level.control?.kind, "device");
+  assert.equal(light().winners.power.event, "office.light.paddle.up.dim");
+  assert.equal(api.device("office.light.endpoint.6.statusLed").desired?.color, "purple");
+  assert.equal(runtime.actionsFor("mbrBathroom.fan.paddle.up.dim").length, 0);
+  report("office.presence.lux", 220);
+  advance(30 * 60_000 - 201);
+  assert.equal(light().desired?.level, 173);
+  advance(1);
+  assert.deepEqual(light().desired, { power: "off" });
+  assert.equal(light().winners.power.writer, "office.normal-lights");
+});
+
 test("camera metrics distinguish a text label, counts and an unavailable feed", async t => {
   const { api, report } = await simulate(t);
   const readings = (area: string) => api.device("cars." + area).display.metrics?.map(metric => metric.value);

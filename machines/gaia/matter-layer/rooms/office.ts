@@ -6,7 +6,7 @@ import {
 import { doorPulse } from "./door";
 
 export default defineRoom("office", key => {
-  const main = innovelli(key("light"), { on: { level: "15%" } });
+  const main = innovelli(key("light"), { on: { level: "15%" }, paddleDimming: true });
   const floorLamp = matterLight(key("floorLamp"));
   const deskLight1 = matterLight(key("deskLight1"));
   const deskLight2 = matterLight(key("deskLight2"));
