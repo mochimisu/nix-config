@@ -21,7 +21,7 @@ export default bedroom.withRules(({ room, rule, scene }) => {
   });
 
   rule("blinds-status", () => {
-    // Keep the bedroom indicator below 1%. The dimmer rounds "1%" to 3 of 254.
+    // Level 2 of 254 stays below 1%. Matter Layer rounds "1%" up to 3.
     room.blindsStatus.auto(room.blindsOverrideActive
       ? { power: "on", color: "purple", level: 2 }
       : false);

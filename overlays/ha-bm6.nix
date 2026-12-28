@@ -16,7 +16,7 @@ _: super: {
       dependencies = [ super.python3Packages.pycryptodome ];
       postPatch = ''
         substituteInPlace custom_components/bm6/manifest.json \
-          --replace-fail '"requirements": []' '"requirements": ["pycryptodome==3.23.0"]'
+          --replace-fail '"requirements": []' '"requirements": ["pycryptodome==${super.python3Packages.pycryptodome.version}"]'
       '';
       meta = with super.lib; {
         description = "BM6 / ANCEL BM200 Bluetooth battery telemetry for Home Assistant";

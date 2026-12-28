@@ -6,8 +6,8 @@ The source hash is `sha256-sqxkv2mUQEVOHq4KAVMlKJV3msQZT7WWRIF1LjbbyZs=`.
 Gaia's existing Home Assistant container preStart copies this fixed component from
 the Nix store on every start. No HACS-managed mutable installation is used.
 
-The upstream manifest omitted the imported Crypto dependency. The package adds
-`pycryptodome==3.23.0` to the manifest for the upstream HA container to resolve.
+The upstream manifest omitted the imported Crypto dependency. The package pins PyCryptodome in the manifest to the version in locked nixpkgs,
+so the upstream HA container resolves the same version checked during the build.
 The other imports are HA-provided Bluetooth libraries and standard HA dependencies.
 
 ## Telemetry and local patch

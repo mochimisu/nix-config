@@ -136,3 +136,5 @@
 - Oasis disables automatic HDR switching with `settings.config.render.cm_auto_hdr = 0`. On Hyprland 0.57.2, monitor reconnect and workspace restoration triggered a SEGV in `supportsWideColor()` via `getAutoHDRImageDescription()` on December 8 and 25. Recheck the output lifetime guard before restoring auto HDR. Standalone verification flags four Hyprgrass keys even on the baseline, so compare with the baseline and check live `hyprctl configerrors` with Hyprgrass loaded.
 
 - XIVLauncher-RB upstream removed flake.nix. Keep nixos-xivlauncher-rb as a non-flake input and use the host package set to call its xivlauncher-rb directory. Upstream meta.platforms handles the x86_64-linux restriction.
+
+- Gaia keeps Keystone network settings, the schedule display paths and the mobile media peer ID in SOPS at `machines/gaia/secrets/local-services.json`. Keep the Keystone API key separate in encrypted `keystone.env`. When updating nixpkgs, run the Gaia system checks to verify the two private Syncthing configuration mounts still match the generated updater. Preserve the dedicated phone outbox and the existing media folder IDs.

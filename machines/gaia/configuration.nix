@@ -101,6 +101,7 @@ in {
     ./blackvue-sync.nix
     ./blackvue-viewer.nix
     ./ebooks.nix
+    ./keystone.nix
     ./ups.nix
     ./jellyfin.nix
     ./sops.nix
@@ -112,6 +113,7 @@ in {
     ./matter-layer
     ./homepage.nix
     ./file-dispatch.nix
+    ./schedule-display.nix
     ./win11-vfio.nix
   ];
 
