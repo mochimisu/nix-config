@@ -92,6 +92,7 @@
     { name = "proton-vpn"; package = proton-vpn; }
     { name = "thunar"; package = thunar; }
     { name = "mangohud"; package = mangohud; }
+    { name = "parsec-bin"; package = parsec-bin; }
     { name = "xivlauncher-rb"; package = inputs.nixos-xivlauncher-rb.packages.${pkgs.stdenv.hostPlatform.system}.default; }
     { name = "itch"; package = itch; }
     { name = "wine"; package = wine; }

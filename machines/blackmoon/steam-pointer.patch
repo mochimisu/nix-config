@@ -1,0 +1,68 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1,8 +1,6 @@
+ mod steam_keys;
+ use steam_keys::KEYS;
+
+-mod wayland;
+-use wayland::get_axes_range;
+
+ use evdev::{
+     uinput::VirtualDevice, AbsInfo, AbsoluteAxisCode, AttributeSet, EventType, InputEvent, KeyCode,
+@@ -20,7 +18,6 @@
+ }
+
+ static DEVICE: Lazy<Mutex<VirtualDevice>> = Lazy::new(|| {
+-    let size = get_axes_range();
+     Mutex::new(
+         VirtualDevice::builder()
+             .unwrap()
+@@ -45,12 +42,12 @@
+             .unwrap()
+             .with_absolute_axis(&UinputAbsSetup::new(
+                 AbsoluteAxisCode::ABS_X,
+-                AbsInfo::new(0, 0, size.width, 0, 0, 1),
++                AbsInfo::new(0, 0, 4880, 0, 0, 1),
+             ))
+             .unwrap()
+             .with_absolute_axis(&UinputAbsSetup::new(
+                 AbsoluteAxisCode::ABS_Y,
+-                AbsInfo::new(0, 0, size.height, 0, 0, 1),
++                AbsInfo::new(0, 0, 2560, 0, 0, 1),
+             ))
+             .unwrap()
+             .build()
+@@ -188,6 +185,7 @@
+     y: c_int,
+     _: c_ulong,
+ ) -> c_int {
++    let (x, y) = dell_position(x, y);
+     let mut dev = DEVICE.lock().unwrap();
+     let events = [
+         InputEvent::new_now(EventType::ABSOLUTE.0, AbsoluteAxisCode::ABS_X.0, x),
+@@ -196,3 +194,25 @@
+     dev.emit(&events).unwrap();
+     1
+ }
++
++// XTest uses X root coordinates. uinput spans the Hyprland bounding box.
++// Keep absolute Remote Play events inside the captured Dell.
++fn dell_position(x: i32, y: i32) -> (i32, i32) {
++    let left = if std::env::var_os("STEAM_DELL_X").as_deref() == Some(std::ffi::OsStr::new("1440")) {
++        1440
++    } else {
++        0
++    };
++    (x.saturating_sub(left).clamp(0, 3439), y.clamp(0, 1439) + 560)
++}
++
++#[test]
++fn remote_play_bounds() {
++    for left in [0, 1440] {
++        std::env::set_var("STEAM_DELL_X", left.to_string());
++        for (x, y) in [(0, 0), (3439, 0), (1720, 720), (0, 1439), (3439, 1439)] {
++            assert_eq!(dell_position(x + left, y), (x, y + 560));
++        }
++        assert_eq!(dell_position(4880, 2560), (3439, 1999));
++    }
++}

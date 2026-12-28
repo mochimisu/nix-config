@@ -41,23 +41,25 @@ connector resolution, missing/disabled/ambiguous hardware, preservation of the
 restore data, idempotence, and rejection of unapproved/unknown records. The helper
 was built with Nix and the evaluated ExecStartPre points to it.
 
-## Pending Comet test
+## Blackmoon Remote Play pointer mapping (2026-12-15)
 
-Coordinate a Steam restart or fresh portal capture session; the running process
-may still hold its old capture session. Confirm that Comet shows the unrotated
-Dell ultrawide. Test the four image corners and center, clicking harmless UI,
-then disconnect/reconnect once to check retained selection. Test a game menu
-and relative camera control separately. Verify the physical mouse still traverses
-both displays.
+Steam logged the portrait Acer as primary even though game capture was
+3440x1440. With Hyprland 0.57.2, Xwayland places the Dell at (1440,0),
+while its offset inside the Wayland desktop bounding box is (0,560).
+Upstream extest 1.0.5 uses maximum individual dimensions (3440x2560)
+for the virtual mouse instead of the desktop extent (4880x2560).
 
-Do not deploy an extest patch before this test. Source inspection found that
-extest 1.0.3 declares axes from maximum individual output dimensions (3440x2560)
-while Hyprland maps absolute events across the combined 4880x2560 desktop. Also,
-Xwayland's reported output origins differ from Hyprland's. This is a potential
-remaining absolute-input defect, not evidence that correcting capture fixes it.
-Hyprland 0.56.2 accepts device.output but does not apply that field to ordinary
-absolute mice in setPointerConfigs; adding that rule alone is not a validated fix.
-No custom extest or compositor patch has been deployed.
+`machines/blackmoon/steam-pointer.nix` checks the two outputs at Steam
+startup, marks the Dell primary and selects a patched extest only for
+this geometry. Restart Steam after changing the monitor layout. The patch
+assumes XTest absolute events use X root coordinates. It confines them to
+the Dell and leaves relative motion alone. This affects Steam Input absolute
+motion outside streaming too. Remove the module import to revert.
+
+The package tests cover corners and center with both Xwayland orders.
+Live client verification still needs a Remote Play connection. Check menu
+alignment and relative camera motion separately. If clicks are displaced
+left, check whether the client sends display-local positions instead.
 
 ## Scoped deployment and rollback
 

@@ -33,6 +33,7 @@ in {
     ./sddm
     ../../nvidia.nix
     ./uni-sync.nix
+    ./steam-pointer.nix
   ];
 
   networking.hostName = "blackmoon";
