@@ -18,17 +18,17 @@ let
   sources = {
     x86_64-linux = {
       arch = "amd64";
-      hash = "sha256-9bFkk/bZ5cVVPviJazPfDib4EBFiZgt1mCgL5cn4KVA=";
+      hash = "sha256-yyNjmfhOfHH1UHvzxfG+vtXh0j5pyUH/0zaJmgBEQgE=";
     };
     aarch64-linux = {
       arch = "arm64";
-      hash = "sha256-XslMM752bREAX/e3koqalHwIrMcsR7t//wjHO3nDm5s=";
+      hash = "sha256-te63elVq6DvFc+Ghx1bfHkoSbo0eNKuXd2iKXi7r7CY=";
     };
   };
   source = sources.${stdenv.hostPlatform.system};
 in stdenv.mkDerivation rec {
   pname = "chatgpt";
-  version = "26.1209.41427";
+  version = "26.1218.51550";
 
   src = fetchurl {
     url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${version}_${source.arch}.deb";

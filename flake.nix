@@ -1,6 +1,10 @@
 {
   description = "my flake";
   inputs = {
+    tmux-rex-bridge = {
+      url = "github:mochimisu/tmux-rex-bridge";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     skwd-wall = {
       url = "github:liixini/skwd-wall/nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -37,7 +41,7 @@
     };
     nixos-xivlauncher-rb = {
       url = "github:drakon64/nixos-xivlauncher-rb";
-      inputs.nixpkgs.follows = "nixpkgs";
+      flake = false;
     };
     catppuccin.url = "github:catppuccin/nix";
     matter-layer = {
@@ -80,6 +84,7 @@
         ] ++ modules ++ [
           home-manager.nixosModules.home-manager
           {
+            users.users.brandon.linger = true;
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.extraSpecialArgs = {inherit inputs;};
@@ -151,6 +156,7 @@
 
     homeModules.home = {
       imports = [
+        inputs.tmux-rex-bridge.homeModules.default
         inputs.wikimem-skill.homeManagerModules.default
         inputs.nixvim.homeModules.nixvim
         ./home

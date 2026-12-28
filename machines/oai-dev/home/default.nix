@@ -10,6 +10,8 @@
     ./shortcuts.nix
   ];
 
+  disabledModules = [../../../home/apps/rex.nix];
+
   home.packages = with pkgs; [
     # FZF replacement
     fd

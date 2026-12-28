@@ -1,21 +1,22 @@
-import { any, defineRoomDevices, pulse, signal, state } from "matter-layer/rules";
+import { any, defineRoom, signal, state } from "matter-layer/rules";
 import { fp300, haEnvironmentSensor, innovelli, matterSwitch, ms605Presence, myggbett } from "matter-layer/presets";
+import { doorPulse } from "./door";
 
-export default defineRoomDevices("mbrBathroom", ({ room }) => {
-  room.main = innovelli("mbrBathroom.main", {
+export default defineRoom("mbrBathroom", key => {
+  const main = innovelli(key("main"), {
     commandTimeoutMs: 30_000,
     useLevelForOn: true,
   });
-  room.mirror = innovelli("mbrBathroom.mirror");
-  room.warm = innovelli("mbrBathroom.warm", {
+  const mirror = innovelli(key("mirror"));
+  const warm = innovelli(key("warm"), {
     on: { level: "40%" },
   });
-  room.toiletLight = innovelli("mbrBathroom.toiletLight");
-  room.toiletFan = innovelli("mbrBathroom.toiletFan");
-  room.fan = innovelli("mbrBathroom.fan");
-  room.showerLight = innovelli("mbrBathroom.shower");
-  room.dehumidifier = matterSwitch("mbrBathroom.dehumidifier", { endpoint: 2, displayName: "Dehumidifier" });
-  room.environment = haEnvironmentSensor("mbrBathroom.environment", {
+  const toiletLight = innovelli(key("toiletLight"));
+  const toiletFan = innovelli(key("toiletFan"));
+  const fan = innovelli(key("fan"));
+  const showerLight = innovelli(key("shower"));
+  const dehumidifier = matterSwitch(key("dehumidifier"), { endpoint: 2, displayName: "Dehumidifier" });
+  const environment = haEnvironmentSensor(key("environment"), {
     humidity: {
       label: "Humidity",
       uniqueId: "8CEDE1B2EE0C_humidity_level",
@@ -27,23 +28,35 @@ export default defineRoomDevices("mbrBathroom", ({ room }) => {
       unit: "°",
     },
   });
-  room.mainPresence = fp300("mbrBathroom.mainPresence");
-  room.toilet = ms605Presence("mbrBathroom.toiletPresence");
-  room.shower = ms605Presence("mbrBathroom.showerPresence");
-  room.door = myggbett("mbrBathroom.door");
+  const mainPresence = fp300(key("mainPresence"));
+  const toilet = ms605Presence(key("toiletPresence"));
+  const shower = ms605Presence(key("showerPresence"));
+  const door = myggbett(key("door"));
+  const recentEntry = doorPulse(door);
 
-  room.humidity = signal(() => room.environment.humidity ?? room.mainPresence.humidity);
-  room.toiletPresence = signal(() => room.toilet.presence);
-  room.showerPresence = signal(() => room.shower.presence);
-  room.daytime = signal(() => state.timeBetween("6:00", "20:00"));
-  room.morning = signal(() => room.daytime && state.timeBetween("6:00", "11:00"));
+  const humidity = signal(() => {
+    // Home Assistant retains its last sample during a disconnect.
+    const preferred = environment.availability === "offline" ? undefined : environment.humidity;
+    // Give the preferred provider its first attempt to connect. A partial
+    // inventory must not reset a dry interval or latch a new request.
+    return preferred ?? (state.starting() ? undefined : mainPresence.humidity);
+  });
+  const toiletPresence = signal(() => toilet.presence);
+  const showerPresence = signal(() => shower.presence);
+  const daytime = signal(() => state.timeBetween("6:00", "20:00"));
+  const morning = signal(() => state.timeBetween("6:00", "11:00"));
 
-  room.presence = signal(() =>
+  const presence = signal(() =>
     any(
-      room.mainPresence.presence,
-      room.toiletPresence,
-      room.showerPresence,
-      pulse(room.door.open, { activeWhen: true, for: "15s" }),
+      mainPresence.presence,
+      toiletPresence.read(),
+      showerPresence.read(),
+      recentEntry.read(),
     ),
   );
+  return {
+    main, mirror, warm, toiletLight, toiletFan, fan, showerLight, dehumidifier,
+    environment, mainPresence, toilet, shower, door, recentEntry,
+    humidity, toiletPresence, showerPresence, daytime, morning, presence,
+  };
 });

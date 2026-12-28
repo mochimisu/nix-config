@@ -53,6 +53,14 @@ in {
     ewwSidebarIconSize = str "16" "Sidebar icon size.";
     quickshellSidebar = {
       blockedAudioDescriptions = strings [] "Host-specific audio devices excluded from the sidebar.";
+      sizesByOutput = option (types.attrsOf (types.submodule {
+        options = {
+          fontSize = mkOption {type = types.ints.positive;};
+          iconSize = mkOption {type = types.ints.positive;};
+          workspaceHeight = mkOption {type = types.ints.positive;};
+          workspaceSpacing = mkOption {type = types.ints.unsigned;};
+        };
+      })) {} "Sidebar pixel sizes by output name. Other outputs use the host defaults.";
       workspaceHeight = str "18" "Workspace button height in QML.";
       workspaceSpacing = str "2" "Workspace button spacing in QML.";
     };

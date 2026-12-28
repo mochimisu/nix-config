@@ -89,15 +89,27 @@
     { name = "ani-cli"; package = ani-cli; }
     { name = "transmission-remote-gtk"; package = transmission-remote-gtk; }
     { name = "ledger-live-desktop"; package = ledger-live-desktop; }
-    { name = "proton-vpn"; package = proton-vpn; }
+    {
+      name = "proton-vpn";
+      # Match the Python wheel name for nixpkgs’ metadata check.
+      package = proton-vpn.overrideAttrs { pname = "proton-vpn-gtk-app"; };
+    }
     { name = "thunar"; package = thunar; }
     { name = "mangohud"; package = mangohud; }
     { name = "parsec-bin"; package = parsec-bin; }
-    { name = "xivlauncher-rb"; package = inputs.nixos-xivlauncher-rb.packages.${pkgs.stdenv.hostPlatform.system}.default; }
+    { name = "xivlauncher-rb"; package = pkgs.callPackage "${inputs.nixos-xivlauncher-rb}/xivlauncher-rb" {}; }
     { name = "itch"; package = itch; }
     { name = "wine"; package = wine; }
     { name = "antimicrox"; package = antimicrox; }
-    { name = "sc-controller"; package = sc-controller; }
+    {
+      name = "sc-controller";
+      # The source archive lacks Git metadata, so setuptools otherwise emits 0.0.0.
+      package = sc-controller.overrideAttrs (old: {
+        pname = "sccontroller";
+        nativeBuildInputs = old.nativeBuildInputs ++ [python3Packages.setuptools-scm];
+        env = old.env // { SETUPTOOLS_SCM_PRETEND_VERSION = old.version; };
+      });
+    }
     { name = "obs-studio"; package = obs-studio; }
     { name = "appimage-run"; package = appimage-run; }
     { name = "seventeenlands"; package = seventeenlands; }
@@ -105,8 +117,7 @@
   ];
   # The only exclusions here concern actual package/platform availability.
   classify = entry:
-    if entry.name == "xivlauncher-rb" && !(builtins.hasAttr pkgs.stdenv.hostPlatform.system inputs.nixos-xivlauncher-rb.packages) then entry // { reason = "Upstream input has no output for this platform"; }
-    else let
+    let
       availability = builtins.tryEval (lib.meta.availableOn pkgs.stdenv.hostPlatform entry.package && !(entry.package.meta.broken or false));
     in entry // {
       reason = if availability.success && availability.value then null else "Unavailable on this platform in the locked package set";
