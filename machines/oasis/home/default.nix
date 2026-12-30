@@ -69,9 +69,6 @@
     '';
 in {
   variables.keyboardLayout = "dvorak";
-  variables.hyprpanel = {
-    cpuTempSensor = "/sys/devices/pci0000:00/0000:00:08.1/0000:c4:00.0/hwmon/hwmon9/temp1_input";
-  };
   variables.mangohud = {
     cpuTemp = false;
     extraConfig = ''
@@ -89,7 +86,7 @@ in {
     }
   '';
   # Show the sidebar on every output. Only the touchscreen needs larger controls.
-  variables.ewwSidebarScreens = [];
+  variables.quickshellSidebar.screens = [];
   variables.quickshellSidebar.sizesByOutput."eDP-1" = {
     fontSize = 24;
     iconSize = 32;

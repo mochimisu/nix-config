@@ -2,19 +2,14 @@
   lib,
   pkgs,
   config,
-  osConfig ? {},
   ...
 }: let
-  variables = config.variables or {};
-  nestedDesktop = variables.nestedDesktop or false;
-  isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && (variables.isGui or true);
-  sidebarScreens =
-    if pkgs.stdenv.hostPlatform.isLinux && builtins.hasAttr "ewwSidebarScreens" variables
-    then variables.ewwSidebarScreens
-    else ["0"];
-
-  pttStateFile = variables.ewwPttStateFile or "";
-  quickshellSidebar = variables.quickshellSidebar or {};
+  variables = config.variables;
+  nestedDesktop = variables.nestedDesktop;
+  isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && variables.isGui;
+  quickshellSidebar = variables.quickshellSidebar;
+  sidebarScreens = quickshellSidebar.screens;
+  pttStateFile = quickshellSidebar.pttStateFile;
 
   mkScript = name: path:
     "${pkgs.writeShellScriptBin name (builtins.readFile path)}/bin/${name}";
@@ -22,11 +17,11 @@
   workspacesBin = mkScript "qs-workspaces" ./scripts/workspaces.sh;
   windowsBin = mkScript "qs-windows" ./scripts/windows.sh;
 
-  clockBin = mkScript "qs-clock" ../../eww/sidebar/scripts/clock.sh;
-  networkBin = mkScript "qs-network" ../../eww/sidebar/scripts/network.sh;
-  batteryBin = mkScript "qs-battery" ../../eww/sidebar/scripts/battery.sh;
-  cavaBin = mkScript "qs-cava" ../../eww/sidebar/scripts/cava.sh;
-  qwertyBin = mkScript "qs-qwerty" ../../eww/sidebar/scripts/qwerty.sh;
+  clockBin = mkScript "qs-clock" ./scripts/clock.sh;
+  networkBin = mkScript "qs-network" ./scripts/network.sh;
+  batteryBin = mkScript "qs-battery" ./scripts/battery.sh;
+  cavaBin = mkScript "qs-cava" ./scripts/cava.sh;
+  qwertyBin = mkScript "qs-qwerty" ./scripts/qwerty.sh;
 
   qwertyWatchBin =
     "${pkgs.writeShellScriptBin "qs-qwerty-watch" (pkgs.replaceVars ./scripts/qwerty-watch.sh {
@@ -64,7 +59,6 @@
     ''}
     exec ${pkgs.quickshell}/bin/qs -n -d -c sidebar
   '';
-  startupCommand = "${startupScript}";
 in {
   home = lib.mkIf isLinuxGui {
     packages = with pkgs; [
@@ -77,7 +71,7 @@ in {
 
     file = {
       ".config/quickshell/sidebar/shell.qml".source = pkgs.replaceVars ./shell.qml {
-        sizesByOutputJson = builtins.toJSON (quickshellSidebar.sizesByOutput or {});
+        sizesByOutputJson = builtins.toJSON quickshellSidebar.sizesByOutput;
         sidebarScreensJson = builtins.toJSON sidebarScreens;
         mediaOsdBin = if config.variables.desktopStyle.mediaFeedback.enable
           then "${import ../../../theme/media-osd {inherit pkgs;}}/bin/sekai-media-osd" else "";
@@ -90,10 +84,10 @@ in {
         themePaletteJson = builtins.toJSON (if config.variables.desktopStyle.shell.enable
           then (import ../../../theme/palettes.nix {inherit lib;}).shell else {});
         sessionControlsEnabled = if nestedDesktop then "false" else "true";
-        fontSize = variables.ewwSidebarFontSize or "13px";
-        iconSize = variables.ewwSidebarIconSize or "16";
-        workspaceHeight = quickshellSidebar.workspaceHeight or "18";
-        workspaceSpacing = quickshellSidebar.workspaceSpacing or "2";
+        fontSize = quickshellSidebar.fontSize;
+        iconSize = quickshellSidebar.iconSize;
+        workspaceHeight = quickshellSidebar.workspaceHeight;
+        workspaceSpacing = quickshellSidebar.workspaceSpacing;
         inherit pttStateFile;
 
         inherit workspacesBin windowsBin;
@@ -110,7 +104,7 @@ in {
           "hyprland.start"
           (lib.generators.mkLuaInline ''
             function()
-              hl.exec_cmd("${startupCommand}")
+              hl.exec_cmd("${startupScript}")
             end
           '')
         ];

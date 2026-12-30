@@ -24,7 +24,7 @@ def sidebar(source, repo, fixtures, height, themed, output):
     app = json.loads((repo/'home/theme/app-palette.json').read_text())
     palette = json.loads((repo/'home/theme/sekai-palette.json').read_text())
     palette.update(railForeground=app['text'], railMuted=app['muted'])
-    values = dict(sessionControlsEnabled='true', sidebarScreensJson='["0"]',
+    values = dict(sizesByOutputJson='{}', sessionControlsEnabled='true', sidebarScreensJson='["0"]',
                   hostName='blackmoon' if themed else 'oasis', kirakiraMenusEnabled=str(themed).lower(),
                   menuPaletteJson=json.dumps(dict(app, background='#c2181d21')), mediaFeedbackEnabled=str(themed).lower(),
                   blockedAudioDescriptionsJson='[]', pttStateFile='', iconSize='16', fontSize='13px',
@@ -50,7 +50,7 @@ def sidebar(source, repo, fixtures, height, themed, output):
     s = s.replace('model: Pipewire.nodes','model: root.fixtureSinks')
     s = s.replace('readonly property var defaultSink: Pipewire.defaultAudioSink','readonly property var defaultSink: fixtureSinks[0]')
     s = s.replace('PanelWindow {','FloatingWindow {',1)
-    for line in ['            screen: modelData\n','            exclusiveZone: root.sidebarWidth\n','            focusable: false\n']:
+    for line in ['            screen: modelData\n','            exclusiveZone: panel.sidebarWidth\n','            focusable: false\n']:
         s = s.replace(line,'')
     s = s.replace('''            anchors {
                 top: true
@@ -58,7 +58,7 @@ def sidebar(source, repo, fixtures, height, themed, output):
                 right: true
             }
 ''','')
-    s = s.replace('            implicitWidth: root.sidebarWidth',f'            implicitHeight: {height}\n            implicitWidth: root.sidebarWidth',1)
+    s = s.replace('            implicitWidth: panel.sidebarWidth',f'            implicitHeight: {height}\n            implicitWidth: panel.sidebarWidth',1)
     s = re.sub(r'^            WlrLayershell\..*\n','',s,flags=re.M)
     s = s.replace('running: true\n        command:', 'running: false\n        command:')
     checks = (fixtures/'sidebar-checks.qml.inc').read_text()
@@ -170,6 +170,7 @@ def test_eww(repo, generation, env, output, temp):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--launcher',type=Path,required=True)
     ap.add_argument('--repo',type=Path,default=Path.cwd());ap.add_argument('--fixtures',type=Path,required=True)
     ap.add_argument('--generation',type=Path,required=True,help='Built Blackmoon Home Manager generation')
     ap.add_argument('--output',type=Path,required=True);ap.add_argument('--baseline-sidebar',type=Path)
@@ -178,9 +179,9 @@ def main():
     sys.path.insert(0,str(args.fixtures))
     from greeter import greeter
     repo=args.repo.resolve();out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
-    for script in ['home/apps/quickshell/phone-launcher/test_context.py','machines/blackmoon/sddm/test_rotate_displays.py','home/theme/media-osd/test_media_osd.py']:
+    for script in [args.launcher.resolve()/'test_context.py','machines/blackmoon/sddm/test_rotate_displays.py','home/theme/media-osd/test_media_osd.py']:
         subprocess.run(['python3',str(repo/script)],env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1'),check=True)
-    subprocess.run(['node',str(repo/'home/apps/quickshell/phone-launcher/test-search.cjs')],check=True)
+    subprocess.run(['node',str(args.launcher/'test-search.cjs')],check=True)
     with tempfile.TemporaryDirectory(prefix='desktop-style-') as directory:
         temp=Path(directory);runtime=temp/'runtime';runtime.mkdir(mode=0o700)
         env=dict(os.environ)
@@ -209,7 +210,7 @@ def main():
                         raise RuntimeError(f'{name}: {len(differences)} image channels differ; maximum {max(differences)}')
                     print(f'PASS {name} visual equivalence: {len(differences)} channels differ, max {max(differences, default=0)}/255',flush=True)
             for width,height in [(560,900),(390,580)]:
-                q=(args.fixtures/'launcher.qml.in').read_text().replace('@launcher@',(repo/'home/apps/quickshell/phone-launcher').as_uri()).replace('@width@',str(width)).replace('@height@',str(height)).replace('@output@',str(out/f'launcher-detail-{width}.png'))
+                q=(args.fixtures/'launcher.qml.in').read_text().replace('@launcher@',args.launcher.resolve().as_uri()).replace('@width@',str(width)).replace('@height@',str(height)).replace('@output@',str(out/f'launcher-detail-{width}.png'))
                 path=temp/f'launcher-{width}-{height}.qml';path.write_text(q);run_qml(path,env,out)
             for width,height,keyboard in [(1280,800,False),(800,600,False),(1280,800,True),(800,600,True)]:
                 path=temp/f'greeter-{width}-{height}-{keyboard}.qml'

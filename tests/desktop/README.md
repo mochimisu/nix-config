@@ -63,6 +63,6 @@ The launcher fixture now supplies deterministic application entries and exercise
 exact-name detail, one-result detail, multiple matches, no results, Enter and
 Escape, including navigation back to the ranked grid. It saves detail screenshots
 at normal and compact sizes. Sidebar checks cover connected Ethernet/Wi-Fi,
-no established link, and unrelated tray icons. `frame-probe.qml` is a separate,
+no established link, and unrelated tray icons. The Sekai Shell flake owns `tests/frame-probe.qml`, a separate,
 manual live-output benchmark described in `docs/blackmoon-phone-launcher.md`;
 it is not run by the isolated test runner.

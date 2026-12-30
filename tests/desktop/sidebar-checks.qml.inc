@@ -38,7 +38,7 @@
                     compare(root.trayIconSource("image://icon/custom", "another-app"), "image://icon/custom");
 
                     console.log("geometry/workspaces");
-                    equal(root.sidebarWidth,22);
+                    equal(panel.sidebarWidth,22);
                     equal(railViewport.width,22);
                     verify(workspaceModule.height >= topSection.implicitHeight);
                     const ws=label(topSection,root.themed ? "1" : "-1-"); verify(!!ws);

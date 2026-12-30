@@ -34,10 +34,6 @@ in {
     keyboardLayout = option (types.enum ["qwerty" "dvorak"]) "qwerty" "Hyprland keyboard binding layout.";
     obsidianVaultPath = option (types.nullOr types.str) null "Vault path; null uses the home-relative default.";
     hyprpaper-config = option types.lines "" "Additional Hyprpaper configuration.";
-    hyprpanel = {
-      hiddenMonitors = strings [] "Monitors omitted from Hyprpanel.";
-      cpuTempSensor = str "/dev/hwmon_aquaflow_water_temp_sensor/temp1_input" "CPU temperature sensor path.";
-    };
     kitty = {
       sshBackground = str "" "SSH background override; empty uses host-derived color.";
       sshForeground = str "" "SSH foreground override; empty uses the default.";
@@ -47,11 +43,11 @@ in {
       extraConfig = option types.lines "" "Additional MangoHud settings.";
     };
     rofi.useX11 = bool false "Use the X11 Rofi package.";
-    ewwPttStateFile = str "" "Push-to-talk state file; empty hides the indicator.";
-    ewwSidebarScreens = strings ["0"] "Sidebar output names or indices.";
-    ewwSidebarFontSize = str "13px" "Sidebar CSS font size.";
-    ewwSidebarIconSize = str "16" "Sidebar icon size.";
     quickshellSidebar = {
+      pttStateFile = str "" "Push-to-talk state file; empty hides the indicator.";
+      screens = strings ["0"] "Sidebar output names or indices.";
+      fontSize = str "13px" "Sidebar CSS font size.";
+      iconSize = str "16" "Sidebar icon size.";
       blockedAudioDescriptions = strings [] "Host-specific audio devices excluded from the sidebar.";
       sizesByOutput = option (types.attrsOf (types.submodule {
         options = {
@@ -64,9 +60,6 @@ in {
       workspaceHeight = str "18" "Workspace button height in QML.";
       workspaceSpacing = str "2" "Workspace button spacing in QML.";
     };
-    waybarModulesLeft = strings [] "Additional left Waybar modules.";
-    waybarBattery = str "BAT0" "Waybar battery device.";
-    waybarSettings = settings {} "Additional upstream Waybar module settings.";
     touchscreen = {
       enable = bool false "Enable Home Manager touchscreen support.";
       enableScroll = bool true "Enable touch scrolling.";

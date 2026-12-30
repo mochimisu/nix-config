@@ -42,7 +42,8 @@ SDDM/PAM policy and touchscreen patches remain host-owned.
 | `home/theme/notifications.nix` | Existing Mako appearance |
 | `home/theme/media-feedback.nix` | Media feedback package and Mako categories |
 | `home/theme/palettes.nix` | Charcoal app tokens and illustrated shell tokens |
-| `home/apps/quickshell/phone-launcher` | Launcher rendering, IPC and service |
+| `sekai-shell` flake | Launcher rendering, IPC and service |
+| `home/theme/launcher.nix` | Local launcher policy and Hyprland bindings |
 | `home/apps/quickshell/sidebar` | Shared sidebar, palette/media settings |
 | `system/desktop-style` | Shared greeter and GRUB/console appearance |
 | `machines/blackmoon/{home,sddm}` | Wallpaper, sensors, audio exclusions, displays and EDID rotation |

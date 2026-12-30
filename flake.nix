@@ -1,6 +1,18 @@
 {
   description = "my flake";
   inputs = {
+    sekai-shell = {
+      url = "github:mochimisu/sekai-shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    dot-executor = {
+      url = "github:mochimisu/dot-executor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    blackvue-sync = {
+      url = "path:./projects/blackvue-sync";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     tmux-rex-bridge = {
       url = "github:mochimisu/tmux-rex-bridge";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,6 +80,9 @@
       system = "x86_64-linux";
       config.allowUnfree = true;
     };
+    dotExecutorFor = pkgs: pkgs.callPackage "${inputs.dot-executor}/package.nix" {
+      codex = (import ./common-packages.nix { inherit pkgs inputs; }).codexCli;
+    };
     standaloneNixBuildSettings = {pkgs, ...}: {
       imports = [./nix-build-parallelism.nix];
       # Home Manager uses this package to validate the user-level nix.conf.
@@ -104,9 +119,7 @@
     packages.x86_64-linux = {
       default = self.nixosConfigurations.oasis.config.system.build.toplevel;
       chatgpt = pkgsX86Linux.callPackage ./pkgs/chatgpt/package.nix {};
-      dot-executor = pkgsX86Linux.callPackage ./pkgs/dot-executor/package.nix {
-        codex = (import ./common-packages.nix {pkgs = pkgsX86Linux; inherit inputs;}).codexCli;
-      };
+      dot-executor = dotExecutorFor pkgsX86Linux;
       skwd-wall = inputs.skwd-wall.packages.x86_64-linux.default;
       update-chatgpt = pkgsX86Linux.callPackage ./pkgs/chatgpt/update.nix {};
 
@@ -148,14 +161,15 @@
         isoSystem.config.system.build.isoImage;
     };
 
-    packages.aarch64-linux.dot-executor = let
-      pkgs = import nixpkgs { system = "aarch64-linux"; };
-    in pkgs.callPackage ./pkgs/dot-executor/package.nix {
-      codex = (import ./common-packages.nix { inherit pkgs inputs; }).codexCli;
-    };
+    packages.aarch64-linux.dot-executor = dotExecutorFor nixpkgs.legacyPackages.aarch64-linux;
 
     homeModules.home = {
       imports = [
+        inputs.sekai-shell.homeManagerModules.default
+        inputs.dot-executor.homeManagerModules.default
+        ({ lib, pkgs, ... }: {
+          services.dot-executor.package = lib.mkDefault (dotExecutorFor pkgs);
+        })
         inputs.tmux-rex-bridge.homeModules.default
         inputs.wikimem-skill.homeManagerModules.default
         inputs.nixvim.homeModules.nixvim

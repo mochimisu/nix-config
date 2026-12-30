@@ -7,8 +7,6 @@ in {
       mod._var = "SUPER";
       terminal._var = "kitty";
       fileManager._var = "thunar";
-      # "$menu" = "rofi-toggle -show drun";
-      # "$menuAll" = "rofi-toggle";
 
       on = [
         {
@@ -22,7 +20,6 @@ in {
                 hl.exec_cmd("sleep 2 && blueman-applet")
                 hl.exec_cmd("sleep 2 && blueman-tray")
                 hl.exec_cmd("systemctl --user start hyprpolkitagent")
-                hl.exec_cmd("walker --gapplication-service")
                 hl.exec_cmd("wl-paste --type text --watch cliphist store")
                 hl.exec_cmd("wl-paste --type image --watch cliphist store")
                 ''}

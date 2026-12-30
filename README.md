@@ -15,6 +15,7 @@ Home Manager profiles for Brandon, Cove and Comet.
   Oasis and Espresso import touchscreen overlays.
 - `pkgs/`: locally maintained packages. Gaia's large service scripts and homepage
   assets live adjacent to the modules that package them.
+- [Project boundaries](docs/standalone-projects.md) explains the external Sekai Shell, dot-executor and Wikimem inputs and the in-tree [BlackVue Sync](projects/blackvue-sync/) flake.
 
 ## Maintenance
 

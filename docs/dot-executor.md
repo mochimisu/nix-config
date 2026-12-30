@@ -1,8 +1,8 @@
 # Headless dot executor
 
-`pkgs/dot-executor/` packages the supervisor and tests. The `dot-executor`
+The `dot-executor` flake packages the supervisor and tests. The `dot-executor`
 flake package is available for `x86_64-linux` (Gaia/Cove) and `aarch64-linux`
-(Comet). `home/dot-executor.nix` is imported by the shared Home Manager module
+(Comet). Its Home Manager module is imported by `homeModules.home` in `flake.nix`
 and provides an opt-in `services.dot-executor` service.
 
 This is an unofficial integration using the pinned native Codex executor.

@@ -18,7 +18,6 @@ in {
 
   imports = [
     ./apps/rex.nix
-    ./dot-executor.nix
     ./wikimem.nix
     ../vars.nix
     ./theme
@@ -28,9 +27,7 @@ in {
     ./apps/zsh
     ./apps/kitty.nix
 
-    # Application launcher, choose one
     ./apps/rofi.nix
-    # ./apps/walker.nix # daemon mode broken, too slow otherwise
   ];
 
   home.sessionPath = ["$HOME/bin"];

@@ -29,11 +29,7 @@ in {
     "RZ19-0229 Gaming Microphone Analog Stereo"
   ];
   variables.keyboardLayout = "dvorak";
-  variables.hyprpanel = {
-    hiddenMonitors = ["0"];
-    cpuTempSensor = "/dev/highflow_next/temp1_input";
-  };
-  variables.ewwPttStateFile = "${config.home.homeDirectory}/.local/state/hypr-ptt/state";
+  variables.quickshellSidebar.pttStateFile = "${config.home.homeDirectory}/.local/state/hypr-ptt/state";
   home.file.".config/hypr/moon.jpg".source = moonWallpaper;
   variables.hyprpaper-config = ''
     wallpaper {
@@ -443,43 +439,11 @@ in {
     '';
   };
 
-  # additional waybar modules
-  variables.waybarModulesLeft = [
-    "temperature#gpu"
-    "temperature#water"
-  ];
-  variables.waybarSettings = {
-    "temperature#gpu" = {
-      "hwmon-path-abs" = "/sys/devices/pci0000:00/0000:00:1d.0/0000:72:00.0/nvme/nvme1";
-      "input-filename" = "temp1_input";
-      "critical-threshold" = 80;
-      "format-critical" = "{temperatureC}°C {icon}";
-      format = "{temperatureC}°C {icon}";
-      "format-icons" = ["🖥"];
-    };
-
-    "temperature#water" = {
-      "hwmon-path-abs" = "/sys/devices/pci0000:00/0000:00:14.0/usb1/1-10/1-10.2/1-10.2.4/1-10.2.4:1.1/0003:0C70:F012.000B/hwmon";
-      "input-filename" = "temp1_input";
-      "critical-threshold" = 40;
-      "format-critical" = "{temperatureC}°C {icon}";
-      format = "{temperatureC}°C {icon}";
-      "format-icons" = ["󰖌"];
-    };
-  };
-  variables.waybarBattery = "ps-controller-battery-58:10:31:1d:a2:43";
-
-  # eww sidebar settings
-  variables.ewwSidebarScreens = [
+  variables.quickshellSidebar.screens = [
     "DP-3"
     "DP-1"
   ];
 
-  # dunst/mako settings, show on DP-1
-  services.dunst.settings.global = {
-    monitor = "DP-1";
-    follow = lib.mkForce "none";
-  };
   services.mako.settings = {
     output = "DP-1";
   };

@@ -15,6 +15,4 @@
     # propagate a stop into UWSM and terminate the compositor during login.
     systemd.enable = !osConfig.programs.hyprland.withUWSM;
   };
-
-  programs.waybar.enable = true;
 }

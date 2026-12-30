@@ -53,7 +53,7 @@ existing 4K snow video header measured these animation callback intervals:
 
 These measure QML animation callbacks during repeated phone movement, not final
 scanout or perfect frame delivery. The remaining tail includes missed refreshes;
-video frames retain their own source cadence. `tests/desktop/frame-probe.qml`
+video frames retain their own source cadence. `tests/frame-probe.qml in sekai-shell`
 retains the manual benchmark: set `PROBE_OUTPUT`, optionally `PROBE_WALLPAPER`
 (a video file URI), and the render variables, then run it through the launcher's
 Qt Multimedia wrapper. It displays a phone for six seconds with an empty input
@@ -170,7 +170,7 @@ The buffer is cleared on handoff, cancellation, query failure and each new open.
 Superseded context replies cannot restore canceled text. Held Super letters are
 accepted during capture/entrance; invocation Space is excluded in that case.
 
-`tests/desktop/launcher-input.py --quickshell-wrapper /path/to/sekai-quickshell`
+From the `sekai-shell` checkout, `python3 tests/launcher-input.py --quickshell-wrapper "$(nix eval --raw .#default.quickshell)"`
 runs the actual shell/controller and presentation offscreen with a delayed
 synthetic context helper and disconnected system services. It covers rapid
 text/editing, handoff, held Super and Super+Alt, Escape, cancellation, repeated

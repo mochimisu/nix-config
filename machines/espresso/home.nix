@@ -3,11 +3,8 @@
   ...
 }: {
   variables.keyboardLayout = "qwerty";
-  variables.hyprpanel = {
-    cpuTempSensor = "/sys/devices/pci0000:00/0000:00:08.1/0000:63:00.0/hwmon/hwmon6/temp1_input";
-  };
-  variables.ewwSidebarFontSize = "18px";
-  variables.ewwSidebarIconSize = "24";
+  variables.quickshellSidebar.fontSize = "18px";
+  variables.quickshellSidebar.iconSize = "24";
   variables.touchscreen = {
     enable = true;
     enableHyprgrass = true;

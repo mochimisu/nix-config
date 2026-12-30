@@ -96,8 +96,8 @@ in {
         Environment=GAIA_BOARD_LAN_IP=${lanAddress}
       '';
     };
-    home-manager.users.brandon.home.file = lib.optionalAttrs lanApps.sure {
-      ".config/containers/systemd/sure-finance-web.container.d/50-gaia-lan.conf".text = ''
+    home-manager.users = lib.mkIf lanApps.sure {
+      brandon.home.file.".config/containers/systemd/sure-finance-web.container.d/50-gaia-lan.conf".text = ''
         [Container]
         PublishPort=${lanAddress}:3717:3000
       '';
