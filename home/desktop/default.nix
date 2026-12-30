@@ -1,7 +1,12 @@
 # Home Manager desktop/session settings, separate from shared applications.
-{config, pkgs, lib, ...}: let
-  nestedDesktop = config.variables.nestedDesktop or false;
-  isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && (config.variables.isGui or true);
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}: let
+  nestedDesktop = config.variables.nestedDesktop;
+  inherit (config.desktopCapabilities) linuxGui;
 in {
   imports = [
     ../apps/quickshell
@@ -13,7 +18,7 @@ in {
     SSH_AUTH_SOCK = lib.optionalString pkgs.stdenv.hostPlatform.isLinux "/run/user/$(id -u)/gcr/ssh";
   };
 
-  xdg.mimeApps = lib.mkIf (isLinuxGui && !nestedDesktop) {
+  xdg.mimeApps = lib.mkIf (linuxGui && !nestedDesktop) {
     enable = true;
     defaultApplications = {
       "x-scheme-handler/http" = "chromium-browser.desktop";
@@ -23,13 +28,13 @@ in {
   };
 
   # Dark mode
-  dconf.settings = lib.mkIf (isLinuxGui && !nestedDesktop) {
+  dconf.settings = lib.mkIf (linuxGui && !nestedDesktop) {
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
     };
   };
 
-  gtk = lib.mkIf isLinuxGui {
+  gtk = lib.mkIf linuxGui {
     enable = true;
     gtk4.theme = config.gtk.theme;
     gtk3.extraConfig = {
@@ -42,7 +47,7 @@ in {
   };
 
   # per-app translucency
-  xdg.configFile."gtk-3.0/gtk.css" = lib.mkIf isLinuxGui {
+  xdg.configFile."gtk-3.0/gtk.css" = lib.mkIf linuxGui {
     source = builtins.toFile "gtk.css" ''
       .thunar .sidebar .view {
         background-color: rgba(0,0,0,0.3);
@@ -66,7 +71,7 @@ in {
     '';
   };
 
-  xdg.desktopEntries = lib.mkIf isLinuxGui {
+  xdg.desktopEntries = lib.mkIf linuxGui {
     "xivlauncher-rb" = {
       name = "XIVLauncher-RB";
       icon = "xivlauncher";

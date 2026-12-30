@@ -20,9 +20,8 @@ test rather than silently skipping it. Logs and PNGs remain in `--output`.
 Coverage:
 
 - Bare typed style options default off, reject invalid types, and enable independently.
-  The matrix test asserts capability defaults on native hosts, Gaia exclusion,
-  and Cove ownership. For Comet use `--apply 'f: f {includeComet=true;}'` with an ARM builder.
-  The default matrix leaves Comet out. Its Catppuccin palette requires an ARM builder.
+  The matrix covers native hosts, Gaia, both Macs and standalone homes,
+  including the SteamOS desktop on Cove and the nested session on Comet.
 - Real sidebar QML: workspace and all ten control actions, audio selection,
   compact 420/220px layouts, scrolling through 40 outputs, and unthemed defaults.
 - Real launcher QML: transformed inside/outside hit testing, held-release dismissal,

@@ -1,12 +1,14 @@
-{ config, lib, pkgs, ... }:
-let
-  variables = config.variables or {};
-  kittyVars = variables.kitty or {};
-  sshBg = kittyVars.sshBackground or "";
-  sshFg = kittyVars.sshForeground or "";
-  isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && (variables.isGui or true);
+{
+  config,
+  lib,
+  ...
+}: let
+  kittyVars = config.variables.kitty;
+  sshBg = kittyVars.sshBackground;
+  sshFg = kittyVars.sshForeground;
+  inherit (config.desktopCapabilities) linuxGui;
 in {
-  programs.kitty = lib.mkIf isLinuxGui {
+  programs.kitty = lib.mkIf linuxGui {
     enable = true;
     font = {
       name = "Cascadia Code";

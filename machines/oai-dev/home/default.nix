@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  config,
   ...
 }: {
   imports = [
@@ -30,30 +29,10 @@
     discord
   ];
   programs.aerospace.settings.start-at-login = true;
-  programs.nixvim = {
-    plugins.fzf-lua = {
-      settings = {
-        files = {
-          git_icons = false;
-        };
-      };
-    };
-    plugins.lsp.capabilities = ''
-      capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = false
-    '';
-  };
   programs.wofi.enable = lib.mkForce false;
-  programs.spotify-player.enable = lib.mkForce false;
-
-  home.file.".config/lazygit/config.yml".text = ''
-    git:
-      autoFetch: false
-  '';
+  nixConfig.darwinViaNixRun = true;
 
   home.shellAliases = {
-    "nix-rs" = lib.mkForce "sudo nix run nix-darwin -- switch --flake ${config.home.homeDirectory}/stuff/nix-config#oai-dev";
-    "nix-rsf" = lib.mkForce "nix-rs";
-    "nix-up" = lib.mkForce "(cd ${lib.escapeShellArg "${config.home.homeDirectory}/stuff/nix-config"} && nix flake update)";
     "gitp" = "GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes' git push --no-verify";
     "cdc" = "cd ~/code/openai/chatgpt";
     "cdcw" = "cd ~/code/openai/chatgpt/web";
@@ -79,24 +58,10 @@
 
   # Prefer kitty on macOS for this machine.
   programs.alacritty.enable = lib.mkForce false;
-  programs.kitty = {
-    enable = lib.mkForce true;
-    font = {
-      name = "CaskaydiaCove Nerd Font";
-      size = 13;
-    };
-    keybindings = {
-      "cmd+enter" = "toggle_fullscreen";
-    };
-    settings = {
-      allow_remote_control = "yes";
-      background_opacity = 0.8;
-      font_family = "CaskaydiaCove Nerd Font";
-      bold_font = "CaskaydiaCove Nerd Font Bold";
-      italic_font = "CaskaydiaCove Nerd Font Italic";
-      hide_window_decorations = "yes";
-      macos_traditional_fullscreen = true;
-      macos_thicken_font = 0.05;
-    };
+  programs.kitty.settings = {
+    allow_remote_control = "yes";
+    font_family = "CaskaydiaCove Nerd Font";
+    bold_font = "CaskaydiaCove Nerd Font Bold";
+    italic_font = "CaskaydiaCove Nerd Font Italic";
   };
 }
