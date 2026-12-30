@@ -119,7 +119,7 @@
 
 - wvkbd 0.21 moved motion-key lookup ahead of the swipe branch; `pkgs/wvkbd/wvkbd-nodrag.patch` must match that body while preserving disabled drag/popups and single-touch handling. Gaia Matter Layer `environmentFile` must remain a quoted runtime path, never a Nix path literal (pure evaluation rejects/imports the secret path).
 
-- Avante 0.4.8 needs system AWS-LC and Oniguruma with the current Rust setup hook. `home/apps/nixvim/plugins/avante.nix` adds them to its native library through a scoped package override; remove when upstream declares both dependencies.
+- Avante 0.4.8 needs system AWS-LC and Oniguruma with the current Rust setup hook. `pkgs/avante-nvim/package.nix` adds them to its native library through a scoped package override; remove when upstream declares both dependencies.
 
 - The standalone `dot-executor` flake provides `services.dot-executor` and packages the supervisor for x86-64 and ARM Linux. Gaia opts in through `machines/gaia/home/dot-executor.nix`; other hosts require their own approved identity and private login. Preserve the existing granted environment ID and keep writable login state outside Git/store. Do not run the GUI and headless service against the same ID concurrently. Use only scoped user-unit activation when the host checkout has unrelated changes; retain `home-manager-files` ownership links and GC roots. See `docs/dot-executor.md` for setup and service-name migration; `docs/gaia-dot-executor.md` retains historical verification and rollback.
 
