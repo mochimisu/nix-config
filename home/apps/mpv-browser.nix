@@ -1,6 +1,10 @@
 # Shared uosc browser; callers supply their local media root and fallback.
-{ directory, fallback, scriptName ? "media-browser", unavailableMessage ? "Media is not mounted. Browsing local files." }:
-{...}: {
+{
+  directory,
+  fallback,
+  scriptName ? "media-browser",
+  unavailableMessage ? "Media is not mounted. Browsing local files.",
+}: {
   xdg.configFile = {
     "mpv/mpv.conf".text = ''
       osc=no

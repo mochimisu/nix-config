@@ -46,7 +46,7 @@ in {
 
   config = {
     virtualisation.oci-containers.containers.matter-server = {
-      image = cfg.image;
+      inherit (cfg) image;
       pull = "missing";
       autoStart = true;
       environment = {

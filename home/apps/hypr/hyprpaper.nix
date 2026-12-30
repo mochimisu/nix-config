@@ -35,7 +35,7 @@ in {
       monitor = HDMI-A-1
       path = ${config.home.homeDirectory}/.config/hypr/turquoiseTree.jpg
     }
-    ${pkgs.lib.optionalString (config.variables.nestedDesktop) ''
+    ${pkgs.lib.optionalString config.variables.nestedDesktop ''
       wallpaper {
         monitor =
         path = ${config.home.homeDirectory}/.config/hypr/dusk.jpg

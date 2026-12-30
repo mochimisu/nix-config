@@ -1,7 +1,4 @@
-{
-  osConfig,
-  ...
-}: {
+{osConfig, ...}: {
   imports = [
     ../apps/hypr
     ../apps/mangohud.nix

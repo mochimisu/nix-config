@@ -187,7 +187,7 @@ in {
     packages = with pkgs; [
       (writeShellScriptBin "rofi-toggle" ''
         #!/usr/bin/env bash
-        ${lib.optionalString (variables.nestedDesktop) ''
+        ${lib.optionalString variables.nestedDesktop ''
           # Never toggle/kill a launcher belonging to the outer desktop.
           exec rofi-touch "$@"
         ''}

@@ -1,7 +1,4 @@
-{
-  lib,
-  ...
-}: {
+{lib, ...}: {
   variables.keyboardLayout = "qwerty";
   variables.quickshellSidebar.fontSize = "18px";
   variables.quickshellSidebar.iconSize = "24";

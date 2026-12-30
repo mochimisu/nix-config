@@ -1,6 +1,12 @@
-{config, pkgs, lib, ...}: let
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}: let
   configDir = "${config.xdg.configHome}/quickshell/volume-overlay";
-  hook = pkgs.writeScript "sekai-volume-notification" ("#!${pkgs.python3}/bin/python3\n" + builtins.replaceStrings
+  hook = pkgs.writeScript "sekai-volume-notification" ("#!${pkgs.python3}/bin/python3\n"
+    + builtins.replaceStrings
     ["@makoctl@" "@hyprctl@" "@qs@" "@config@"]
     ["${pkgs.mako}/bin/makoctl" "${config.wayland.windowManager.hyprland.package}/bin/hyprctl" "${pkgs.quickshell}/bin/qs" configDir]
     (builtins.readFile ./notify.py));

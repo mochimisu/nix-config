@@ -43,7 +43,6 @@
       exec ${pythonEnv}/bin/python3 ${matterHaNamer} "$@"
     '';
   };
-
 in {
   environment.systemPackages = [
     matterNodeLabelsTool
@@ -116,5 +115,4 @@ in {
       Unit = "matter-apply-ha-names.service";
     };
   };
-
 }

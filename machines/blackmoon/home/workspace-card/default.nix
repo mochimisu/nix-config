@@ -1,4 +1,10 @@
-{config, pkgs, lib, osConfig, ...}: let
+{
+  config,
+  pkgs,
+  lib,
+  osConfig,
+  ...
+}: let
   configDir = "${config.xdg.configHome}/quickshell/workspace-card";
   runner = pkgs.writeShellScript "sekai-workspace-card" ''
     if [ "''${QT_QUICK_BACKEND:-}" != software ]; then
@@ -13,11 +19,13 @@ in {
     paletteJson = builtins.readFile ../../../../home/theme/sekai-palette.json;
   };
   # QML owns the full entrance/exit; avoid a second compositor fade and ghost tail.
-  wayland.windowManager.hyprland.settings.layer_rule = [{
-    name = "sekai-workspace-card-motion";
-    match.namespace = "^sekai-workspace-card$";
-    no_anim = true;
-  }];
+  wayland.windowManager.hyprland.settings.layer_rule = [
+    {
+      name = "sekai-workspace-card-motion";
+      match.namespace = "^sekai-workspace-card$";
+      no_anim = true;
+    }
+  ];
   systemd.user.services.sekai-workspace-card = {
     Unit = {
       Description = "Sekai workspace title cards";

@@ -1,4 +1,10 @@
-{ config, lib, pkgs, inputs, ... }: let
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}: let
   identityFile = "/run/matter-layer-uids.env";
   identities = lib.unique (lib.filter (v: v != null) (map
     (device: device.unique_id_env)
@@ -18,7 +24,7 @@ in {
     house = ./.;
     # Keep secrets as a runtime path; a Nix path literal is copied to the store.
     environmentFile = "/etc/secret/matter-reconcile.env";
-    extraEnvironmentFiles = [ identityFile ];
+    extraEnvironmentFiles = [identityFile];
   };
 
   # Pairing data lives in SOPS. Only the variables referenced by bindings
@@ -32,16 +38,17 @@ in {
       NoNewPrivileges = true;
       LimitCORE = 0;
       ExecStart = lib.escapeShellArgs ([
-        "${pkgs.nodejs_24}/bin/node"
-        "${inputs.matter-tools.lib.identityHelper}"
-        config.sops.secrets."matter-env".path
-        identityFile
-      ] ++ identities);
+          "${pkgs.nodejs_24}/bin/node"
+          "${inputs.matter-tools.lib.identityHelper}"
+          config.sops.secrets."matter-env".path
+          identityFile
+        ]
+        ++ identities);
     };
   };
 
   systemd.services.matter-layer = {
-    requires = [ "matter-layer-identities.service" ];
+    requires = ["matter-layer-identities.service"];
     after = [
       "matter-layer-identities.service"
       "podman-home-assistant.service"

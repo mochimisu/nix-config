@@ -5,12 +5,11 @@
   config,
   ...
 }: let
-  variables = config.variables;
-  nestedDesktop = variables.nestedDesktop;
+  inherit (config) variables;
+  inherit (variables) nestedDesktop quickshellSidebar;
   inherit (config.desktopCapabilities) linuxGui;
-  quickshellSidebar = variables.quickshellSidebar;
   sidebarScreens = quickshellSidebar.screens;
-  pttStateFile = quickshellSidebar.pttStateFile;
+  inherit (quickshellSidebar) pttStateFile;
 
   mkScript = name: path: "${pkgs.writeShellScriptBin name (builtins.readFile path)}/bin/${name}";
 
@@ -97,10 +96,7 @@ in {
           if nestedDesktop
           then "false"
           else "true";
-        fontSize = quickshellSidebar.fontSize;
-        iconSize = quickshellSidebar.iconSize;
-        workspaceHeight = quickshellSidebar.workspaceHeight;
-        workspaceSpacing = quickshellSidebar.workspaceSpacing;
+        inherit (quickshellSidebar) fontSize iconSize workspaceHeight workspaceSpacing;
         inherit pttStateFile;
 
         inherit workspacesBin windowsBin;

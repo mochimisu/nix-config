@@ -1,6 +1,10 @@
 # Shared policy vocabulary for NixOS and Home Manager. App-owned settings remain
 # extensible only where they intentionally pass through to an upstream format.
-{config, lib, ...}: let
+{
+  config,
+  lib,
+  ...
+}: let
   inherit (lib) mkOption types;
   option = type: default: description: mkOption {inherit type default description;};
   str = option types.str;

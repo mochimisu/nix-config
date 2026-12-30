@@ -26,8 +26,10 @@ Select profiles explicitly in [flake.nix](flake.nix).
 ## Before committing
 
 Stage new source files, review both staged and unstaged changes, and follow
-[validation instructions](docs/development.md). Evaluate all exported systems,
-homes and packages with `python3 scripts/validate.py`. Report any failures.
+[validation instructions](docs/development.md). Use `nix fmt` for Nix files.
+Run `nix run .#validate -- --all` for the root and component checks, or evaluate
+all exported systems, homes and packages with `python3 scripts/validate.py`.
+Report any failures.
 Evaluation, building and activation are separate operations.
 
 Record durable guidance with its owning module or runbook. Keep dated reports

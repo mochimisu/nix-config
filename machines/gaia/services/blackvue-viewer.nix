@@ -113,12 +113,13 @@
       };
     }
   ];
-  configuredVehicles = map (vehicle:
-    vehicle
-    // {
-      metadataFile = json.generate "dashcam-viewer-${vehicle.id}.json" vehicle.metadata;
-    })
-  vehicles;
+  configuredVehicles =
+    map (vehicle:
+      vehicle
+      // {
+        metadataFile = json.generate "dashcam-viewer-${vehicle.id}.json" vehicle.metadata;
+      })
+    vehicles;
 in {
   imports = [inputs.dashcam-viewer.nixosModules.default];
 
@@ -161,23 +162,29 @@ in {
 
   # This directory is provisioned by the verified cache migration. Requiring
   # the mount and existing writable directory prevents fallback onto root.
-  systemd.services.dashcam-viewer = lib.mkMerge [cacheService {
-    environment = {
-      DASHCAM_PROXY_CACHE_ROOT = lib.mkForce "${cacheRoot}/compatible-video";
-      DASHCAM_THUMBNAIL_CACHE_ROOT = lib.mkForce "${cacheRoot}/thumbnails";
-      DASHCAM_BLACK_VIDEO_CACHE_ROOT = lib.mkForce "${cacheRoot}/black-video-analysis";
-    };
-    serviceConfig.LoadCredential = [
-      "teslausb-status-key:/home/brandon/.ssh/id_ed25519_teslausb"
-    ];
-  }];
-  systemd.services.dashcam-viewer-preprocess = lib.mkMerge [cacheService {
-    environment = {
-      DASHCAM_PROXY_CACHE_ROOT = lib.mkForce "${cacheRoot}/compatible-video";
-      DASHCAM_PREPROCESS_PROBE_CACHE_ROOT = lib.mkForce "${cacheRoot}/video-probes";
-      DASHCAM_BLACK_VIDEO_CACHE_ROOT = lib.mkForce "${cacheRoot}/black-video-analysis";
-    };
-  }];
+  systemd.services.dashcam-viewer = lib.mkMerge [
+    cacheService
+    {
+      environment = {
+        DASHCAM_PROXY_CACHE_ROOT = lib.mkForce "${cacheRoot}/compatible-video";
+        DASHCAM_THUMBNAIL_CACHE_ROOT = lib.mkForce "${cacheRoot}/thumbnails";
+        DASHCAM_BLACK_VIDEO_CACHE_ROOT = lib.mkForce "${cacheRoot}/black-video-analysis";
+      };
+      serviceConfig.LoadCredential = [
+        "teslausb-status-key:/home/brandon/.ssh/id_ed25519_teslausb"
+      ];
+    }
+  ];
+  systemd.services.dashcam-viewer-preprocess = lib.mkMerge [
+    cacheService
+    {
+      environment = {
+        DASHCAM_PROXY_CACHE_ROOT = lib.mkForce "${cacheRoot}/compatible-video";
+        DASHCAM_PREPROCESS_PROBE_CACHE_ROOT = lib.mkForce "${cacheRoot}/video-probes";
+        DASHCAM_BLACK_VIDEO_CACHE_ROOT = lib.mkForce "${cacheRoot}/black-video-analysis";
+      };
+    }
+  ];
 
   systemd.services.dashcam-viewer-archive-config = {
     description = "Install Dashcam Viewer vehicle metadata and artwork";

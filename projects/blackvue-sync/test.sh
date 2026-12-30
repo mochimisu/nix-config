@@ -3,7 +3,8 @@ set -euo pipefail
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 sed "s|@metrics@|$2|g" "$1" > "$tmp/worker"
-export dest="$tmp/recordings" today="$(date +%Y%m%d)" mode=modern
+today="$(date +%Y%m%d)"
+export dest="$tmp/recordings" today mode=modern
 mkdir -p "$dest"
 status="$dest/.blackvue-status.json"
 curl() {

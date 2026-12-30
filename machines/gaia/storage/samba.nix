@@ -1,6 +1,6 @@
 # File shares and the restricted Cove media identity.
 # Samba passwords remain in its private database, never in the Nix store.
-{...}: {
+{
   users.groups.cove-media = {};
   users.users.cove-media = {
     isSystemUser = true;

@@ -1,4 +1,8 @@
-{config, lib, ...}: {
+{
+  config,
+  lib,
+  ...
+}: {
   imports = [./greeter.nix ./boot.nix];
   options.desktopStyle = {
     greeter.enable = lib.mkOption {

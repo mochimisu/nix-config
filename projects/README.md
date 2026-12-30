@@ -26,7 +26,7 @@ nix flake check ./pkgs/ha-bm6
 The root flake consumes relative path inputs and makes their nixpkgs follow
 its own. A child lock pins standalone development. Stage new files before
 evaluating the Git flake. Editing local source requires no remote push or
-input update. When changing dependencies, review both locks.
+input update. When changing dependencies, [review both locks](../docs/maintenance.md#change-a-dependency).
 
 Use [pkgs/](../pkgs/) for third-party packaging. Keep overlays and patches in
 the owning package flake. Select them in the consuming module to preserve

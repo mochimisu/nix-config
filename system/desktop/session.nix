@@ -12,13 +12,15 @@
   sddmKeyboardLayout =
     if touchscreenVars.sddmKeyboardLayout != null
     then touchscreenVars.sddmKeyboardLayout
-    else (
-      if
-        (config.services.xserver.xkb.layout or "") == "custom"
-        && (config.services.xserver.xkb.variant or "") == "dvorak-custom"
-      then "dvorak-custom"
-      else "qwerty"
-    );
+    else
+      (
+        if
+          (config.services.xserver.xkb.layout or "")
+          == "custom"
+          && (config.services.xserver.xkb.variant or "") == "dvorak-custom"
+        then "dvorak-custom"
+        else "qwerty"
+      );
   sddmKeyboardLayoutFile = inputs.qtvirtualkeyboard.lib.layouts.${sddmKeyboardLayout};
   patchedQtVirtualKeyboard = inputs.qtvirtualkeyboard.lib.mkPackage pkgs {
     layout = sddmKeyboardLayoutFile;

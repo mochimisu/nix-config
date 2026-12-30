@@ -1,4 +1,8 @@
-{config, pkgs, ...}: let
+{
+  config,
+  pkgs,
+  ...
+}: let
   python = pkgs.python3.withPackages (ps: [ps.websockets]);
   name = "matter-device-route-recovery";
   recovery = pkgs.writeShellApplication {

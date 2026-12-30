@@ -7,7 +7,7 @@
   inherit (config.catppuccin) accent;
   palette = import ../theme/palette.nix config.catppuccin;
   inherit (config) variables;
-  nestedDesktop = variables.nestedDesktop;
+  inherit (variables) nestedDesktop;
   inherit (config.desktopCapabilities) linuxGui;
 in {
   services.mako = lib.mkIf linuxGui {

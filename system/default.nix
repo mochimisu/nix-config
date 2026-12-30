@@ -67,6 +67,8 @@ in {
   # User
   users.users.brandon = {
     isNormalUser = true;
+    # The Gaia installer also imports this account without the host constructor.
+    linger = true;
     extraGroups = ["wheel" "networkmanager"]; # Enable sudo + NetworkManager without admin auth.
     packages = with pkgs; [
       tree

@@ -1,11 +1,17 @@
 # Player, app-local graphics drivers and remote-friendly file browser.
-{config, lib, pkgs, ...}: let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
   player = pkgs.mpv.override {scripts = [pkgs.mpvScripts.uosc];};
-  mpv = pkgs.writeTextFile {
-    name = "cove-mpv";
-    destination = "/bin/cove-mpv";
-    executable = true;
-    text = ''#!/bin/sh
+  mpv =
+    pkgs.writeTextFile {
+      name = "cove-mpv";
+      destination = "/bin/cove-mpv";
+      executable = true;
+      text = ''#!/bin/sh
     unset LD_LIBRARY_PATH LD_PRELOAD QT_PLUGIN_PATH QML2_IMPORT_PATH
     unset VK_ICD_FILENAMES GBM_BACKENDS_PATH
     # Resolve drivers from the same Nix package set as mpv, only for this app.
@@ -29,7 +35,7 @@
     esac
     exec ${player}/bin/mpv --idle=yes --force-window=yes --fullscreen --hwdec=auto "$@"
   '';
-  };
+    };
 in {
   imports = [
     (import ../../../home/apps/mpv-browser.nix {

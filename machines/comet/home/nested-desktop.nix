@@ -1,5 +1,10 @@
 # A desktop window inside Valve's VR session, never a replacement login session.
-{config, pkgs, lib, ...}: let
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}: let
   terminal = pkgs.writeShellScriptBin "comet-terminal" ''
     # Native Qt must resolve its own SteamOS libraries.
     unset LD_LIBRARY_PATH QT_PLUGIN_PATH QML2_IMPORT_PATH
@@ -64,7 +69,8 @@
   session = pkgs.writeShellApplication {
     name = "comet-hyprland-session";
     runtimeInputs = [pkgs.coreutils pkgs.util-linux];
-    text = builtins.replaceStrings ["@child@"] ["${child}"]
+    text =
+      builtins.replaceStrings ["@child@"] ["${child}"]
       (builtins.readFile ./nested-desktop.sh);
   };
   launcher = pkgs.writeShellApplication {
@@ -111,7 +117,14 @@ in {
     configType = "lua";
     systemd.enable = false;
     settings = {
-      monitor = [{ output = "WAYLAND-1"; mode = "preferred"; position = "0x0"; scale = 1; }];
+      monitor = [
+        {
+          output = "WAYLAND-1";
+          mode = "preferred";
+          position = "0x0";
+          scale = 1;
+        }
+      ];
       config.general.allow_tearing = lib.mkForce false;
       config.input.kb_layout = "us";
       config.misc.disable_hyprland_logo = true;
