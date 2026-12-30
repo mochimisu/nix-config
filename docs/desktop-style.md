@@ -2,7 +2,7 @@
 
 The approved application and shell styles are shared defaults, selected by
 capability in `home/theme/default.nix`, not by hostname. Typed options remain
-independently overridable in `vars.nix`; their bare defaults are false when the
+independently overridable in `lib/options.nix`; their bare defaults are false when the
 policy module is absent.
 
 | Target | App colors | GTK/Qt integration | Mako appearance | Shell / phone / media | SDDM | GRUB / console |
@@ -27,7 +27,7 @@ this module never enables a notification daemon. Shell/phone defaults require
 native managed Hyprland; media feedback additionally requires Mako. Standalone
 Home Manager cannot own system greeters or bootloaders.
 
-`desktop.nix` imports `system/desktop-style`: the greeter defaults on for existing
+`system/desktop/session.nix` imports `system/desktop/style`: the greeter defaults on for existing
 SDDM, and boot/console appearance for existing SDDM plus GRUB. Gaia does not import
 the desktop module. No compositor, SDDM or bootloader is newly enabled by styling.
 The greeter and boot label use each host's name. Touchscreen greeters load the
@@ -45,7 +45,7 @@ SDDM/PAM policy and touchscreen patches remain host-owned.
 | `sekai-shell` flake | Launcher rendering, IPC and service |
 | `home/theme/launcher.nix` | Local launcher policy and Hyprland bindings |
 | `home/apps/quickshell/sidebar` | Shared sidebar, palette/media settings |
-| `system/desktop-style` | Shared greeter and GRUB/console appearance |
+| `system/desktop/style` | Shared greeter and GRUB/console appearance |
 | `machines/blackmoon/{home,sddm}` | Wallpaper, sensors, audio exclusions, displays and EDID rotation |
 
 The two palettes intentionally differ. Legacy generated names (`blackmoon.rasi`,
@@ -122,7 +122,7 @@ a quieter matching gradient in the time capsule. The login background is
 transparent so the dial lighting continues behind it. These colors and white seconds railway notches
 are an interpretation of the reference photograph, not a manufacturer color specification.
 
-`system/desktop-style/greeter.nix` configures the blue dial palette
+`system/desktop/style/greeter.nix` configures the blue dial palette
 for every host with `desktopStyle.greeter.enable`. `sddm/Main.qml` reuses the
 existing account, password, session, keyboard and power controls, including each
 host’s touchscreen keyboard policy. PAM, session launching, EDID rotation and

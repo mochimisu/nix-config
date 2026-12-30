@@ -23,8 +23,8 @@ services.dot-executor = {
 };
 ```
 
-Comet's configuration is `machines/comet/home.nix` (`steamos@comet`);
-Cove's is `machines/cove/home.nix` (`deck@cove`). Both are enabled with their own
+Comet's configuration is `machines/comet/home/default.nix` (`steamos@comet`);
+Cove's is `machines/cove/home/default.nix` (`deck@cove`). Both are enabled with their own
 locally enrolled and approved identities as of November 19, 2026. Never
 reuse another host's ID or login. Gaia's existing ID remains in
 `machines/gaia/home/dot-executor.nix`.

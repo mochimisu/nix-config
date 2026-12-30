@@ -169,8 +169,8 @@ in {
   };
 
   imports = [
-    ../../../home/common-linux.nix
-    ../../../home/apps/touchscreen.nix
+    ../../../home/desktop/native.nix
+    ../../../home/desktop/touchscreen.nix
     ./fastfetch.nix
   ];
 

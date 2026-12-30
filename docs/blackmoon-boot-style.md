@@ -1,6 +1,6 @@
 # Blackmoon boot appearance
 
-`system/desktop-style/boot.nix` styles GRUB and the Linux virtual
+`system/desktop/style/boot.nix` styles GRUB and the Linux virtual
 console using `home/theme/app-palette.json`: charcoal, neutral white,
 teal selection and lavender accents. The GRUB theme uses the bootloader's bundled
 Unifont and tiny deterministic PNGs generated locally with Python's standard
@@ -9,7 +9,7 @@ library. It has no downloaded artwork or runtime dependencies.
 The shared desktop module enables this appearance for existing SDDM/GRUB hosts.
 Their Catppuccin GRUB and TTY integrations are disabled to avoid competing palettes.
 The heading uses each hostname; Blackmoon retains its existing appearance. Shared boot policy remains
-in `boot-efi.nix`: GRUB/EFI, OS detection and 25 retained generations. The existing
+in `system/boot/efi.nix`: GRUB/EFI, OS detection and 25 retained generations. The existing
 five-second menu timeout, firmware access, kernel/security parameters, console
 font/keymap and diagnostic verbosity are preserved. Plymouth remains disabled.
 Console colors reach early boot through the generated `vt.default_*` kernel

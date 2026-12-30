@@ -36,7 +36,7 @@ in {
   '';
 
   imports = [
-    ../../../home/common-linux.nix
+    ../../../home/desktop/native.nix
     ./eww-sysmon.nix
     ./fastfetch.nix
     ./wallpaper.nix

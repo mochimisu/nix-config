@@ -6,11 +6,11 @@ parent flake and keep tests next to the code they exercise.
 
 | Project | Interface | Configuration |
 | --- | --- | --- |
-| [BlackVue Sync](blackvue-sync/) | Worker, status and NixOS module | [Gaia cameras](../machines/gaia/blackvue-sync.nix) |
+| [BlackVue Sync](blackvue-sync/) | Worker, status and NixOS module | [Gaia cameras](../machines/gaia/services/blackvue-sync.nix) |
 | [Desktop tools](desktop-tools/) | Media OSD and display helpers via `lib.forPkgs` | [Shared theme](../home/theme/) and [Blackmoon](../machines/blackmoon/) |
-| [Gaia dashboard](gaia-dashboard/) | `lib.render` builds the page and stats collector | [Routes, host values and service](../machines/gaia/homepage.nix) |
-| [Jellyfin organizer](jellyfin-organizer/) | CLI and `services.jellyfin-organizer` | [Gaia media directories](../machines/gaia/jellyfin.nix) |
-| [Matter tools](matter-tools/) | Diagnostics, watchdog and controller helpers | [Gaia Home Assistant](../machines/gaia/home-assistant/) and [house rules](../machines/gaia/matter-layer/) |
+| [Gaia dashboard](gaia-dashboard/) | `lib.render` builds the page and stats collector | [Routes, host values and service](../machines/gaia/networking/homepage.nix) |
+| [Jellyfin organizer](jellyfin-organizer/) | CLI and `services.jellyfin-organizer` | [Gaia media directories](../machines/gaia/services/jellyfin.nix) |
+| [Matter tools](matter-tools/) | Diagnostics, watchdog and controller helpers | [Gaia Home Assistant](../machines/gaia/services/home-assistant/) and [house rules](../machines/gaia/services/matter-layer/) |
 | [SteamOS tools](steamos-tools/) | Steam registration, caffeine and travel mode via `lib.forPkgs` | [Comet](../machines/comet/) and [Cove](../machines/cove/) |
 
 ## Working on a project

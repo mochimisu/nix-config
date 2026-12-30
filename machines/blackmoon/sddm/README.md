@@ -1,8 +1,8 @@
 # Blackmoon greeter and media cards
 
-The shared `system/desktop-style/greeter.nix` selects `sekai-blackmoon`, a small
+The shared `system/desktop/style/greeter.nix` selects `sekai-blackmoon`, a small
 Qt 6 SDDM theme, for managed desktop greeters. Source QML lives in
-`system/desktop-style/sddm`; this host directory owns only EDID-based X11 rotation.
+`system/desktop/style/sddm`; this host directory owns only EDID-based X11 rotation.
 See `docs/desktop-style.md` for current enablement and rollout policy.
 The hostname label is configured per host; touchscreen hosts retain their existing
 Qt Virtual Keyboard with the login form scrolling above it.

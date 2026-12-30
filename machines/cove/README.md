@@ -6,9 +6,11 @@ ARM Steam Frame; its VR and desktop settings do not belong here.
 
 ## Configuration layout
 
+Home Manager files live under `home/`.
+
 | File | Responsibility |
 | --- | --- |
-| `home.nix` | Standalone Home Manager composition and shared packages/fonts |
+| `default.nix` | Standalone Home Manager composition and shared packages/fonts |
 | `media-apps.nix` | VacuumTube Flatpak, launcher and additive Steam registration |
 | `mpv.nix` | mpv/FFmpeg, app-scoped graphics drivers, desktop entry and controls |
 | `remote-controls.lua` | Small remote-friendly playback menu |
@@ -17,10 +19,10 @@ ARM Steam Frame; its VR and desktop settings do not belong here.
 | `save-gaia-credential.py` | Optional interactive credential provisioning on Cove |
 | `cec-remote.nix`, `cec-remote.py` | Pending long-Back feature; deliberately not imported |
 
-The file browser is shared with Comet through `../../home/mpv-browser.nix`.
-Steam registration reuses Comet's existing `steam-apps.py` helper.
+The file browser is shared with Comet through `../../home/apps/mpv-browser.nix`.
+Steam registration uses the shared `projects/steamos-tools/` flake.
 Gaia owns its Samba shares and restricted `cove-media` account in
-`../gaia/samba.nix`; Cove does not administer the server.
+`../gaia/storage/samba.nix`; Cove does not administer the server.
 
 ## Apply and preserve
 
@@ -67,7 +69,7 @@ read-only share is restricted to `/earth/transmission`, requires encryption and
 rejects symlink traversal. Samba passwords stay in Gaia's private Samba database.
 For a fresh setup, the user runs `sudo smbpasswd -a cove-media` on Gaia after its
 NixOS configuration is applied, then personally enters the same password through
-`python3 ~/stuff/nix-config/machines/cove/save-gaia-credential.py` on Cove.
+`python3 ~/stuff/nix-config/machines/cove/home/save-gaia-credential.py` on Cove.
 The helper refuses to overwrite an existing credential. Cove's credential file
 is `~/.config/cove/gaia.smb`, owned by deck with mode0600; never commit its value.
 

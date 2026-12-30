@@ -3,7 +3,7 @@ import json
 
 
 def greeter(repo, fixtures, width, height, keyboard, output):
-    source = (repo/'system/desktop-style/sddm/Main.qml').read_text()
+    source = (repo/'system/desktop/style/sddm/Main.qml').read_text()
     source = source.replace('Rectangle {\n    id: root', f'Window {{\n    id: fixtureWindow\n    visible: true; width: {width}; height: {height}\n    Component.onCompleted: requestActivate()\nRectangle {{\n    id: root', 1) + '\n}'
     source = 'import QtQuick.Window\nimport QtTest\n' + source
     config = dict(Font='Montserrat', HostName='OASIS' if keyboard else 'BLACKMOON',
