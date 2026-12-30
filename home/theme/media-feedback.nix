@@ -1,8 +1,8 @@
-{config, lib, pkgs, ...}: let
+{config, lib, pkgs, inputs, ...}: let
   app = (import ./palettes.nix {inherit lib;}).app;
 in {
   config = lib.mkIf config.variables.desktopStyle.mediaFeedback.enable {
-    home.packages = [(import ./media-osd {inherit pkgs;})];
+    home.packages = [((inputs.desktop-tools.lib.forPkgs pkgs).mediaOsd)];
     services.mako.settings = {
       "category=sekai.volume" = {
         anchor = "bottom-center";

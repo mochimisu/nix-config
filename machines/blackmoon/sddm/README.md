@@ -58,7 +58,7 @@ socket and do not authenticate a real session.
 
 ## Media cards
 
-`home/theme/media-osd` is a short-lived client of the existing Mako server,
+`projects/desktop-tools/media-osd` is a short-lived client of the existing Mako server,
 not another daemon. Blackmoon's five volume/brightness media bindings and
 sidebar controls call it. Volume steps remain 5%, capped at the sidebar's
 existing 150%; the displayed percentage may exceed 100 while the progress

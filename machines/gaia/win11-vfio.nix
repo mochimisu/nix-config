@@ -6,6 +6,35 @@
 }: let
   cfg = config.virtualisation.win11Vfio;
 
+  win11Restart = pkgs.writeShellScriptBin "win11-restart" ''
+    set -euo pipefail
+
+    if [ "$(${pkgs.coreutils}/bin/id -u)" -ne 0 ]; then
+      exec sudo "$0" "$@"
+    fi
+
+    name="''${1:-win11}"
+    uri="qemu:///system"
+
+    ${pkgs.systemd}/bin/systemctl start libvirtd.service
+    if ${pkgs.systemd}/bin/systemctl status libvirt-default-network.service >/dev/null 2>&1; then
+      ${pkgs.systemd}/bin/systemctl start libvirt-default-network.service || true
+    fi
+    ${pkgs.systemd}/bin/systemctl start "win11-$name-disk.service" || true
+
+    if ${pkgs.libvirt}/bin/virsh -c "$uri" dominfo "$name" >/dev/null 2>&1; then
+      state="$(${pkgs.libvirt}/bin/virsh -c "$uri" domstate "$name" | ${pkgs.coreutils}/bin/tr -d '\r')"
+      if [ "$state" = "running" ]; then
+        ${pkgs.libvirt}/bin/virsh -c "$uri" destroy "$name" || true
+      fi
+      ${pkgs.libvirt}/bin/virsh -c "$uri" undefine --nvram "$name" || true
+    fi
+
+    ${pkgs.systemd}/bin/systemctl reset-failed "win11-$name-define.service" || true
+    ${pkgs.systemd}/bin/systemctl start "win11-$name-define.service"
+    ${pkgs.libvirt}/bin/virsh -c "$uri" start "$name"
+  '';
+
   ovmfDir = "${pkgs.OVMF.fd}/FV";
   ovmfCode = "${ovmfDir}/OVMF_CODE.fd";
   ovmfVars = "${ovmfDir}/OVMF_VARS.fd";
@@ -416,7 +445,7 @@ in {
       qemu
       swtpm
       pciutils
-    ];
+    ] ++ lib.optional cfg.enable win11Restart;
 
     networking.firewall.trustedInterfaces = lib.mkAfter (
       lib.optionals (

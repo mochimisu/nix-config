@@ -1,0 +1,143 @@
+.sysmon {
+  background-color: rgba(24, 29, 33, 0.6);
+  box-shadow: inset 0 1px 0 rgba(99,198,192,0.25);
+  color: rgba(255, 255, 255, 1.0);
+  font-family: "Montserrat Bold";
+  font-size: 19px;
+  padding: 0 2px;
+}
+
+.column {
+  padding: 4px 12px 3px 12px;
+  border-left: 1px solid rgba(255,255,255,0.12);
+}
+
+.left {
+  min-width: 300px;
+  margin: 0 6px;
+  border-left: 0;
+  font-size: 11px;
+}
+
+.mid {
+  min-width: 300px;
+  margin: 0 6px;
+  font-size: 11px;
+}
+
+.proc-col {
+  min-width: 340px;
+}
+
+.clock-col {
+  min-width: 300px;
+}
+
+.mid-value { min-width: 58px; }
+
+.left-value { min-width: 88px; }
+
+.left-label,
+.mid-label {
+ font-weight: bold;
+ color: #b9bec2;
+}
+
+.left-value,
+.mid-value
+ {
+  font-family: "Cascadia Code";
+  font-size: 12px;
+  font-weight: bold;
+  color: rgba(255,255,255,1);
+}
+
+.left-label {
+  min-width: 48px;
+}
+
+.mid-label {
+  min-width: 48px;
+}
+
+.history-graph {
+  min-height: 0;
+  margin: 2px 0 2px 8px;
+  color: rgba(235,238,240,0.9);
+  background-color: rgba(235,238,240,0.055);
+}
+
+.graph-ticks { margin: 2px 0 2px 8px; min-height: 3px; }
+.graph-tick { border-right: 1px solid rgba(255,255,255,0.18); }
+.process-track { margin-left: 12px; }
+.process-track trough { min-width: 0; min-height: 2px; border: 0; border-radius: 0; background: rgba(255,255,255,0.04); }
+.process-track progress { min-width: 0; min-height: 2px; border: 0; border-radius: 0; background: rgba(255,255,255,0.23); }
+.section-heading {
+  font-family: "Montserrat Semi-Bold";
+  font-weight: bold;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #b9bec2;
+  margin-bottom: 3px;
+}
+.row { min-height: 14px; }
+.metric-unit {
+  font-size: 10px;
+  color: #92999e;
+  min-width: 12px;
+  padding-left: 3px;
+  padding-right: 6px;
+}
+.cooling-unit { min-width: 28px; }
+
+
+.left-subtext {
+  font-family: "Cascadia Code";
+  font-size: 10px;
+  color: #b9bec2;
+  min-width: 79px;
+}
+
+.process-summary {
+  font-family: "Cascadia Code";
+  font-size: 12px;
+  margin-bottom: 0;
+}
+
+.process-summary-label {
+  color: #b9bec2;
+  min-width: 52px;
+}
+
+.process-summary-value {
+  color: @text@;
+}
+
+.process-row { font-size: 11px; min-height: 14px; }
+.process-name {
+  font-family: "Montserrat";
+  font-size: 11px;
+  font-weight: 500;
+  color: @text@;
+}
+.process-cpu {
+  font-family: "Cascadia Code";
+  font-size: 11px;
+  min-width: 58px;
+  color: @text@;
+}
+.process-unit {
+  font-size: 10px;
+  color: #92999e;
+  padding-left: 3px;
+}
+
+.time {
+  font-family: "Montserrat Medium";
+  font-size: 52px;
+}
+
+.date {
+  color: #b9bec2;
+  font-size: 16px;
+}

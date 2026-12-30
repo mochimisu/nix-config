@@ -1,7 +1,4 @@
-{lib, ...}: {
-  options.me = {
-    keyboardLayout = lib.mkEnableOption "keyboard layout";
-  };
+{
   imports = [
     ./hyprland.nix
     ./hyprpaper.nix

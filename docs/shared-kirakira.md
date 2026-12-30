@@ -34,7 +34,7 @@ replaced rather than left with an overriding stale command.
 
 Focused Nix policy evaluation passes all four hosts, whole-set and per-effect
 ordinary overrides, custom Mako package selection, and the non-GUI exclusion.
-`tests/desktop/kirakira-policy.nix` takes `{flake}` and returns the asserted results.
+`projects/desktop-tools/style-tests/kirakira-policy.nix` takes `{flake}` and returns the asserted results.
 Before/after monitor geometry, sidebar output selection and audio filters match.
 Rendered sidebar and volume files build for all four hosts, including Glasscastle.
 The three native popup grabs remain in generated menus, without the competing

@@ -2,9 +2,7 @@
 {config, pkgs, lib, inputs, ...}: let
   shared = import ../../common-packages.nix {inherit pkgs inputs;};
   configsDir = "${config.home.homeDirectory}/stuff/nix-config";
-  caffeine = pkgs.writeShellScriptBin "caffeine" ''
-    exec ${pkgs.python3}/bin/python3 ${./caffeine.py} "$@"
-  '';
+  inherit (inputs.steamos-tools.lib.forPkgs pkgs) caffeine;
   cometMpv = pkgs.mpv.override { scripts = [pkgs.mpvScripts.uosc]; };
   cometVlc = pkgs.writeShellScriptBin "comet-vlc" ''
     # Steam's bundled libavcodec omits codecs present in SteamOS's VLC build.

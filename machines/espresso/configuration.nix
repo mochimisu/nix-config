@@ -3,7 +3,7 @@
   pkgs,
   ...
 }: {
-  imports = [../../overlays/touchscreen.nix];
+  imports = [../../system/touchscreen.nix];
   networking.hostName = "espresso";
   gaming.performance = {
     enable = true;

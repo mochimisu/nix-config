@@ -1,7 +1,7 @@
 # Shared Linux desktop policy; the package remains owned by the app catalog.
-{config, lib, pkgs, ...}: let
+{config, lib, pkgs, inputs, ...}: let
   enabled = pkgs.stdenv.hostPlatform.isLinux && config.variables.isGui;
-  chatgpt = pkgs.callPackage ../../pkgs/chatgpt/package.nix {};
+  chatgpt = inputs.chatgpt.lib.mkPackage pkgs;
   externalDesktop = config.targets.genericLinux.enable;
 in {
   # Also applies to manual launches; inverse flags can override these defaults.

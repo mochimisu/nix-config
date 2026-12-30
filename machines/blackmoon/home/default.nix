@@ -1,6 +1,7 @@
 {
   pkgs,
   skwdSuite,
+  inputs,
   config,
   lib,
   ...
@@ -10,14 +11,10 @@
     sha256 = "sha256:1571r0sz1qfz9xdqqkbpzfx8wx22azrhmsmdj14km427qcyiiap6";
   };
   lua = lib.generators.mkLuaInline;
-  steamCaptureOutput = pkgs.writeScriptBin "steam-capture-output" (
-    "#!${pkgs.python3}/bin/python3\n"
-    + builtins.replaceStrings
-      ["@busctl@" "@hyprctl@"]
-      ["${pkgs.systemd}/bin/busctl" "${pkgs.hyprland}/bin/hyprctl"]
-      (builtins.readFile ./steam-capture-output.py)
-  );
-
+  steamCaptureOutput = (inputs.desktop-tools.lib.forPkgs pkgs).steamCapture {
+    make = "Dell Inc.";
+    model = "Dell AW3423DW";
+  };
 in {
   variables.desktopStyle = {
     launcher.wallpaperPackage = skwdSuite;

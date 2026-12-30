@@ -71,6 +71,22 @@
         "type": "github"
       }
     },
+    "chatgpt": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./pkgs/chatgpt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/chatgpt",
+        "type": "path"
+      },
+      "parent": []
+    },
     "codex-cli-nix": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -110,6 +126,22 @@
         "repo": "dashcam-viewer",
         "type": "github"
       }
+    },
+    "desktop-tools": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./projects/desktop-tools",
+        "type": "path"
+      },
+      "original": {
+        "path": "./projects/desktop-tools",
+        "type": "path"
+      },
+      "parent": []
     },
     "dot-executor": {
       "inputs": {
@@ -201,6 +233,22 @@
         "type": "github"
       }
     },
+    "gaia-dashboard": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./projects/gaia-dashboard",
+        "type": "path"
+      },
+      "original": {
+        "path": "./projects/gaia-dashboard",
+        "type": "path"
+      },
+      "parent": []
+    },
     "gaia-file-dispatch": {
       "locked": {
         "lastModified": 1791764171,
@@ -215,6 +263,54 @@
         "repo": "file-dispatch",
         "type": "github"
       }
+    },
+    "ha-ac-infinity": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./pkgs/ha-ac-infinity",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/ha-ac-infinity",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "ha-bambulab": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./pkgs/ha-bambulab",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/ha-bambulab",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "ha-bm6": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./pkgs/ha-bm6",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/ha-bm6",
+        "type": "path"
+      },
+      "parent": []
     },
     "home-manager": {
       "inputs": {
@@ -323,6 +419,25 @@
         "rev": "355ee6e6e95bdfdf051d8f23eba4973ae6a21bd7",
         "type": "github"
       }
+    },
+    "hyprgrass-patched": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "upstream": [
+          "hyprgrass"
+        ]
+      },
+      "locked": {
+        "path": "./pkgs/hyprgrass",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/hyprgrass",
+        "type": "path"
+      },
+      "parent": []
     },
     "hyprland": {
       "inputs": {
@@ -599,6 +714,22 @@
         "type": "github"
       }
     },
+    "hyprwindowshade": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./pkgs/hyprwindowshade",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/hyprwindowshade",
+        "type": "path"
+      },
+      "parent": []
+    },
     "hyprwire": {
       "inputs": {
         "hyprutils": [
@@ -631,6 +762,38 @@
         "type": "github"
       }
     },
+    "jellyfin-organizer": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./projects/jellyfin-organizer",
+        "type": "path"
+      },
+      "original": {
+        "path": "./projects/jellyfin-organizer",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "mako-kirakira": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./pkgs/mako-kirakira",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/mako-kirakira",
+        "type": "path"
+      },
+      "parent": []
+    },
     "matter-layer": {
       "inputs": {
         "nixpkgs": [
@@ -650,6 +813,22 @@
         "repo": "matter-layer",
         "type": "github"
       }
+    },
+    "matter-tools": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./projects/matter-tools",
+        "type": "path"
+      },
+      "original": {
+        "path": "./projects/matter-tools",
+        "type": "path"
+      },
+      "parent": []
     },
     "nix-darwin": {
       "inputs": {
@@ -879,14 +1058,25 @@
       "inputs": {
         "blackvue-sync": "blackvue-sync",
         "catppuccin": "catppuccin",
+        "chatgpt": "chatgpt",
         "codex-cli-nix": "codex-cli-nix",
         "dashcam-viewer": "dashcam-viewer",
+        "desktop-tools": "desktop-tools",
         "dot-executor": "dot-executor",
         "flatpaks": "flatpaks",
+        "gaia-dashboard": "gaia-dashboard",
         "gaia-file-dispatch": "gaia-file-dispatch",
+        "ha-ac-infinity": "ha-ac-infinity",
+        "ha-bambulab": "ha-bambulab",
+        "ha-bm6": "ha-bm6",
         "home-manager": "home-manager",
         "hyprgrass": "hyprgrass",
+        "hyprgrass-patched": "hyprgrass-patched",
+        "hyprwindowshade": "hyprwindowshade",
+        "jellyfin-organizer": "jellyfin-organizer",
+        "mako-kirakira": "mako-kirakira",
         "matter-layer": "matter-layer",
+        "matter-tools": "matter-tools",
         "nix-darwin": "nix-darwin",
         "nixos-hardware": "nixos-hardware",
         "nixos-xivlauncher-rb": "nixos-xivlauncher-rb",
@@ -896,8 +1086,10 @@
         "sekai-shell": "sekai-shell",
         "skwd-wall": "skwd-wall",
         "sops-nix": "sops-nix",
+        "steamos-tools": "steamos-tools",
         "tmux-rex-bridge": "tmux-rex-bridge",
-        "wikimem-skill": "wikimem-skill"
+        "wikimem-skill": "wikimem-skill",
+        "wvkbd": "wvkbd"
       }
     },
     "rose-pine-hyprcursor": {
@@ -980,6 +1172,22 @@
         "repo": "sops-nix",
         "type": "github"
       }
+    },
+    "steamos-tools": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./projects/steamos-tools",
+        "type": "path"
+      },
+      "original": {
+        "path": "./projects/steamos-tools",
+        "type": "path"
+      },
+      "parent": []
     },
     "systems": {
       "locked": {
@@ -1116,6 +1324,22 @@
         "repo": "wikimem-skill",
         "type": "github"
       }
+    },
+    "wvkbd": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./pkgs/wvkbd",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/wvkbd",
+        "type": "path"
+      },
+      "parent": []
     },
     "xdph": {
       "inputs": {

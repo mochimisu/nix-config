@@ -1,7 +1,7 @@
-{lib, config, pkgs, ...}: let
+{lib, config, pkgs, inputs, ...}: let
   lua = lib.generators.mkLuaInline;
   mediaFeedback = config.variables.desktopStyle.mediaFeedback.enable;
-  mediaOsd = import ../../theme/media-osd {inherit pkgs;};
+  mediaOsd = (inputs.desktop-tools.lib.forPkgs pkgs).mediaOsd;
   media = kind: action: fallback:
     if mediaFeedback then "${mediaOsd}/bin/sekai-media-osd ${kind} ${action}" else fallback;
 in {

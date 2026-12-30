@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  inputs,
   config,
   ...
 }: let
@@ -74,7 +75,7 @@ in {
         sizesByOutputJson = builtins.toJSON quickshellSidebar.sizesByOutput;
         sidebarScreensJson = builtins.toJSON sidebarScreens;
         mediaOsdBin = if config.variables.desktopStyle.mediaFeedback.enable
-          then "${import ../../../theme/media-osd {inherit pkgs;}}/bin/sekai-media-osd" else "";
+          then "${(inputs.desktop-tools.lib.forPkgs pkgs).mediaOsd}/bin/sekai-media-osd" else "";
         mediaFeedbackEnabled = if config.variables.desktopStyle.mediaFeedback.enable then "true" else "false";
         blockedAudioDescriptionsJson = builtins.toJSON quickshellSidebar.blockedAudioDescriptions;
         kirakiraMenusEnabled = if config.variables.desktopStyle.kirakira.menus.enable then "true" else "false";

@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }: let
+{ config, lib, pkgs, inputs, ... }: let
   identityFile = "/run/matter-layer-uids.env";
   identities = lib.unique (lib.filter (v: v != null) (map
     (device: device.unique_id_env)
@@ -33,7 +33,7 @@ in {
       LimitCORE = 0;
       ExecStart = lib.escapeShellArgs ([
         "${pkgs.nodejs_24}/bin/node"
-        "${../matter-layer-identities.mjs}"
+        "${inputs.matter-tools.lib.identityHelper}"
         config.sops.secrets."matter-env".path
         identityFile
       ] ++ identities);

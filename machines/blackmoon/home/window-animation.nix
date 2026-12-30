@@ -1,4 +1,4 @@
-{config, lib, pkgs, ...}: let
+{config, lib, pkgs, inputs, ...}: let
   shader = "${config.xdg.configHome}/hypr/shaders/holographic-open.glsl";
   palette = lib.importJSON ../../../home/theme/sekai-palette.json;
   glslColor = color: let
@@ -19,7 +19,7 @@ in {
   xdg.configFile."hypr/shaders/holographic-open.glsl".source = mkShader false;
   xdg.configFile."hypr/shaders/holographic-close.glsl".source = mkShader true;
   wayland.windowManager.hyprland = {
-    plugins = [(pkgs.callPackage ../../../pkgs/hyprwindowshade/package.nix {})];
+    plugins = [(inputs.hyprwindowshade.lib.mkPackage pkgs)];
     settings = {
       # Native border coloring only: no focus shader over the window surface.
       config.general.col.active_border = lib.mkOverride 40 {

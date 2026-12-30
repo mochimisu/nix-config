@@ -1,25 +1,17 @@
 # Native Flatpak apps and additive Steam Library registration, as on Comet.
 {config, pkgs, inputs, ...}: let
+  tools = inputs.steamos-tools.lib.forPkgs pkgs;
   vacuumtube = pkgs.writeTextFile {
     name = "cove-vacuumtube";
     destination = "/bin/cove-vacuumtube";
     executable = true;
     text = ''#!/bin/sh
     unset LD_LIBRARY_PATH LD_PRELOAD QT_PLUGIN_PATH QML2_IMPORT_PATH
-    exec 9>"''${XDG_RUNTIME_DIR:-/run/user/$UID}/cove-vacuumtube.lock"
-    ${pkgs.util-linux}/bin/flock -n 9 || exit 0
-    if /usr/bin/flatpak ps --columns=application | ${pkgs.gnugrep}/bin/grep -Fxq rocks.shy.VacuumTube; then
-      echo "VacuumTube is already running; use its existing window."
-      exit 0
-    fi
+    ${tools.vacuumtubeGuard "cove"}
     # Preserve the existing Flatpak profile and Steam's display/session variables.
     /usr/bin/flatpak run --user rocks.shy.VacuumTube "$@"
   '';
   };
-  nativeFlatpak = pkgs.runCommand "steamos-flatpak" {} ''
-    mkdir -p "$out/bin"
-    ln -s /usr/bin/flatpak "$out/bin/flatpak"
-  '';
   apps = [
     {
       key = "mpv";
@@ -37,13 +29,10 @@
     }
   ];
   manifest = pkgs.writeText "cove-steam-apps.json" (builtins.toJSON apps);
-  python = pkgs.python3.withPackages (ps: [ps.vdf]);
-  register = pkgs.writeShellScriptBin "cove-steam-apps" ''
-    exec ${python}/bin/python ${../comet/steam-apps.py} ${manifest} "$@"
-  '';
+  register = tools.register "cove-steam-apps" manifest;
 in {
   imports = [(args: import "${inputs.flatpaks}/modules/home-manager.nix" (args // {
-    pkgs = pkgs // {flatpak = nativeFlatpak;};
+    pkgs = pkgs // {flatpak = tools.nativeFlatpak;};
   }))];
   services.flatpak = {
     enable = true;

@@ -9,6 +9,59 @@
       url = "github:mochimisu/dot-executor";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    chatgpt = {
+      url = "path:./pkgs/chatgpt";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    hyprwindowshade = {
+      url = "path:./pkgs/hyprwindowshade";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    mako-kirakira = {
+      url = "path:./pkgs/mako-kirakira";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    ha-ac-infinity = {
+      url = "path:./pkgs/ha-ac-infinity";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    ha-bm6 = {
+      url = "path:./pkgs/ha-bm6";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    ha-bambulab = {
+      url = "path:./pkgs/ha-bambulab";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    wvkbd = {
+      url = "path:./pkgs/wvkbd";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    hyprgrass-patched = {
+      url = "path:./pkgs/hyprgrass";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.upstream.follows = "hyprgrass";
+    };
+    steamos-tools = {
+      url = "path:./projects/steamos-tools";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    matter-tools = {
+      url = "path:./projects/matter-tools";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    jellyfin-organizer = {
+      url = "path:./projects/jellyfin-organizer";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    gaia-dashboard = {
+      url = "path:./projects/gaia-dashboard";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    desktop-tools = {
+      url = "path:./projects/desktop-tools";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     blackvue-sync = {
       url = "path:./projects/blackvue-sync";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -118,10 +171,10 @@
   in {
     packages.x86_64-linux = {
       default = self.nixosConfigurations.oasis.config.system.build.toplevel;
-      chatgpt = pkgsX86Linux.callPackage ./pkgs/chatgpt/package.nix {};
+      chatgpt = inputs.chatgpt.lib.mkPackage pkgsX86Linux;
       dot-executor = dotExecutorFor pkgsX86Linux;
       skwd-wall = inputs.skwd-wall.packages.x86_64-linux.default;
-      update-chatgpt = pkgsX86Linux.callPackage ./pkgs/chatgpt/update.nix {};
+      update-chatgpt = inputs.chatgpt.packages.x86_64-linux.update-chatgpt;
 
       gaia-iso = let
         isoSystem = nixpkgs.lib.nixosSystem {
@@ -205,6 +258,7 @@
 
       brandon = home-manager.lib.homeManagerConfiguration {
         pkgs = pkgsX86Linux;
+        extraSpecialArgs = {inherit inputs;};
         modules = [
           standaloneNixBuildSettings
           inputs.catppuccin.homeModules.catppuccin

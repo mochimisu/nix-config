@@ -10,7 +10,7 @@ Rendering reserves at least 64px side corridors and 24px top/between/bottom spac
 
 **Refinement activated October 27 at 21:53 UTC after fresh approval** (Sentinel_1b502ccb5c548191b26da1aa82bf83cb). Only Mako was restarted, clearing the approved outstanding notifications. The sole Mako process and notification D-Bus owner are PID 126765, running `/nix/store/iz3rd2m9sxfym1l0xp05wx2apw235axr-mako-1.11.0/bin/mako`. Full host package evaluation resolves to this exact executable. Default mode was retained; the live idle check recorded zero CPU ticks over two seconds. The existing sidebar remains PID 2696, with no duplicate bar. The build is rooted at `blackmoon:/home/brandon/Documents/Codex/2026-10-26/task-3/notifications-work/refined-final-result`.
 
-The exact refined build passes the private lifecycle/action suite at 1× and 2×. `tests/notifications/check_pixels.py DIRECTORY [--scale 2]` additionally verifies blank DND/finished-exit frames and unchanged surviving text during stacked exits. All 66 preview source frames fit their reserved surface bounds (observed painted x 344–790, y 9–110 inside an 800×600 private display). No live desktop input or visible test notification was used for the refinement.
+The exact refined build passes the private lifecycle/action suite at 1× and 2×. `pkgs/mako-kirakira/tests/check_pixels.py DIRECTORY [--scale 2]` additionally verifies blank DND/finished-exit frames and unchanged surviving text during stacked exits. All 66 preview source frames fit their reserved surface bounds (observed painted x 344–790, y 9–110 inside an 800×600 private display). No live desktop input or visible test notification was used for the refinement.
 
 Mako still owns delivery, replacement IDs, actions, critical urgency, grouping, history, DND, timeouts and input. Its native callbacks are unchanged. Input hotspots follow the small entrance translation; closing snapshots have no actions/input regions. Notifications still present but hidden by criteria (including DND) are removed immediately without an exit echo. Invisible volume-forwarding notifications never acquire a snapshot; the existing volume overlay and its hooks are untouched. The overflow summary retains Mako's normal rendering.
 
@@ -22,7 +22,7 @@ Mako still owns delivery, replacement IDs, actions, critical urgency, grouping, 
 - Tests use synthetic notifications only, deny the system bus, disable Xwayland and stop their private compositor/daemon afterward. No live screenshots, input automation, extra bars or compositor/session restart were used for this notification task.
 - Current Mako has no hover-specific animation in its renderer. Existing pointer/action processing is unchanged; physical hover/action testing on the user's desktop was intentionally not performed.
 
-Run `tests/notifications/test_kirakira.py --mako /path/to/patched/bin/mako --sway /path/to/sway --output /tmp/kirakira-results [--scale 2]` with `notify-send`, `grim` and `dbus-run-session` on PATH. The script establishes its own private bus and headless display; do not replace it with tests on the running desktop.
+Run `pkgs/mako-kirakira/tests/test_kirakira.py --mako /path/to/patched/bin/mako --sway /path/to/sway --output /tmp/kirakira-results [--scale 2]` with `notify-send`, `grim` and `dbus-run-session` on PATH. The script establishes its own private bus and headless display; do not replace it with tests on the running desktop.
 
 ## Scoped deployment and rollback
 

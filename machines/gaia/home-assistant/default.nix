@@ -1,4 +1,4 @@
-{config, pkgs, lib, ...}: let
+{config, pkgs, lib, inputs, ...}: let
   containerImages = import ../container-images.nix;
   format = pkgs.formats.yaml {};
   matterServerUnit = "podman-matter-server.service";
@@ -40,19 +40,19 @@
   };
 in {
   nixpkgs.overlays = [
-    (import ../../../overlays/ha-ac-infinity.nix)
-    (import ../../../overlays/ha-bambulab.nix)
-    (import ../../../overlays/ha-bm6.nix)
+    inputs.ha-ac-infinity.overlays.default
+    inputs.ha-bambulab.overlays.default
+    inputs.ha-bm6.overlays.default
   ];
 
   imports = [
     ./devices.nix
     ./matterjs.nix
     ./bedroom-subscription.nix
-    ./remote-actions.nix
+    ./matter-tools.nix
     ./pantry-route.nix
     ./device-route.nix
-    ./presence-actions.nix
+    ./solar-api.nix
     ./pairings.nix
   ];
 
@@ -442,23 +442,10 @@ in {
 
   # Detects Thread/RCP bad states and self-heals OTBR + Matter server.
   systemd.services.matter-thread-watchdog = let
-    threadWatchdog = pkgs.writeShellApplication {
-      name = "matter-thread-watchdog";
-      runtimeInputs = [
-        pkgs.coreutils
-        pkgs.curl
-        pkgs.iproute2
-        pkgs.iputils
-        pkgs.jq
-        pkgs.util-linux
-        pkgs.gawk
-        pkgs.gnugrep
-        pkgs.hostname
-        pkgs.podman
-        pkgs.systemd
-        matterThreadZbt2Recover
-      ];
-      text = lib.replaceStrings ["@gnugrep@" "@otbrImage@"] ["${pkgs.gnugrep}" containerImages.otbr] (builtins.readFile ./scripts/matter-thread-watchdog.sh);
+    threadWatchdog = inputs.matter-tools.lib.watchdog {
+      inherit pkgs;
+      otbrImage = containerImages.otbr;
+      recover = matterThreadZbt2Recover;
     };
   in {
     enable = true;

@@ -39,7 +39,7 @@ link-collision validation passed.
 
 ## SDDM only: display rotation
 
-`machines/blackmoon/sddm/rotate-displays.py` parses `xrandr --props` inside SDDM's
+`projects/desktop-tools/displays/rotate-displays.py` parses `xrandr --props` inside SDDM's
 X11 setup hook. It identifies the Acer XB271HU and Dell AW3423DW by SHA-256 of
 the first 128 EDID bytes, verified from this machine's DRM EDIDs. Xorg connector
 names are resolved at greeter startup, never inferred from Hyprland's DP-1/DP-3.

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }: let
   hostName = config.networking.hostName;
@@ -47,38 +48,21 @@
     { addr = "0.0.0.0"; port = otbrWebPort; }
     { addr = "[::]"; port = otbrWebPort; extraParameters = ["ipv6only=on"]; }
   ];
-  renderTemplate = file: values:
-    lib.replaceStrings
-      (map (name: "@${name}@") (builtins.attrNames values))
-      (builtins.attrValues values)
-      (builtins.readFile file);
-  statsCollector = pkgs.writeTextFile {
-    name = "gaia-homepage-stats.py";
-    executable = true;
-    text = renderTemplate ./homepage/stats.py.in {
-      python = "${pkgs.python3}";
-      coreutils = "${pkgs.coreutils}";
-      btrfs = "${pkgs.btrfs-progs}";
-      procps = "${pkgs.procps}";
-      nut = "${pkgs.nut}";
-      haEnvFile = "/etc/secret/matter-reconcile.env";
-      iproute2 = "${pkgs.iproute2}";
-      inherit statsMountsJson btrfsMountsJson;
-    };
-  };
   lanApps = config.gaia.lanAppPorts;
   lanAddress = "192.168.1.35";
   lanCard = enabled: port: wan: lib.optionalString enabled
     '' data-lan-href="http://${lanAddress}:${toString port}/" data-lan-label="LAN · Port ${toString port}" data-wan-href="${wan}" data-wan-label="Private · Google sign-in"'';
-  homepage = pkgs.writeTextDir "index.html" (renderTemplate ./homepage/index.html {
+  dashboard = inputs.gaia-dashboard.lib.render {
+    inherit pkgs statsMountsJson btrfsMountsJson;
+    haEnvFile = "/etc/secret/matter-reconcile.env";
     inherit hostName hostLabel sambaShare;
     dotTasksLan = lanCard lanApps.dotTasks 3748 "https://gaia.bwang.dev/dot-tasks/";
     sureLan = lanCard lanApps.sure 3717 "https://sure.bwang.dev/";
     matterjsWebPort = toString matterjsWebPort;
     otbrWebPort = toString otbrWebPort;
-    fileDispatchCard = lib.optionalString config.services.gaiaMedia.enable
-      (builtins.readFile ./homepage/file-dispatch.html);
-  });
+    enableFileDispatch = config.services.gaiaMedia.enable;
+  };
+  inherit (dashboard) homepage statsCollector;
 in {
   options.gaia.lanAppPorts = {
     dotTasks = lib.mkEnableOption "Dot Tasks on the trusted Gaia LAN (no app login)";

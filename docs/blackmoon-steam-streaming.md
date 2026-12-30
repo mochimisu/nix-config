@@ -12,7 +12,7 @@ picker to issue a persistent restore token. The saved PermissionStore
 `screencast` record, referenced by Steam's `DesktopCaptureRestoreToken`, chooses
 the captured output. The token itself is private runtime state, not Nix data.
 
-`machines/blackmoon/home/steam-capture-output.py` resolves the unique connected
+`projects/desktop-tools/displays/steam-capture-output.py` resolves the unique connected
 Dell AW3423DW and updates only the output field of an existing approved Hyprland
 v3 restore record. It preserves the approval map, cursor setting, timestamp and
 opaque backend token. It never creates or grants capture permission. Unknown
@@ -36,7 +36,7 @@ was idempotent. Steam remained PID 3398; no Steam/portal/game restart, monitor
 change, or input-permission change occurred. The ordinary `-pipewire` launcher
 and existing DP-3 game defaults were already correct.
 
-Five offline tests in `tests/test-steam-capture-output.py` cover hardware-based
+Five offline tests in `projects/desktop-tools/displays/test-steam-capture-output.py` cover hardware-based
 connector resolution, missing/disabled/ambiguous hardware, preservation of the
 restore data, idempotence, and rejection of unapproved/unknown records. The helper
 was built with Nix and the evaluated ExecStartPre points to it.

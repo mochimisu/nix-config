@@ -64,7 +64,7 @@
     { name = "wl-clipboard"; package = wl-clipboard; }
     { name = "seahorse"; package = seahorse; }
     { name = "pulseaudio"; package = pulseaudio; }
-    { name = "chatgpt"; package = (pkgs.callPackage ./pkgs/chatgpt/package.nix {}); }
+    { name = "chatgpt"; package = (inputs.chatgpt.lib.mkPackage pkgs); }
     {
       name = "discord";
       package =

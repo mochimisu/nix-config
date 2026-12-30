@@ -1,7 +1,7 @@
 # Boxster ANCEL BM200 via ESPHome
 
 Gaia installs Rafciq/BM6 1.0.3 from commit
-`53437905346a0da5f2a6aa62bed3402a0b40bb43` using `overlays/ha-bm6.nix`.
+`53437905346a0da5f2a6aa62bed3402a0b40bb43` using `pkgs/ha-bm6/overlay.nix`.
 The source hash is `sha256-sqxkv2mUQEVOHq4KAVMlKJV3msQZT7WWRIF1LjbbyZs=`.
 Gaia's existing Home Assistant container preStart copies this fixed component from
 the Nix store on every start. No HACS-managed mutable installation is used.
@@ -26,7 +26,7 @@ annotation. Offline tests cover immediate response ordering and the single
 telemetry request, timeout/disconnect, and failed-scanner fallback:
 
 ```
-python3 tests/test-bm6-telemetry.py /nix/store/<built-bm6>/custom_components/bm6/bm6_connect.py
+python3 pkgs/ha-bm6/test-bm6-telemetry.py /nix/store/<built-bm6>/custom_components/bm6/bm6_connect.py
 ```
 
 ## Setup and verification

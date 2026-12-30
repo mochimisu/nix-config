@@ -65,7 +65,7 @@ Disable individual Home Manager features with
 Disable system appearance with `desktopStyle.greeter.enable = false` or
 `desktopStyle.boot.enable = false`. Hardware policy remains in the host modules.
 
-Run `python3 scripts/validate.py` and the [isolated desktop tests](../tests/desktop/README.md).
+Run `python3 scripts/validate.py` and the [isolated desktop tests](../projects/desktop-tools/style-tests/README.md).
 The host matrix test asserts native defaults, Gaia exclusion and Cove ownership.
 Run its optional Comet assertion on an ARM-capable builder. Tests use private
 displays and mocked actions, never real authentication or power operations.

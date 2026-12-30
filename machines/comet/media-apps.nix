@@ -1,13 +1,10 @@
 # One small Comet app declaration: packages, desktop entries and Steam requests.
 {config, lib, pkgs, inputs, ...}: let
-  travelMode = pkgs.writeShellScriptBin "comet-travel-mode" ''
-    unset LD_LIBRARY_PATH LD_PRELOAD QT_PLUGIN_PATH QML2_IMPORT_PATH
-    exec ${pkgs.python3.withPackages (ps: [ps.tkinter])}/bin/python3 ${./travel-mode.py} --client-source ${./caffeine.py} "$@"
-  '';
+  tools = inputs.steamos-tools.lib.forPkgs pkgs;
   apps = {
     travel = {
       name = "Travel Mode";
-      package = travelMode;
+      package = tools.travelMode;
       binary = "comet-travel-mode";
       desktopId = "comet-travel-mode";
       icon = "preferences-system";
@@ -36,11 +33,6 @@
     if app ? flatpakAppId then ["/usr/bin/flatpak" "run" "--user" app.flatpakAppId]
     else if app ? package then ["${app.package}/bin/${app.binary or (lib.getName app.package)}"]
     else [app.command];
-  nativeFlatpak = pkgs.runCommand "steamos-flatpak" {} ''
-    mkdir -p "$out/bin"
-    ln -s /usr/bin/flatpak "$out/bin/flatpak"
-  '';
-  python = pkgs.python3.withPackages (ps: [ps.vdf]);
   manifest = pkgs.writeText "comet-steam-apps.json" (builtins.toJSON (
     lib.mapAttrsToList (key: app: {
       inherit key;
@@ -50,12 +42,10 @@
       desktop = "${config.xdg.dataHome}/applications/${desktopId key app}.desktop";
     }) apps
   ));
-  register = pkgs.writeShellScriptBin "comet-steam-apps" ''
-    exec ${python}/bin/python ${./steam-apps.py} ${manifest} "$@"
-  '';
+  register = tools.register "comet-steam-apps" manifest;
 in {
   imports = [(args: import "${inputs.flatpaks}/modules/home-manager.nix" (args // {
-    pkgs = pkgs // {flatpak = nativeFlatpak;};
+    pkgs = pkgs // {flatpak = tools.nativeFlatpak;};
   }))];
   assertions = lib.mapAttrsToList (key: app: {
     assertion = builtins.length (builtins.filter (field: builtins.hasAttr field app) ["flatpakAppId" "package" "command"]) == 1;
@@ -82,14 +72,7 @@ in {
         unset LD_LIBRARY_PATH LD_PRELOAD QT_PLUGIN_PATH QML2_IMPORT_PATH
       ''}
       ${lib.optionalString (key == "vacuumtube") ''
-        # The installed app has no singleton lock. Two Electron instances can
-        # contend for the same persistent browser profile. Keep one + launch.
-        exec 9>"''${XDG_RUNTIME_DIR:-/run/user/$UID}/comet-vacuumtube.lock"
-        ${pkgs.util-linux}/bin/flock -n 9 || exit 0
-        if /usr/bin/flatpak ps --columns=application | ${pkgs.gnugrep}/bin/grep -Fxq rocks.shy.VacuumTube; then
-          echo "VacuumTube is already running; use its existing window."
-          exit 0
-        fi
+        ${tools.vacuumtubeGuard "comet"}
       ''}
       ${if key == "vacuumtube" then ''
         ${pkgs.python3}/bin/python3 ${./vacuumtube-input.py} "$@"

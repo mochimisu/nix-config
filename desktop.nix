@@ -21,8 +21,8 @@
     );
   sddmKeyboardLayoutFile =
     if sddmKeyboardLayout == "dvorak-custom"
-    then ./apps/qtvirtualkeyboard/layouts/en_US/dvorak-custom.qml
-    else ./apps/qtvirtualkeyboard/layouts/en_US/main.qml;
+    then ./system/desktop-style/qtvirtualkeyboard/layouts/en_US/dvorak-custom.qml
+    else ./system/desktop-style/qtvirtualkeyboard/layouts/en_US/main.qml;
   sddmKeyboardLayoutUrl = "file://${sddmKeyboardLayoutFile}";
   patchedQtVirtualKeyboard = pkgs.qt6.qtvirtualkeyboard.overrideAttrs (old: {
     postInstall =
@@ -103,7 +103,7 @@ in {
   environment.etc = lib.mkIf enableSddmKeyboard {
     "xdg/qtvirtualkeyboard/layouts/en_US/main.qml".source = sddmKeyboardLayoutFile;
     "xdg/qtvirtualkeyboard/qml/QtQuick/VirtualKeyboard/Styles/compact/style.qml".source =
-      ./apps/qtvirtualkeyboard/qml/QtQuick/VirtualKeyboard/Styles/compact/style.qml;
+      ./system/desktop-style/qtvirtualkeyboard/qml/QtQuick/VirtualKeyboard/Styles/compact/style.qml;
   };
 
   # login to start ssh-agent

@@ -11,11 +11,10 @@ Home Manager profiles for Brandon, Cove and Comet.
 - `home/`: shared Home Manager applications; `home/desktop.nix`: user desktop settings.
 - `machines/<host>/`: hardware, host policy, and host-specific services/home settings.
 - `vars.nix`: typed shared options, including touchscreen and desktop settings.
-- `overlays/`: package customizations. Gaia imports its Home Assistant overlays;
-  Oasis and Espresso import touchscreen overlays.
-- `pkgs/`: locally maintained packages. Gaia's large service scripts and homepage
-  assets live adjacent to the modules that package them.
-- [Project boundaries](docs/standalone-projects.md) explains the external Sekai Shell, dot-executor and Wikimem inputs and the in-tree [BlackVue Sync](projects/blackvue-sync/) flake.
+- `system/` holds shared system configuration, including desktop styling and touchscreen integration.
+- `pkgs/` contains third-party package flakes with their overlays and patches.
+- The [project catalog](projects/README.md) lists first-party tools, their Nix interfaces and tests.
+- [Project boundaries](docs/standalone-projects.md) covers the external inputs and local development workflow.
 
 ## Maintenance
 

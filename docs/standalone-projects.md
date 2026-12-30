@@ -11,6 +11,9 @@ GitHub revisions are pinned in `flake.lock`.
 
 ## In-tree projects
 
+See the [project catalog](../projects/README.md) for local packages, checks,
+and the division between shared configuration and host-specific settings.
+
 [BlackVue Sync](../projects/blackvue-sync/) lives in this repository as a
 relative flake input. Edit the worker, inventory, timers and tests there.
 Keep camera addresses, destinations and Home Assistant identities in

@@ -1,7 +1,6 @@
 {pkgs, lib, ...}: {
   imports = [
     ./airline.nix
-    # ./coc.nix
     ./lsp.nix
     ./fzf.nix
     ./commentary.nix
@@ -38,9 +37,6 @@
         enable = true;
       };
       # todo camelcase motion
-      commentary = {
-        enable = true;
-      };
 
       copilot-vim.enable = true;
     };
