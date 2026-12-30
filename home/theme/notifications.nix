@@ -1,9 +1,5 @@
-{
-  config,
-  lib,
-  ...
-}: let
-  inherit (import ./palettes.nix {inherit lib;}) app;
+{config, lib, ...}: let
+  app = (import ./palettes.nix {inherit lib;}).app;
 in {
   config = lib.mkIf config.variables.desktopStyle.notifications.enable {
     services.mako.settings = {

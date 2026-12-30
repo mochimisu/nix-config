@@ -37,22 +37,6 @@
         "type": "github"
       }
     },
-    "avante-nvim": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/avante-nvim",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/avante-nvim",
-        "type": "path"
-      },
-      "parent": []
-    },
     "blackvue-sync": {
       "inputs": {
         "nixpkgs": [
@@ -99,25 +83,6 @@
       },
       "original": {
         "path": "./pkgs/chatgpt",
-        "type": "path"
-      },
-      "parent": []
-    },
-    "codex-cli": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "upstream": [
-          "codex-cli-nix"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/codex-cli",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/codex-cli",
         "type": "path"
       },
       "parent": []
@@ -197,22 +162,6 @@
         "repo": "dot-executor",
         "type": "github"
       }
-    },
-    "extest": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/extest",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/extest",
-        "type": "path"
-      },
-      "parent": []
     },
     "flake-compat": {
       "flake": false,
@@ -901,6 +850,25 @@
         "type": "github"
       }
     },
+    "nixos-hardware": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_4"
+      },
+      "locked": {
+        "lastModified": 1798301337,
+        "narHash": "sha256-mMkFI51qykggKq8Ad/dP+o3ezpJrFj6h3aGl+RGw6tU=",
+        "owner": "NixOS",
+        "repo": "nixos-hardware",
+        "rev": "c9ac4ad6463f8ad06d145ba850c41260a1048df6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "master",
+        "repo": "nixos-hardware",
+        "type": "github"
+      }
+    },
     "nixos-xivlauncher-rb": {
       "flake": false,
       "locked": {
@@ -980,6 +948,19 @@
     },
     "nixpkgs_4": {
       "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-vaHcLEvJYSWZxA8JACbMyoInlrige/XJbC8mJBsitds=",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143916.23bf3288d87f/nixexprs.tar.xz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
+      }
+    },
+    "nixpkgs_5": {
+      "locked": {
         "lastModified": 1798271609,
         "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
         "owner": "nixos",
@@ -994,7 +975,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_5": {
+    "nixpkgs_6": {
       "locked": {
         "lastModified": 1710272261,
         "narHash": "sha256-g0bDwXFmTE7uGDOs9HcJsfLFhH7fOsASbAuOzDC+fhQ=",
@@ -1055,54 +1036,6 @@
         "type": "github"
       }
     },
-    "proton-vpn": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/proton-vpn",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/proton-vpn",
-        "type": "path"
-      },
-      "parent": []
-    },
-    "python-cli": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/python-cli",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/python-cli",
-        "type": "path"
-      },
-      "parent": []
-    },
-    "qtvirtualkeyboard": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/qtvirtualkeyboard",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/qtvirtualkeyboard",
-        "type": "path"
-      },
-      "parent": []
-    },
     "rex": {
       "inputs": {
         "nixpkgs": [
@@ -1123,16 +1056,13 @@
     },
     "root": {
       "inputs": {
-        "avante-nvim": "avante-nvim",
         "blackvue-sync": "blackvue-sync",
         "catppuccin": "catppuccin",
         "chatgpt": "chatgpt",
-        "codex-cli": "codex-cli",
         "codex-cli-nix": "codex-cli-nix",
         "dashcam-viewer": "dashcam-viewer",
         "desktop-tools": "desktop-tools",
         "dot-executor": "dot-executor",
-        "extest": "extest",
         "flatpaks": "flatpaks",
         "gaia-dashboard": "gaia-dashboard",
         "gaia-file-dispatch": "gaia-file-dispatch",
@@ -1148,28 +1078,24 @@
         "matter-layer": "matter-layer",
         "matter-tools": "matter-tools",
         "nix-darwin": "nix-darwin",
+        "nixos-hardware": "nixos-hardware",
         "nixos-xivlauncher-rb": "nixos-xivlauncher-rb",
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": "nixpkgs_5",
         "nixvim": "nixvim",
-        "proton-vpn": "proton-vpn",
-        "python-cli": "python-cli",
-        "qtvirtualkeyboard": "qtvirtualkeyboard",
         "rose-pine-hyprcursor": "rose-pine-hyprcursor",
-        "sc-controller": "sc-controller",
         "sekai-shell": "sekai-shell",
         "skwd-wall": "skwd-wall",
         "sops-nix": "sops-nix",
         "steamos-tools": "steamos-tools",
         "tmux-rex-bridge": "tmux-rex-bridge",
         "wikimem-skill": "wikimem-skill",
-        "wvkbd": "wvkbd",
-        "xivlauncher-rb": "xivlauncher-rb"
+        "wvkbd": "wvkbd"
       }
     },
     "rose-pine-hyprcursor": {
       "inputs": {
         "hyprlang": "hyprlang_2",
-        "nixpkgs": "nixpkgs_5",
+        "nixpkgs": "nixpkgs_6",
         "utils": "utils"
       },
       "locked": {
@@ -1185,22 +1111,6 @@
         "repo": "rose-pine-hyprcursor",
         "type": "github"
       }
-    },
-    "sc-controller": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/sc-controller",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/sc-controller",
-        "type": "path"
-      },
-      "parent": []
     },
     "sekai-shell": {
       "inputs": {
@@ -1492,25 +1402,6 @@
         "repo": "xdg-desktop-portal-hyprland",
         "type": "github"
       }
-    },
-    "xivlauncher-rb": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "upstream": [
-          "nixos-xivlauncher-rb"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/xivlauncher-rb",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/xivlauncher-rb",
-        "type": "path"
-      },
-      "parent": []
     }
   },
   "root": "root",

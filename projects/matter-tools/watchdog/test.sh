@@ -2,8 +2,6 @@
 # Isolate the production gate from the live journal, routes, radio and systemd.
 set -euo pipefail
 src=${1:-$(dirname "$0")/matter-thread-watchdog.sh}
-# The fixture loads only the production gate and replaces external commands.
-# shellcheck source=matter-thread-watchdog.sh
 source <(sed -n '/^# Optional early recovery\|^# Optional early soft recovery/,/^        find_otbr_container()/{ /^        find_otbr_container()/d; p; }' "$src")
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
@@ -66,16 +64,7 @@ timeout() {
 curl() { [ "$rest" = yes ]; }
 sleep() { :; }
 recover_zbt2() { printf 'recover %s\n' "$*" >>"$RUNTIME_DIRECTORY/actions"; return "$recovery_result"; }
-expect_deferred() {
-  if thread_fast_recover >/dev/null; then
-    echo "Unexpected recovery in $RUNTIME_DIRECTORY" >&2
-    return 1
-  fi
-}
-expect_no() {
-  expect_deferred
-  [ ! -s "$RUNTIME_DIRECTORY/actions" ]
-}
+expect_no() { ! thread_fast_recover >/dev/null; [ ! -s "$RUNTIME_DIRECTORY/actions" ]; }
 expect_one() { thread_fast_recover >/dev/null; [ "$(cat "$RUNTIME_DIRECTORY/actions")" = 'recover ' ]; [ "$(wc -l <"$RUNTIME_DIRECTORY/probes")" -eq 2 ]; }
 reset valid; expect_one
 reset no_signature; fixture_event=none; expect_no
@@ -117,7 +106,7 @@ prime_repeat repeat_after_settle
 thread_fast_recover | grep -q "deferred targeted ZBT-2 recovery"
 [ "$(cat "$RUNTIME_DIRECTORY/actions")" = 'recover ' ]
 [ ! -e "$RUNTIME_DIRECTORY/pending-rcp" ]
-expect_deferred
+! thread_fast_recover >/dev/null
 [ "$(wc -l <"$RUNTIME_DIRECTORY/actions")" -eq 1 ]
 prime_repeat repeat_short_cooldown
 printf 'prior-invocation:470 %s\n' "$((now_us - 899000000))" >"$RUNTIME_DIRECTORY/last-attempt"

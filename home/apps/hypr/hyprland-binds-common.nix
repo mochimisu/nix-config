@@ -1,17 +1,9 @@
-{
-  lib,
-  config,
-  pkgs,
-  inputs,
-  ...
-}: let
+{lib, config, pkgs, inputs, ...}: let
   lua = lib.generators.mkLuaInline;
   mediaFeedback = config.variables.desktopStyle.mediaFeedback.enable;
-  inherit (inputs.desktop-tools.lib.forPkgs pkgs) mediaOsd;
+  mediaOsd = (inputs.desktop-tools.lib.forPkgs pkgs).mediaOsd;
   media = kind: action: fallback:
-    if mediaFeedback
-    then "${mediaOsd}/bin/sekai-media-osd ${kind} ${action}"
-    else fallback;
+    if mediaFeedback then "${mediaOsd}/bin/sekai-media-osd ${kind} ${action}" else fallback;
 in {
   wayland.windowManager.hyprland.settings = {
     bind = [
@@ -59,20 +51,31 @@ in {
       {_args = [(lua "mod .. \" + f\"") (lua "hl.dsp.window.float({ action = \"toggle\" })")];}
 
       #lock
-      {
-        _args = [
-          (lua "mod .. \" + L\"")
-          (lua (
-            if config.variables.nestedDesktop
-            then "hl.dsp.exec_cmd(\"true\")"
-            else "hl.dsp.exec_cmd(\"hyprlock\")"
-          ))
-        ];
-      }
+      {_args = [(lua "mod .. \" + L\"") (lua (if config.variables.nestedDesktop or false then "hl.dsp.exec_cmd(\"true\")" else "hl.dsp.exec_cmd(\"hyprlock\")"))];}
 
       # launcher
       {_args = [(lua "mod .. \" + space\"") (lua "hl.dsp.exec_cmd(menu)")];}
       {_args = [(lua "mod .. \" + SHIFT + space\"") (lua "hl.dsp.exec_cmd(menuAll)")];}
+
+      # will switch to a submap called resize
+      # bind = $mod CONTROL, R, submap, resize
+
+      # will start a submap called "resize"
+      # submap=resize
+
+      # sets repeatable binds for resizing the active window
+      # binde=,right,resizeactive,40 0
+      # binde=,left,resizeactive,-40 0
+      # binde=,up,resizeactive,0 -40
+      # binde=,down,resizeactive,0 40
+
+      # use reset to go back to the global submap
+      # bind=,escape,submap,reset
+
+      # will reset the submap, meaning end the current one and return to the global one
+      # submap=reset
+
+      # keybinds further down will be global again...
 
       {_args = [(lua "mod .. \" + F1\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/gamemode.sh\")")];}
       {_args = [(lua "mod .. \" + F5\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/keyboard-toggle.sh\")")];}

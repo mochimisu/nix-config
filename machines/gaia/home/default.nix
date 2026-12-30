@@ -1,4 +1,4 @@
-{config, ...}: {
+{ config, ... }: {
   variables.isGui = false;
   variables.kitty.sshBackground = "#0a3a21";
   variables.obsidianVaultPath = "/earth/syncthing/obsidian";
@@ -9,7 +9,7 @@
   ];
 
   home.shellAliases = {
-    matter-backup-sync = "sudo matter-protondrive-backup --backup-dir /earth/backups/matter --sops-config ${config.nixConfig.checkout}/.sops.yaml";
+    matter-backup-sync = "sudo matter-protondrive-backup --backup-dir /earth/backups/matter --sops-config /home/brandon/stuff/nix-config/.sops.yaml";
   };
 
   # Codex Remote needs the standalone installer-managed package tree so its

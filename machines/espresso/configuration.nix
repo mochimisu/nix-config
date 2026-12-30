@@ -3,6 +3,7 @@
   pkgs,
   ...
 }: {
+  imports = [../../system/touchscreen.nix];
   networking.hostName = "espresso";
   gaming.performance = {
     enable = true;
@@ -10,6 +11,7 @@
   };
   variables.touchscreen.sddmKeyboard = true;
   environment.systemPackages = with pkgs; [
+    brightnessctl
     bolt
     ydotool
   ];

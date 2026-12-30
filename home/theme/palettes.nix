@@ -4,10 +4,5 @@
   shell = lib.importJSON ./sekai-palette.json;
 in {
   inherit app;
-  shell =
-    shell
-    // {
-      railForeground = app.text;
-      railMuted = app.muted;
-    };
+  shell = shell // {railForeground = app.text; railMuted = app.muted;};
 }

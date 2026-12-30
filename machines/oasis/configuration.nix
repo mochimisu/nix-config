@@ -4,7 +4,7 @@
   pkgs,
   ...
 }: {
-  imports = [./networking/steam-frame.nix];
+  imports = [../../system/touchscreen.nix ./steam-frame-network.nix];
   networking.hostName = "oasis";
   gaming.performance = {
     enable = true;
@@ -37,6 +37,7 @@
   networking.wireless.driver = "nl80211";
   networking.networkmanager.wifi.powersave = false;
   environment.systemPackages = with pkgs; [
+    brightnessctl
     bolt
     bash
     acpid
@@ -51,9 +52,17 @@
     # notes
     styluslabs-write-bin
 
+    # rotate screen
+    jq
+
     # on screen keyboard
     wvkbd
   ];
+
+  # wifi usb
+  # boot.extraModulePackages = with config.boot.kernelPackages; [
+  #   rtl8852bu
+  # ];
 
   # gnupg
   programs.gnupg.agent = {

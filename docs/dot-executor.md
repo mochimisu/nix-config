@@ -23,8 +23,8 @@ services.dot-executor = {
 };
 ```
 
-Comet's configuration is `machines/comet/home/default.nix` (`steamos@comet`);
-Cove's is `machines/cove/home/default.nix` (`deck@cove`). Both are enabled with their own
+Comet's configuration is `machines/comet/home.nix` (`steamos@comet`);
+Cove's is `machines/cove/home.nix` (`deck@cove`). Both are enabled with their own
 locally enrolled and approved identities as of November 19, 2026. Never
 reuse another host's ID or login. Gaia's existing ID remains in
 `machines/gaia/home/dot-executor.nix`.
@@ -137,7 +137,7 @@ check. Do not switch unrelated host changes to deploy this rename.
 
 For rollback, stop the new service before restoring/starting the old service.
 Do not alter the ID or private login. Historical deployment evidence and backup
-locations remain in [Gaia deployment history](history/gaia-dot-executor.md). Generalizing
+locations remain in [gaia-dot-executor.md](gaia-dot-executor.md). Generalizing
 these files does not itself activate the new unit on any host.
 
 ## Generalization validation — November 19, 2026

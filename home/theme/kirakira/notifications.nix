@@ -1,10 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  inputs,
-  ...
-}: let
+{config, lib, pkgs, inputs, ...}: let
   package = config.services.mako.package;
 in {
   # Shared renderer opt-in. Mako retains delivery and notification semantics.

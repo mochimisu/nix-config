@@ -1,9 +1,5 @@
-{
-  lib,
-  config,
-  ...
-}: let
-  nestedDesktop = config.variables.nestedDesktop;
+{lib, config, ...}: let
+  nestedDesktop = config.variables.nestedDesktop or false;
   lua = lib.generators.mkLuaInline;
 in {
   wayland.windowManager.hyprland = {
@@ -26,7 +22,7 @@ in {
                 hl.exec_cmd("systemctl --user start hyprpolkitagent")
                 hl.exec_cmd("wl-paste --type text --watch cliphist store")
                 hl.exec_cmd("wl-paste --type image --watch cliphist store")
-              ''}
+                ''}
                 hl.exec_cmd("hyprpaper")
               end
             '')
@@ -127,43 +123,12 @@ in {
       };
 
       animation = [
-        {
-          leaf = "windows";
-          enabled = true;
-          speed = 7;
-          bezier = "myBezier";
-        }
-        {
-          leaf = "windowsOut";
-          enabled = true;
-          speed = 7;
-          bezier = "default";
-          style = "popin 80%";
-        }
-        {
-          leaf = "border";
-          enabled = true;
-          speed = 10;
-          bezier = "default";
-        }
-        {
-          leaf = "borderangle";
-          enabled = true;
-          speed = 8;
-          bezier = "default";
-        }
-        {
-          leaf = "fade";
-          enabled = true;
-          speed = 7;
-          bezier = "default";
-        }
-        {
-          leaf = "workspaces";
-          enabled = true;
-          speed = 6;
-          bezier = "default";
-        }
+        {leaf = "windows"; enabled = true; speed = 7; bezier = "myBezier";}
+        {leaf = "windowsOut"; enabled = true; speed = 7; bezier = "default"; style = "popin 80%";}
+        {leaf = "border"; enabled = true; speed = 10; bezier = "default";}
+        {leaf = "borderangle"; enabled = true; speed = 8; bezier = "default";}
+        {leaf = "fade"; enabled = true; speed = 7; bezier = "default";}
+        {leaf = "workspaces"; enabled = true; speed = 6; bezier = "default";}
       ];
 
       bind = [

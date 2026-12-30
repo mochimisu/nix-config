@@ -7,7 +7,8 @@
   mangoHudVars = config.variables.mangohud or {};
   showCpuTemp = mangoHudVars.cpuTemp or true;
   extraConfig = mangoHudVars.extraConfig or "";
-in {
+in
+{
   programs.mangohud = {
     enable = true;
   };
@@ -21,5 +22,5 @@ in {
     ${lib.optionalString showCpuTemp "cpu_temp"}
     ${extraConfig}
     battery
-  '';
+    '';
 }

@@ -1,8 +1,4 @@
-{
-  config,
-  lib,
-  ...
-}: let
+{ config, lib, ... }: let
   cfg = config.variables.desktopStyle.launcher;
   launcher = config.programs.sekai-shell.launcher.package;
 in {
@@ -14,13 +10,11 @@ in {
     };
     # The shared Super+Space binding invokes menu; run/clipboard menus stay Rofi.
     wayland.windowManager.hyprland.settings.menu._var = lib.mkForce "${launcher}/bin/sekai-launcher";
-    wayland.windowManager.hyprland.settings.bind = [
-      {
-        _args = [
-          "SUPER + ALT + space"
-          (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("${launcher}/bin/sekai-launcher")'')
-        ];
-      }
-    ];
+    wayland.windowManager.hyprland.settings.bind = [{
+      _args = [
+        "SUPER + ALT + space"
+        (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("${launcher}/bin/sekai-launcher")'')
+      ];
+    }];
   };
 }

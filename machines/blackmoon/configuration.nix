@@ -28,10 +28,11 @@
     };
   };
 in {
+
   imports = [
     ./sddm
-    ../../system/hardware/nvidia.nix
-    ./services/uni-sync.nix
+    ../../nvidia.nix
+    ./uni-sync.nix
     ./steam-pointer.nix
   ];
 
@@ -52,13 +53,14 @@ in {
   boot.kernelPackages = lib.mkForce pkgs.linuxPackages_xanmod_latest;
   # The shared beta driver (595.45.04) fails against Linux 7.2 headers.
   hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.stable;
-  environment.systemPackages = with pkgs; [
-    bolt
-    cage
+  environment.systemPackages =
+    (with pkgs; [
+      bolt
+      cage
 
-    samba
-    spacenavd
-  ];
+      samba
+      spacenavd
+    ]);
 
   users.users.brandon.extraGroups = ["fuse" "dialout"];
   systemd.user.services = {
@@ -107,6 +109,9 @@ in {
     "fs.inotify.max_user_watches" = 1048576;
   };
 
+  # services for fusion360
+  # hardware.spacenavd.enable = true;
+  # services.samba.enable = true;
   # consistent udev for highflownext
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="hwmon", ATTRS{idVendor}=="0c70", ATTRS{idProduct}=="f012", ATTRS{serial}=="03550-34834", RUN+="/bin/sh -c 'ln -s /sys$devpath /dev/highflow_next'"

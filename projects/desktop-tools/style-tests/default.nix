@@ -1,6 +1,5 @@
-{
-  inputs ? (builtins.getFlake (toString ../../..)).inputs,
-  pkgs ? import inputs.nixpkgs {system = builtins.currentSystem;},
+{ inputs ? (builtins.getFlake (toString ../../..)).inputs
+, pkgs ? import inputs.nixpkgs {system = builtins.currentSystem;}
 }:
 pkgs.writeShellApplication {
   name = "test-desktop-style";

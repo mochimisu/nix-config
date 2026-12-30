@@ -1,41 +1,34 @@
-# nix-config
+# Machine configuration
 
-This flake configures five NixOS machines, two Macs and three standalone
-Home Manager profiles. Start with [flake.nix](flake.nix) to see which modules
-and pinned inputs each machine uses.
+This flake manages five NixOS machines, one nix-darwin machine, and standalone
+Home Manager profiles for Brandon, Cove and Comet.
 
-| System | Outputs | Start here |
-| --- | --- | --- |
-| NixOS desktop | [Blackmoon](machines/blackmoon/), [Glasscastle](machines/glasscastle/), [Oasis](machines/oasis/), [Espresso](machines/espresso/) | [Desktop profile](system/desktop/) and [user session](home/desktop/) |
-| NixOS server | [Gaia](machines/gaia/) | [Services and recovery](machines/gaia/README.md) |
-| nix-darwin | [m2-air](machines/m2-air/), [oai-dev](machines/oai-dev/) | [macOS defaults](system/darwin/) and [user settings](home/platforms/darwin.nix) |
-| Standalone Home Manager | `brandon`, [deck@cove](machines/cove/), [steamos@comet](machines/comet/) | [Shared home](home/) and [SteamOS settings](home/platforms/steamos.nix) |
+- `flake.nix`: inputs and explicit per-host module lists. `mkNixosHost` shares only
+  NixOS/Home Manager wiring, leaving host roles and imports visible.
+- `common.nix`: shared NixOS policy; `common-packages.nix`: shared application catalog.
+- `common-gui.nix`, `desktop.nix`, `common-gaming.nix`: graphical services, NixOS
+  session ownership, and gaming policy respectively.
+- `home/`: shared Home Manager applications; `home/desktop.nix`: user desktop settings.
+- `machines/<host>/`: hardware, host policy, and host-specific services/home settings.
+- `vars.nix`: typed shared options, including touchscreen and desktop settings.
+- `system/` holds shared system configuration, including desktop styling and touchscreen integration.
+- `pkgs/` contains third-party package flakes with their overlays and patches.
+- The [project catalog](projects/README.md) lists first-party tools, their Nix interfaces and tests.
+- [Project boundaries](docs/standalone-projects.md) covers the external inputs and local development workflow.
 
-## Where changes go
+## Maintenance
 
-- Configure a single machine in `machines/<name>/`. Its `home/` directory owns
-  account settings.
-- Share system policy in [system](system/) and Home Manager settings in [home](home/).
-  [lib](lib/) contains constructors, [typed options](lib/options.nix) and
-  the [application catalog](lib/packages.nix).
-- Build a first-party tool in [projects](projects/README.md) or package third-party
-  software in [pkgs](pkgs/README.md). Each component has its own flake and owns
-  its patches and tests.
+Run `python3 scripts/validate.py` from any directory to evaluate every exported
+NixOS, Home Manager, Darwin and package derivation, including the Gaia ISO.
+It does not activate systems or update the lock. Evaluation may build small
+import-from-derivation dependencies, so ARM targets require an ARM builder or
+native runner. A failed target makes the command fail; nothing is silently skipped.
+Use `--list` and repeatable `--target '<exact target>'` for native-machine checks.
+Run `nix flake check --no-build --no-write-lock-file` for flake output validation too.
 
-## Check a change
+Stage new source files before evaluating a Git flake. Review `git diff --cached`
+and `git diff`; ordinary lock updates should be narrow and deliberate.
 
-Run from the checkout with Nix flakes enabled. Stage new source files first
-so the Git flake can see them. These commands leave the running system alone.
-
-```sh
-nix run .#validate -- --list
-nix flake check --no-update-lock-file
-nix run .#validate -- --all
-```
-
-`nix fmt` formats tracked Nix files. The full validation command evaluates
-the deployment targets and runs the root and component checks. Use
-`python3 scripts/validate.py` for evaluation alone.
-
-See the [architecture](docs/architecture.md), [development workflow](docs/development.md),
-[maintenance guide](docs/maintenance.md) and [runbook index](docs/README.md).
+[Pin register](docs/pins.md) tracks compatibility constraints and update procedures.
+[Historical incidents](docs/agent-history.md) preserve earlier diagnoses; current
+operational constraints belong in `AGENTS.md` or the owning service's documentation.

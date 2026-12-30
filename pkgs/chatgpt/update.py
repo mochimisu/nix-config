@@ -12,7 +12,7 @@ BASE = "https://persistent.oaistatic.com/codex-app-prod/linux/deb"
 ARCHES = {"x86_64-linux": "amd64", "aarch64-linux": "arm64"}
 # Anchor to the application, not dependency overrides such as patchelfCompat.
 VERSION_FIELD = re.compile(
-    r'(?m)^(?P<indent>[ \t]*)pname = "chatgpt";\n(?P=indent)version = "(?P<version>\d+(?:\.\d+)+)";$'
+    r'(?m)^  pname = "chatgpt";\n  version = "(?P<version>\d+(?:\.\d+)+)";$'
 )
 
 
@@ -71,10 +71,7 @@ def main():
     common = set.intersection(*(set(index) for index in indexes.values()))
     if not common:
         raise ValueError("No ChatGPT release available for both architectures")
-
-    def version_key(value):
-        return tuple(map(int, value.split(".")))
-
+    version_key = lambda v: tuple(map(int, v.split(".")))
     latest = max(common, key=version_key)
     if version_key(latest) < version_key(current):
         print(f"ChatGPT: keeping {current}; upstream common release is older ({latest}).")

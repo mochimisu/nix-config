@@ -1,10 +1,9 @@
-{
-  pkgs,
-  inputs,
-  ...
-}: let
+{pkgs, ...}: let
   # Only substitute extest for the matching Blackmoon desktop geometry.
-  dellExtest = inputs.extest.lib.mkPackage pkgs;
+  dellExtest = pkgs.extest.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [./steam-pointer.patch];
+    doCheck = true;
+  });
 in {
   programs.steam.package = pkgs.steam.override {
     extraProfile = ''

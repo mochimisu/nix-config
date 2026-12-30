@@ -1,8 +1,4 @@
-{
-  pkgs,
-  lib,
-  ...
-}: {
+{pkgs, lib, ...}: {
   imports = [
     ./airline.nix
     ./lsp.nix
@@ -17,15 +13,15 @@
     colorschemes.ayu = {
       enable = true;
       settings.overrides = {
-        Normal = {bg = "None";};
-        NormalFloat = {bg = "None";};
-        ColorColumn = {bg = "None";};
-        SignColumn = {bg = "None";};
-        Folded = {bg = "None";};
-        FoldColumn = {bg = "None";};
-        CursorLine = {bg = "None";};
-        CursorColumn = {bg = "None";};
-        VertSplit = {bg = "None";};
+        Normal = { bg = "None"; };
+        NormalFloat = { bg = "None"; };
+        ColorColumn = { bg = "None"; };
+        SignColumn = { bg = "None"; };
+        Folded = { bg = "None"; };
+        FoldColumn = { bg = "None"; };
+        CursorLine = { bg = "None"; };
+        CursorColumn = { bg = "None"; };
+        VertSplit = { bg = "None"; };
       };
     };
     nixpkgs.useGlobalPackages = true;

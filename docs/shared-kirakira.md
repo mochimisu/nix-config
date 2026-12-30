@@ -1,8 +1,8 @@
 # Shared kirakira defaults
 
-`system/desktop/default.nix` supplies `variables.desktopStyle.kirakira.enable = lib.mkDefault true`
+`common-gui.nix` supplies `variables.desktopStyle.kirakira.enable = lib.mkDefault true`
 to its Home Manager users. `home/theme/kirakira` derives compatible per-effect
-defaults and reuses the existing renderer/assets. Current NixOS desktop hosts are
+defaults and reuses the existing renderer/assets. Current common-gui hosts are
 Blackmoon, Glasscastle, Espresso and Oasis. Gaia and standalone Home Manager
 configurations do not inherit this opt-in.
 
@@ -43,11 +43,13 @@ The phone early-input changes are preserved. Volume QML/particle code and its
 notification forwarding helper were moved unchanged; all hosts resolve the same
 previously tested Mako package `/nix/store/iz3rd2m9sxfym1l0xp05wx2apw235axr-mako-1.11.0`.
 
-The original validation ran without an ARM builder. The shared palette now
-reads the pinned JSON source directly and the policy matrix includes Comet
-by default. Comet does not import the NixOS desktop profile.
-
-No full NixOS/Home Manager generation build, fleet activation, live UI
+Generated-file evaluation initially required the Catppuccin palette derivation;
+realizing that dependency and allowing its import resolved the affected-host checks.
+An extra standalone Comet check is blocked by its ARM Catppuccin palette derivation
+(`/nix/store/8gzsns5r4gf6i4ypbmqvq14yj5rcyjjs-catppuccin-palette-0-unstable-2026-03-21.drv`):
+Blackmoon is x86_64 and no ARM builder was used. Comet does not import common-gui;
+its complete configuration evaluation is not claimed. Cove standalone exclusion
+was verified. No full NixOS/Home Manager generation build, fleet activation, live UI
 reload, compositor restart, commit or push was performed for this migration.
 Blackmoon's already-running effects remain untouched; other hosts are prepared,
 not activated. Apply through each host's normal reviewed NixOS/Home Manager

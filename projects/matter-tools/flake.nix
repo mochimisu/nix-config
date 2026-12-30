@@ -19,9 +19,6 @@
           exec ${python}/bin/python3 ${./src}/${name}.py "$@"
         '';
     in rec {
-      inspect-matter-backup = pkgs.writeShellScriptBin "inspect-matter-backup" ''
-        exec ${pkgs.python3}/bin/python3 ${./inspect-matter-backup.py} "$@"
-      '';
       health = tool "matter-health";
       events = tool "matter-events";
       default = pkgs.symlinkJoin {
@@ -37,9 +34,6 @@
         PYTHONPATH=${./src} ${pkgs.python3}/bin/python3 ${./test_client.py}
         ${pkgs.nodejs_24}/bin/node --test ${./house}/test-matter-layer-identities.mjs
         ${self.packages.${system}.default}/bin/matter-health --help
-        mkdir backup
-        echo '{"nodes":[{}]}' > backup/fixture.json
-        ${self.packages.${system}.inspect-matter-backup}/bin/inspect-matter-backup backup | grep 'nodes len 1'
         bash ${./watchdog/test.sh} ${./watchdog/matter-thread-watchdog.sh}
         touch "$out"
       '';

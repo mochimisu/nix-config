@@ -20,8 +20,9 @@ test rather than silently skipping it. Logs and PNGs remain in `--output`.
 Coverage:
 
 - Bare typed style options default off, reject invalid types, and enable independently.
-  The matrix covers native hosts, Gaia, both Macs and standalone homes,
-  including the SteamOS desktop on Cove and the nested session on Comet.
+  The matrix test asserts capability defaults on native hosts, Gaia exclusion,
+  and Cove ownership. For Comet use `--apply 'f: f {includeComet=true;}'` with an ARM builder.
+  The default matrix leaves Comet out. Its Catppuccin palette requires an ARM builder.
 - Real sidebar QML: workspace and all ten control actions, audio selection,
   compact 420/220px layouts, scrolling through 40 outputs, and unthemed defaults.
 - Real launcher QML: transformed inside/outside hit testing, held-release dismissal,
@@ -53,9 +54,10 @@ notification rule/launcher binding, and an equivalent profile path whose symlink
 target membership is unchanged. Remove/update that narrow migration allowance
 when future intentional behavior changes make it obsolete.
 
-`python3 scripts/validate.py` evaluates every exported configuration. The matrix includes
-Comet. An ARM builder is needed for a full build. A real nested-session
-test on the device remains separate from these software-renderer checks.
+`python3 scripts/validate.py` evaluates every exported configuration. Comet's full
+Home Manager evaluation still requires an ARM builder for Catppuccin's palette
+import-from-derivation. A passing portable option test does not replace that build,
+software-renderer validation, or a real nested-session test.
 
 The launcher fixture now supplies deterministic application entries and exercises
 exact-name detail, one-result detail, multiple matches, no results, Enter and

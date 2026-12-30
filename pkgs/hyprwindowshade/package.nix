@@ -1,9 +1,4 @@
-{
-  lib,
-  fetchFromGitHub,
-  hyprlandPlugins,
-  libglvnd,
-}:
+{lib, fetchFromGitHub, hyprlandPlugins, libglvnd}:
 hyprlandPlugins.mkHyprlandPlugin {
   pluginName = "HyprWindowShade";
   version = "0-unstable-c84e9ba";

@@ -45,7 +45,7 @@ Validation performed on Gaia: the Nix client package built successfully; all fiv
 
 The live Wikimem MCP reported read/write access and successfully searched the migrated `automation` corpus. The pinned public skill and service audit cover literal/ranked search, selected reads, links/backlinks, revision-checked edits, atomic multi-page commits, history, metadata, structural checks and moves. SQLite is canonical; changes to the old Drive replica do not enter Wikimem.
 
-Removed the legacy viewer, Drive bisync module/timer, encrypted Drive grant and its creation rule, host enable flags, and Gaia's viewer proxy. Gaia's homepage now links to `https://wikimem.bwang.dev/`. The shared SOPS installer compatibility override is defined once in `system/default.nix`, fixing Blackmoon's duplicate `sops.package` evaluation failure.
+Removed the legacy viewer, Drive bisync module/timer, encrypted Drive grant and its creation rule, host enable flags, and Gaia's viewer proxy. Gaia's homepage now links to `https://wikimem.bwang.dev/`. The shared SOPS installer compatibility override is defined once in `common.nix`, fixing Blackmoon's duplicate `sops.package` evaluation failure.
 
 Retain local wiki/plugin trees, Drive files, runtime OAuth state, and old ingestion completion receipts. Attachments, raw sources and generated rendering are outside Wikimem's Markdown corpus. Web/Corpowiki search remains a separate tool capability. Hosted ChatGPT/Work connections and collectors on other computers require their own deployment; removing the legacy Nix services does not install those.
 

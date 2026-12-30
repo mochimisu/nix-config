@@ -4,11 +4,11 @@
   config,
   ...
 }: let
-  inherit (config.catppuccin) accent;
-  palette = import ../theme/palette.nix config.catppuccin;
-  inherit (config) variables;
-  inherit (config.desktopCapabilities) linuxGui;
-  rofiVars = variables.rofi;
+  inherit (config.catppuccin) flavor accent sources;
+  palette = (lib.importJSON "${sources.palette}/palette.json").${flavor}.colors;
+  variables = config.variables or {};
+  isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && (variables.isGui or true);
+  rofiVars = variables.rofi or {};
   rofiX11 = pkgs.rofi.override {
     rofi-unwrapped = pkgs.rofi-unwrapped.override {
       waylandSupport = false;
@@ -16,11 +16,11 @@
     };
   };
   rofiPackage =
-    if rofiVars.useX11
+    if rofiVars.useX11 or false
     then rofiX11
     else pkgs.rofi;
 in {
-  programs.rofi = lib.mkIf linuxGui {
+  programs.rofi = lib.mkIf isLinuxGui {
     enable = true;
     package = rofiPackage;
     settings = {
@@ -40,7 +40,7 @@ in {
       rofi-calc
     ];
   };
-  xdg = lib.mkIf linuxGui {
+  xdg = lib.mkIf isLinuxGui {
     configFile."rofi/themes/mochi.rasi".text = ''
       /* Theme based off of Nord-Dark-Rounded by Newman Sanchez (https://github.com/newmanls) */
       * {
@@ -145,7 +145,7 @@ in {
       }  '';
   };
 
-  wayland.windowManager.hyprland = lib.mkIf linuxGui {
+  wayland.windowManager.hyprland = lib.mkIf isLinuxGui {
     settings = {
       menu._var = "rofi-toggle -show drun";
       menuAll._var = "rofi-toggle -show run";
@@ -183,11 +183,12 @@ in {
       ];
     };
   };
-  home = lib.mkIf linuxGui {
+  # catppuccin.rofi.enable = true;
+  home = lib.mkIf isLinuxGui {
     packages = with pkgs; [
       (writeShellScriptBin "rofi-toggle" ''
         #!/usr/bin/env bash
-        ${lib.optionalString variables.nestedDesktop ''
+        ${lib.optionalString (variables.nestedDesktop or false) ''
           # Never toggle/kill a launcher belonging to the outer desktop.
           exec rofi-touch "$@"
         ''}

@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}: let
+{config, lib, pkgs, ...}: let
   spotlight = lib.generators.toPlist {escape = true;} {
     enabled = true;
     value = {

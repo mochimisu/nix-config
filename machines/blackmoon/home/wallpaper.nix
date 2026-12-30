@@ -1,17 +1,12 @@
-{
-  config,
-  lib,
-  pkgs,
-  skwdSuite,
-  ...
-}: let
+{ config, lib, pkgs, skwdSuite, ... }:
+let
   suite = skwdSuite;
-  wallpaper = "${config.nixConfig.checkout}/untracked-assets/snowfall-in-forest-motionbgs-4k.mp4";
+  wallpaper = "${config.home.homeDirectory}/stuff/nix-config/untracked-assets/snowfall-in-forest-motionbgs-4k.mp4";
   cacheDir = "${config.xdg.cacheHome}/skwd-wall-v2";
   configDir = "${config.xdg.configHome}/skwd-wall-v2";
   seed = pkgs.writeShellApplication {
     name = "blackmoon-skwd-config";
-    runtimeInputs = [pkgs.coreutils pkgs.jq];
+    runtimeInputs = [ pkgs.coreutils pkgs.jq ];
     text = ''
       umask 077
       mkdir -p ${lib.escapeShellArg configDir}
@@ -27,7 +22,7 @@
       fi
       tmp=$(mktemp "$settings.XXXXXX")
       trap 'rm -f "$tmp"' EXIT
-      jq --arg directory ${lib.escapeShellArg "${config.nixConfig.checkout}/untracked-assets"} '
+      jq --arg directory ${lib.escapeShellArg "${config.home.homeDirectory}/stuff/nix-config/untracked-assets"} '
         . * {
           paths: {wallpaper: $directory, videoWallpaper: $directory},
           paper: {wallpaperLayer: "bottom", videoEngine: "default"},
@@ -52,7 +47,7 @@
   };
   runner = pkgs.writeShellApplication {
     name = "blackmoon-wallpaper";
-    runtimeInputs = [suite pkgs.coreutils pkgs.jq config.wayland.windowManager.hyprland.package];
+    runtimeInputs = [ suite pkgs.coreutils pkgs.jq config.wayland.windowManager.hyprland.package ];
     text = ''
       wallpaper=${lib.escapeShellArg wallpaper}
       # Media remains local runtime state; missing media exposes Hyprpaper.
@@ -117,13 +112,13 @@
     '';
   };
 in {
-  home.packages = [suite];
+  home.packages = [ suite ];
   systemd.user.services.blackmoon-wallpaper = {
     Unit = {
       Description = "Blackmoon Skwd animated wallpaper";
-      After = ["graphical-session.target"];
-      PartOf = ["graphical-session.target"];
-      Conflicts = ["skwd-walld.service" "blackmoon-cat-wallpaper.service"];
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+      Conflicts = [ "skwd-walld.service" "blackmoon-cat-wallpaper.service" ];
     };
     Service = {
       Type = "exec";
@@ -135,6 +130,6 @@ in {
       Restart = "on-failure";
       RestartSec = "2s";
     };
-    Install.WantedBy = ["graphical-session.target"];
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 }

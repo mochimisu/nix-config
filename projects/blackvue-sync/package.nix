@@ -11,10 +11,10 @@
       exec ${pkgs.python3}/bin/python3 ${blackvuesyncScript} "$@"
     '';
   };
-in
-  pkgs.writeShellApplication {
-    name = "blackvuesync-with-status";
-    runtimeInputs = [blackvuesync pkgs.coreutils pkgs.curl pkgs.gnused pkgs.python3 pkgs.systemd];
-    text = builtins.replaceStrings ["@metrics@"] ["${./metrics.py}"] (builtins.readFile ./worker.sh);
-    passthru = {inherit blackvuesync;};
-  }
+
+in pkgs.writeShellApplication {
+  name = "blackvuesync-with-status";
+  runtimeInputs = [ blackvuesync pkgs.coreutils pkgs.curl pkgs.gnused pkgs.python3 pkgs.systemd ];
+  text = builtins.replaceStrings [ "@metrics@" ] [ "${./metrics.py}" ] (builtins.readFile ./worker.sh);
+  passthru = { inherit blackvuesync; };
+}

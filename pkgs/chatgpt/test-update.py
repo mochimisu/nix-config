@@ -52,19 +52,6 @@ class UpdateTests(unittest.TestCase):
             expected = re.sub(rf'({re.escape(system)} = \{{\s*arch = "[^"]+";\s*hash = ")[^"]+', lambda m: m[1] + 'sha256-' + base64.b64encode(bytes.fromhex('ab' * 32)).decode(), expected)
         self.assertEqual(updated, expected)
 
-    def test_preserves_application_indentation(self):
-        for indent in ("  ", "    ", "        "):
-            with self.subTest(indent=indent):
-                def fields(version):
-                    return f'{indent}pname = "chatgpt";\n{indent}version = "{version}";'
-
-                package = updater.VERSION_FIELD.sub(fields(self.current), self.original)
-                self.package.write_text(package)
-                self.run_update(self.next_version)
-                updated = self.package.read_text()
-                self.assertIn(fields(self.next_version), updated)
-                self.assertIn('version = "0.15.2";', updated)
-
     def test_current_release_is_noop(self):
         self.run_update(self.current)
         self.assertEqual(self.package.read_text(), self.original)

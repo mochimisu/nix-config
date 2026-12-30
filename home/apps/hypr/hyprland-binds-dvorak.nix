@@ -5,7 +5,7 @@
 }: let
   lua = lib.generators.mkLuaInline;
 in {
-  imports = [../../../lib/options.nix];
+  imports = [../../../vars.nix];
   wayland.windowManager.hyprland.settings = lib.mkIf (variables.keyboardLayout == "dvorak") {
     bind = [
       {_args = [(lua "mod .. \" + apostrophe\"") (lua "hl.dsp.exec_cmd(terminal)")];}

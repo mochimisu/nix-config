@@ -7,7 +7,7 @@ GitHub revisions are pinned in `flake.lock`.
 | --- | --- | --- |
 | [sekai-shell](https://github.com/mochimisu/sekai-shell) | Launcher, IPC, Home Manager service and rendering tests | [Launcher policy](../home/theme/launcher.nix) and [sidebar](../home/apps/quickshell/sidebar/) |
 | [dot-executor](https://github.com/mochimisu/dot-executor) | Supervisor, tests and Home Manager module | Wrapped Codex CLI in [flake.nix](../flake.nix) and host-specific enrollment |
-| [wikimem-skill](https://github.com/mochimisu/wikimem-skill) | Skill, plugin, client bridge and Home Manager module | [Routing](../home/wikimem.nix), [SOPS wiring](../system/services/wikimem.nix) and [enrollment](wikimem.md) |
+| [wikimem-skill](https://github.com/mochimisu/wikimem-skill) | Skill, plugin, client bridge and Home Manager module | [Routing](../home/wikimem.nix), [SOPS wiring](../wikimem-client.nix) and [enrollment](wikimem.md) |
 
 ## In-tree projects
 
@@ -17,7 +17,7 @@ and the division between shared configuration and host-specific settings.
 [BlackVue Sync](../projects/blackvue-sync/) lives in this repository as a
 relative flake input. Edit the worker, inventory, timers and tests there.
 Keep camera addresses, destinations and Home Assistant identities in
-[Gaia's module](../machines/gaia/services/blackvue-sync.nix). Run
+[Gaia's module](../machines/gaia/blackvue-sync.nix). Run
 `nix flake check ./projects/blackvue-sync` from the repository root.
 The former standalone repository is archived.
 

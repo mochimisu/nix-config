@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { MatterLayerRuntime, RoomApi, type ProviderAdapter } from "matter-layer";
 import { loadRulesModule } from "matter-layer/loader";
 
-const rules = new URL("../../../machines/gaia/services/matter-layer/rules.ts", import.meta.url);
+const rules = new URL("../../../machines/gaia/matter-layer/rules.ts", import.meta.url);
 
 async function simulate(t: TestContext, provider?: ProviderAdapter) {
   let now = new Date(2026, 5, 10, 12).getTime();

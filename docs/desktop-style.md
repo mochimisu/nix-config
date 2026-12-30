@@ -2,7 +2,7 @@
 
 The approved application and shell styles are shared defaults, selected by
 capability in `home/theme/default.nix`, not by hostname. Typed options remain
-independently overridable in `lib/options.nix`; their bare defaults are false when the
+independently overridable in `vars.nix`; their bare defaults are false when the
 policy module is absent.
 
 | Target | App colors | GTK/Qt integration | Mako appearance | Shell / phone / media | SDDM | GRUB / console |
@@ -13,8 +13,9 @@ policy module is absent.
 | Comet (nested ARM SteamOS) | yes | no | existing private Mako | no | no | no |
 | Gaia / Darwin | no | no | no | no | no | no |
 
-The matrix evaluates Comet without building ARM packages. Rendering and
-device checks still require a suitable runtime. Cove and Comet explicitly opt out of native GTK/Qt integration,
+Comet's row describes configured policy; full evaluation/build requires an ARM
+builder because Catppuccin imports a generated palette. It is not a runtime
+certification. Cove and Comet explicitly opt out of native GTK/Qt integration,
 shell styling, the phone and media feedback. Their SteamOS sessions and plugin
 environments remain owned by SteamOS. Comet's software renderer has not been
 validated for the launcher's shaders/video, so flat mode alone is insufficient.
@@ -26,7 +27,7 @@ this module never enables a notification daemon. Shell/phone defaults require
 native managed Hyprland; media feedback additionally requires Mako. Standalone
 Home Manager cannot own system greeters or bootloaders.
 
-`system/desktop/session.nix` imports `system/desktop/style`: the greeter defaults on for existing
+`desktop.nix` imports `system/desktop-style`: the greeter defaults on for existing
 SDDM, and boot/console appearance for existing SDDM plus GRUB. Gaia does not import
 the desktop module. No compositor, SDDM or bootloader is newly enabled by styling.
 The greeter and boot label use each host's name. Touchscreen greeters load the
@@ -44,7 +45,7 @@ SDDM/PAM policy and touchscreen patches remain host-owned.
 | `sekai-shell` flake | Launcher rendering, IPC and service |
 | `home/theme/launcher.nix` | Local launcher policy and Hyprland bindings |
 | `home/apps/quickshell/sidebar` | Shared sidebar, palette/media settings |
-| `system/desktop/style` | Shared greeter and GRUB/console appearance |
+| `system/desktop-style` | Shared greeter and GRUB/console appearance |
 | `machines/blackmoon/{home,sddm}` | Wallpaper, sensors, audio exclusions, displays and EDID rotation |
 
 The two palettes intentionally differ. Legacy generated names (`blackmoon.rasi`,
@@ -65,8 +66,8 @@ Disable system appearance with `desktopStyle.greeter.enable = false` or
 `desktopStyle.boot.enable = false`. Hardware policy remains in the host modules.
 
 Run `python3 scripts/validate.py` and the [isolated desktop tests](../projects/desktop-tools/style-tests/README.md).
-The matrix covers all native and standalone homes, headless Gaia and both Macs.
-Tests use private
+The host matrix test asserts native defaults, Gaia exclusion and Cove ownership.
+Run its optional Comet assertion on an ARM-capable builder. Tests use private
 displays and mocked actions, never real authentication or power operations.
 Oasis's standalone Hyprland verifier has existing Hyprgrass registration errors;
 check touch/plugin behavior in its real session after the user's normal rollout.
@@ -86,8 +87,8 @@ experiments; current module files and this document define operational policy.
 
 - Full Blackmoon and Oasis system builds passed without activation; Cove's Home
   Manager build passed. All native/Darwin policy assertions and bare-option tests
-  passed. The October run evaluated 13/14 targets. Its Comet palette blocker
-  was resolved by reading the pinned source JSON directly.
+  passed. Export validation passed 13/14 targets; Comet remains blocked by its
+  pre-existing ARM Catppuccin import-from-derivation dependency.
 - Blackmoon's 70 managed home files and generated GRUB assets are byte-identical
   to the prior style generation. Oasis exports the expected app/GTK/Qt files,
   launcher service, styled sidebar/Mako and Hyprland motion. Cove changes only
@@ -121,7 +122,7 @@ a quieter matching gradient in the time capsule. The login background is
 transparent so the dial lighting continues behind it. These colors and white seconds railway notches
 are an interpretation of the reference photograph, not a manufacturer color specification.
 
-`system/desktop/style/greeter.nix` configures the blue dial palette
+`system/desktop-style/greeter.nix` configures the blue dial palette
 for every host with `desktopStyle.greeter.enable`. `sddm/Main.qml` reuses the
 existing account, password, session, keyboard and power controls, including each
 host’s touchscreen keyboard policy. PAM, session launching, EDID rotation and
