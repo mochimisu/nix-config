@@ -1,0 +1,3 @@
+# Dotted assignments let a NixOS module keep each option beside the related
+# service or hardware setting. Grouping every `systemd` or `services` key obscures that.
+disabled = ["repeated_keys"]

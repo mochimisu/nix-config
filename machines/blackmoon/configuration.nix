@@ -28,7 +28,6 @@
     };
   };
 in {
-
   imports = [
     ./sddm
     ../../system/hardware/nvidia.nix
@@ -53,14 +52,13 @@ in {
   boot.kernelPackages = lib.mkForce pkgs.linuxPackages_xanmod_latest;
   # The shared beta driver (595.45.04) fails against Linux 7.2 headers.
   hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.stable;
-  environment.systemPackages =
-    (with pkgs; [
-      bolt
-      cage
+  environment.systemPackages = with pkgs; [
+    bolt
+    cage
 
-      samba
-      spacenavd
-    ]);
+    samba
+    spacenavd
+  ];
 
   users.users.brandon.extraGroups = ["fuse" "dialout"];
   systemd.user.services = {

@@ -1,4 +1,8 @@
-{config, pkgs, ...}: let
+{
+  config,
+  pkgs,
+  ...
+}: let
   pythonEnv = pkgs.python3.withPackages (ps: [ps.websockets]);
   pantryRouteTool = pkgs.writeShellApplication {
     name = "matter-pantry-route-trial";

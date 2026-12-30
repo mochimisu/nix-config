@@ -1,4 +1,8 @@
-{pkgs, inputs, ...}: {
+{
+  pkgs,
+  inputs,
+  ...
+}: {
   imports = [inputs.jellyfin-organizer.nixosModules.default];
 
   services.jellyfin-organizer = {

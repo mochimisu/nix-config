@@ -10,5 +10,5 @@
       key = "<leader>/";
       action = "<cmd>lua require(\"flash\").jump()<CR>";
     }
-    ];
+  ];
 }

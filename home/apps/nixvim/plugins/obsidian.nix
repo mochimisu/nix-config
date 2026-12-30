@@ -3,10 +3,12 @@
   lib,
   pkgs,
   ...
-}:
-let
+}: let
   defaultVaultPath = "${config.home.homeDirectory}/Obsidian Vault";
-  vaultPath = if config.variables.obsidianVaultPath == null then defaultVaultPath else config.variables.obsidianVaultPath;
+  vaultPath =
+    if config.variables.obsidianVaultPath == null
+    then defaultVaultPath
+    else config.variables.obsidianVaultPath;
 in {
   programs.nixvim.plugins.obsidian = {
     enable = true;

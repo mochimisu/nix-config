@@ -1,15 +1,33 @@
-{config, lib, pkgs, ...}: let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
   p = {
-    ink = "#f1f3f3"; muted = "#a9bac9"; surface = "#102038";
-    mint = "#263f60"; lavender = "#0d1c31"; pink = "#355374"; urgent = "#f0aaaa";
+    ink = "#f1f3f3";
+    muted = "#a9bac9";
+    surface = "#102038";
+    mint = "#263f60";
+    lavender = "#0d1c31";
+    pink = "#355374";
+    urgent = "#f0aaaa";
   };
   settings = pkgs.writeText "sekai-sddm.conf" (lib.generators.toINI {} {
     General = {
       Font = "Montserrat";
       HostName = lib.toUpper config.networking.hostName;
-      VirtualKeyboardEnabled = if config.variables.touchscreen.sddmKeyboard then "true" else "false";
-      Ink = p.ink; Muted = p.muted; Surface = p.surface;
-      Mint = p.mint; Lavender = p.lavender; Pink = p.pink; Urgent = p.urgent;
+      VirtualKeyboardEnabled =
+        if config.variables.touchscreen.sddmKeyboard
+        then "true"
+        else "false";
+      Ink = p.ink;
+      Muted = p.muted;
+      Surface = p.surface;
+      Mint = p.mint;
+      Lavender = p.lavender;
+      Pink = p.pink;
+      Urgent = p.urgent;
     };
   });
   theme = pkgs.runCommand "sddm-sekai-blackmoon" {} ''

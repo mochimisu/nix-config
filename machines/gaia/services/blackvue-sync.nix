@@ -43,16 +43,18 @@
     };
   };
 in {
-  imports = [ inputs.blackvue-sync.nixosModules.default ];
+  imports = [inputs.blackvue-sync.nixosModules.default];
   services.blackvue-sync = {
     enable = true;
-    cameras = map (c: {
-      inherit (c) label address destination serviceName;
-      interval = "15min";
-      keepDays = 90;
-      maxDiskPercent = 90;
-      retryAfter = "1h";
-    }) cameras;
+    cameras =
+      map (c: {
+        inherit (c) label address destination serviceName;
+        interval = "15min";
+        keepDays = 90;
+        maxDiskPercent = 90;
+        retryAfter = "1h";
+      })
+      cameras;
   };
   systemd.tmpfiles.rules = map (camera: "d ${camera.destination} 0775 brandon users - -") cameras;
   services.home-assistant.config.command_line = map homeAssistantSensor cameras;

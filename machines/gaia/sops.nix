@@ -1,4 +1,4 @@
-{...}: let
+let
   matterEnvFile = ./secrets/matter-env.env;
   teslaUsbSecretsFile = ./secrets/teslausb.yaml;
 in {

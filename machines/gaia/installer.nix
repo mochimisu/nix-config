@@ -23,4 +23,5 @@ inputs: let
       }
     ];
   };
-in installer.config.system.build.isoImage
+in
+  installer.config.system.build.isoImage

@@ -1,6 +1,16 @@
-{inputs, config, extendModules, lib, pkgs, ...}: let
+{
+  inputs,
+  config,
+  extendModules,
+  lib,
+  pkgs,
+  ...
+}: let
   cfg = config.gaia.homeAssistant.matterjs;
-  inherit (inputs.matter-tools.lib.subscription {inherit pkgs; inherit (cfg) image;}) member networkClient trialScript;
+  inherit (inputs.matter-tools.lib.subscription {
+    inherit pkgs;
+    inherit (cfg) image;
+  }) member networkClient trialScript;
   trial = extendModules {modules = [{gaia.homeAssistant.matterjs.bedroomCompactSubscription = true;}];};
   unitName = "podman-matter-server.service";
   baseline = config.systemd.units.${unitName}.unit;
@@ -29,7 +39,8 @@
         sys.exit(1)
   '';
 in {
-  options.gaia.homeAssistant.matterjs.bedroomCompactSubscription = lib.mkEnableOption
+  options.gaia.homeAssistant.matterjs.bedroomCompactSubscription =
+    lib.mkEnableOption
     "a compact default Matter subscription for Gaia's bedroom presence sensor (fabric 1, node 715)";
   config = lib.mkMerge [
     {
@@ -37,7 +48,8 @@ in {
       system.build.matter-bedroom-subscription-trial = pkgs.writeShellApplication {
         name = "matter-bedroom-subscription-trial";
         runtimeInputs = [pkgs.coreutils pkgs.diffutils pkgs.hostname pkgs.nix pkgs.systemd pkgs.util-linux];
-        text = lib.replaceStrings ["@baseline@" "@dropin@" "@health@"] (map toString [baseline dropin health])
+        text =
+          lib.replaceStrings ["@baseline@" "@dropin@" "@health@"] (map toString [baseline dropin health])
           (builtins.readFile trialScript);
       };
     }

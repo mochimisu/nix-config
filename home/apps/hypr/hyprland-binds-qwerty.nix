@@ -1,7 +1,11 @@
-{ lib, variables, ... }: let
+{
+  lib,
+  variables,
+  ...
+}: let
   lua = lib.generators.mkLuaInline;
 in {
-  imports = [ ../../../lib/options.nix ];
+  imports = [../../../lib/options.nix];
   wayland.windowManager.hyprland.settings = lib.mkIf (variables.keyboardLayout == "qwerty") {
     bind = [
       {_args = [(lua "mod .. \" + q\"") (lua "hl.dsp.exec_cmd(terminal)")];}
@@ -31,7 +35,7 @@ in {
       {_args = [(lua "mod .. \" + left\"") (lua "hl.dsp.focus({ direction = \"left\" })")];}
       {_args = [(lua "mod .. \" + right\"") (lua "hl.dsp.focus({ direction = \"right\" })")];}
       {_args = [(lua "mod .. \" + down\"") (lua "hl.dsp.focus({ direction = \"down\" })")];}
-      ];
+    ];
     config.input = {
       kb_options = "ctrl:nocaps";
     };

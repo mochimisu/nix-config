@@ -182,72 +182,77 @@
     desktop = ./system/desktop;
     gaming = ./system/gaming;
     touchscreen = ./system/desktop/touchscreen.nix;
-  in {
-    nixosConfigurations = builtins.mapAttrs mkNixosHost {
-      blackmoon = {
-        profiles = [desktop gaming];
-        homeArgs.skwdSuite = inputs.skwd-wall.packages.x86_64-linux.default;
+  in
+    (import ./lib/development.nix {
+      inherit nixpkgs;
+      src = self.outPath;
+    })
+    // {
+      nixosConfigurations = builtins.mapAttrs mkNixosHost {
+        blackmoon = {
+          profiles = [desktop gaming];
+          homeArgs.skwdSuite = inputs.skwd-wall.packages.x86_64-linux.default;
+        };
+        espresso.profiles = [desktop gaming touchscreen];
+        gaia.profiles = [inputs.sops-nix.nixosModules.sops];
+        glasscastle.profiles = [desktop gaming];
+        oasis.profiles = [desktop gaming touchscreen];
       };
-      espresso.profiles = [desktop gaming touchscreen];
-      gaia.profiles = [inputs.sops-nix.nixosModules.sops];
-      glasscastle.profiles = [desktop gaming];
-      oasis.profiles = [desktop gaming touchscreen];
-    };
 
-    darwinConfigurations = builtins.mapAttrs mkDarwinHost {
-      m2-air = {
-        user = "brandonwang";
-        backupFileExtension = "before-m2-air";
+      darwinConfigurations = builtins.mapAttrs mkDarwinHost {
+        m2-air = {
+          user = "brandonwang";
+          backupFileExtension = "before-m2-air";
+        };
+        oai-dev = {
+          user = "brandonw";
+          homeModules = [./home/desktop];
+        };
       };
-      oai-dev = {
-        user = "brandonw";
-        homeModules = [./home/desktop];
-      };
-    };
 
-    homeConfigurations = builtins.mapAttrs mkHome {
-      "deck@cove" = {modules = [./machines/cove/home ./home/platforms/steamos.nix];};
-      "steamos@comet" = {
-        system = "aarch64-linux";
-        modules = [./machines/comet/home ./home/platforms/steamos.nix];
+      homeConfigurations = builtins.mapAttrs mkHome {
+        "deck@cove" = {modules = [./machines/cove/home ./home/platforms/steamos.nix];};
+        "steamos@comet" = {
+          system = "aarch64-linux";
+          modules = [./machines/comet/home ./home/platforms/steamos.nix];
+        };
+        brandon = {
+          modules = [
+            ./home/desktop
+            {
+              home.username = "brandon";
+              home.homeDirectory = "/home/brandon";
+            }
+          ];
+        };
       };
-      brandon = {
-        modules = [
-          ./home/desktop
-          {
-            home.username = "brandon";
-            home.homeDirectory = "/home/brandon";
-          }
+
+      homeModules.home = {
+        imports = [
+          inputs.sekai-shell.homeManagerModules.default
+          inputs.dot-executor.homeManagerModules.default
+          ({
+            lib,
+            pkgs,
+            ...
+          }: {
+            services.dot-executor.package = lib.mkDefault (dotExecutorFor pkgs);
+          })
+          inputs.tmux-rex-bridge.homeModules.default
+          inputs.wikimem-skill.homeManagerModules.default
+          inputs.nixvim.homeModules.nixvim
+          ./home
         ];
       };
-    };
 
-    homeModules.home = {
-      imports = [
-        inputs.sekai-shell.homeManagerModules.default
-        inputs.dot-executor.homeManagerModules.default
-        ({
-          lib,
-          pkgs,
-          ...
-        }: {
-          services.dot-executor.package = lib.mkDefault (dotExecutorFor pkgs);
-        })
-        inputs.tmux-rex-bridge.homeModules.default
-        inputs.wikimem-skill.homeManagerModules.default
-        inputs.nixvim.homeModules.nixvim
-        ./home
-      ];
+      packages.x86_64-linux = {
+        default = self.nixosConfigurations.oasis.config.system.build.toplevel;
+        chatgpt = inputs.chatgpt.lib.mkPackage pkgsX86Linux;
+        dot-executor = dotExecutorFor pkgsX86Linux;
+        skwd-wall = inputs.skwd-wall.packages.x86_64-linux.default;
+        update-chatgpt = inputs.chatgpt.packages.x86_64-linux.update-chatgpt;
+        gaia-iso = import ./machines/gaia/installer.nix inputs;
+      };
+      packages.aarch64-linux.dot-executor = dotExecutorFor nixpkgs.legacyPackages.aarch64-linux;
     };
-
-    packages.x86_64-linux = {
-      default = self.nixosConfigurations.oasis.config.system.build.toplevel;
-      chatgpt = inputs.chatgpt.lib.mkPackage pkgsX86Linux;
-      dot-executor = dotExecutorFor pkgsX86Linux;
-      skwd-wall = inputs.skwd-wall.packages.x86_64-linux.default;
-      update-chatgpt = inputs.chatgpt.packages.x86_64-linux.update-chatgpt;
-      gaia-iso = import ./machines/gaia/installer.nix inputs;
-    };
-    packages.aarch64-linux.dot-executor = dotExecutorFor nixpkgs.legacyPackages.aarch64-linux;
-  };
 }

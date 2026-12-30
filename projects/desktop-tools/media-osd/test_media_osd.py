@@ -1,4 +1,5 @@
 """Exercise real OSD shell logic with private, deterministic device/notification fakes."""
+
 import json
 import os
 import sys
@@ -9,13 +10,16 @@ import unittest
 
 SCRIPT = Path(__file__).with_name("media-osd.sh")
 
+
 class MediaOsdTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.state = self.root / "state.json"
-        self.state.write_text(json.dumps({"volume": .42, "muted": False, "brightness": 50, "backlight": True}))
-        fake = '''#!/usr/bin/env python3
+        self.state.write_text(
+            json.dumps({"volume": 0.42, "muted": False, "brightness": 50, "backlight": True})
+        )
+        fake = """#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path
 p=Path(os.environ["TEST_STATE"]); s=json.loads(p.read_text()); args=sys.argv[1:]
@@ -32,19 +36,28 @@ elif name=="brightnessctl":
  elif args[1]=="get": print(s["brightness"])
  elif args[1]=="set": s["brightness"]+=5 if args[2]=="+5%" else -5
 p.write_text(json.dumps(s))
-'''
+"""
         for name in ["wpctl", "brightnessctl", "notify-send"]:
             file = self.root / name
             file.write_text(fake.replace("/usr/bin/env python3", sys.executable))
             file.chmod(0o755)
-        self.env = dict(os.environ, PATH=str(self.root) + ":" + os.environ["PATH"],
-                        XDG_RUNTIME_DIR=str(self.root), TEST_STATE=str(self.state), TEST_LOG=str(self.root / "calls"))
+        self.env = dict(
+            os.environ,
+            PATH=str(self.root) + ":" + os.environ["PATH"],
+            XDG_RUNTIME_DIR=str(self.root),
+            TEST_STATE=str(self.state),
+            TEST_LOG=str(self.root / "calls"),
+        )
 
     def tearDown(self):
         self.temp.cleanup()
 
     def run_osd(self, kind, action):
-        return subprocess.run(["bash", "-euo", "pipefail", str(SCRIPT), kind, action], env=self.env, capture_output=True)
+        return subprocess.run(
+            ["bash", "-euo", "pipefail", str(SCRIPT), kind, action],
+            env=self.env,
+            capture_output=True,
+        )
 
     def calls(self):
         return [json.loads(line) for line in (self.root / "calls").read_text().splitlines()]
@@ -61,7 +74,9 @@ p.write_text(json.dumps(s))
         self.assertIn("--hint=int:value:0", self.calls()[-1])
 
     def test_brightness_failure_does_not_write_device(self):
-        state = json.loads(self.state.read_text()); state["backlight"] = False; self.state.write_text(json.dumps(state))
+        state = json.loads(self.state.read_text())
+        state["backlight"] = False
+        self.state.write_text(json.dumps(state))
         self.assertEqual(self.run_osd("brightness", "up").returncode, 1)
         self.assertIn("Brightness unavailable", self.calls()[-1])
         self.assertFalse(any("set" in call for call in self.calls()))
@@ -73,7 +88,9 @@ p.write_text(json.dumps(s))
         self.assertIn("--hint=int:value:45", self.calls()[-1])
 
     def test_amplified_volume_caps_only_progress(self):
-        state = json.loads(self.state.read_text()); state["volume"] = 1.5; self.state.write_text(json.dumps(state))
+        state = json.loads(self.state.read_text())
+        state["volume"] = 1.5
+        self.state.write_text(json.dumps(state))
         self.assertEqual(self.run_osd("volume", "show").returncode, 0)
         self.assertIn("Volume · 150%", self.calls()[-1])
         self.assertIn("--hint=int:value:100", self.calls()[-1])
@@ -83,8 +100,15 @@ p.write_text(json.dumps(s))
         self.assertFalse((self.root / "calls").exists())
 
     def test_key_repeat_is_serialized(self):
-        procs = [subprocess.Popen(["bash", "-euo", "pipefail", str(SCRIPT), "volume", "up"], env=self.env) for _ in range(6)]
+        procs = [
+            subprocess.Popen(
+                ["bash", "-euo", "pipefail", str(SCRIPT), "volume", "up"], env=self.env
+            )
+            for _ in range(6)
+        ]
         self.assertEqual([p.wait() for p in procs], [0] * 6)
-        self.assertAlmostEqual(json.loads(self.state.read_text())["volume"], .72)
+        self.assertAlmostEqual(json.loads(self.state.read_text())["volume"], 0.72)
 
-if __name__ == "__main__": unittest.main()
+
+if __name__ == "__main__":
+    unittest.main()

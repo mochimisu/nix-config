@@ -4,7 +4,6 @@
     framework-tool
     fw-ectool
 
-
     bolt
   ];
 

@@ -1,4 +1,8 @@
-{pkgs, inputs, ...}: let
+{
+  pkgs,
+  inputs,
+  ...
+}: let
   # Only substitute extest for the matching Blackmoon desktop geometry.
   dellExtest = inputs.extest.lib.mkPackage pkgs;
 in {

@@ -63,8 +63,8 @@ in {
     (lib.mkIf cfg.mobileAcGovernor {
       systemd.services.ac-power-governor = {
         description = "Set CPU governor based on AC adapter state";
-        wantedBy = [ "multi-user.target" ];
-        after = [ "multi-user.target" ];
+        wantedBy = ["multi-user.target"];
+        after = ["multi-user.target"];
         serviceConfig = {
           Type = "oneshot";
           ExecStart = pkgs.writeShellScript "ac-power-governor" ''

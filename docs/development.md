@@ -4,6 +4,27 @@ Run these commands from the checkout with Nix flakes enabled. Stage new files
 before evaluating the Git flake. Check `git status --short` for untracked files
 and inspect both `git diff` and `git diff --cached`.
 
+## Format and check the source
+
+```sh
+nix fmt
+nix flake check --no-update-lock-file
+nix run .#validate -- --all
+```
+
+`nix fmt` formats tracked Nix files with Alejandra. Pass explicit paths to
+limit its scope. The root [checks](../lib/development.nix) cover Nix formatting,
+deadnix and Statix, Python syntax and common errors with Ruff, ShellCheck,
+Markdown links, component locks and a redacted Gitleaks scan of the current
+flake source. Dotted Nix option assignments are intentional, so Statix's
+`repeated_keys` style rule is disabled.
+
+`nix run .#validate -- --all` evaluates the deployment targets and runs
+`nix flake check` for the root and each component on the current platform.
+For cross-platform evaluation use `nix flake check --no-update-lock-file
+--no-build --all-systems` on the relevant flake. Use `nix run .#validate`
+without `--all` for the same evaluation as the Python script.
+
 ## Evaluate the deployment targets
 
 ```sh

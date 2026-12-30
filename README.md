@@ -28,10 +28,14 @@ Run from the checkout with Nix flakes enabled. Stage new source files first
 so the Git flake can see them. These commands leave the running system alone.
 
 ```sh
-python3 scripts/validate.py --list
-python3 scripts/validate.py
-nix flake check --no-build --no-update-lock-file
+nix run .#validate -- --list
+nix flake check --no-update-lock-file
+nix run .#validate -- --all
 ```
+
+`nix fmt` formats tracked Nix files. The full validation command evaluates
+the deployment targets and runs the root and component checks. Use
+`python3 scripts/validate.py` for evaluation alone.
 
 See the [architecture](docs/architecture.md), [development workflow](docs/development.md),
 [maintenance guide](docs/maintenance.md) and [runbook index](docs/README.md).

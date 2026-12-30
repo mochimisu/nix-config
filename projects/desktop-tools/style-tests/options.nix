@@ -9,9 +9,13 @@ let
   independent = builtins.all (key: enabled (eval {${key}.enable = true;}) == [key]) keys;
   invalid = builtins.tryEval (builtins.deepSeq (enabled (eval {apps.enable = "yes";})) true);
 in
-assert enabled defaults == [];
-assert !defaults.apps.desktopIntegration.enable;
-assert defaults.launcher.wallpaperPackage == null;
-assert independent;
-assert !invalid.success;
-{defaultsOff = true; independent = true; rejectsInvalidType = true; optionalWallpaper = true;}
+  assert enabled defaults == [];
+  assert !defaults.apps.desktopIntegration.enable;
+  assert defaults.launcher.wallpaperPackage == null;
+  assert independent;
+  assert !invalid.success; {
+    defaultsOff = true;
+    independent = true;
+    rejectsInvalidType = true;
+    optionalWallpaper = true;
+  }

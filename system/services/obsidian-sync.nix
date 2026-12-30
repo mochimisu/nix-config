@@ -45,7 +45,7 @@ in {
         if isGaia
         then devices
         else {
-          gaia = devices.gaia;
+          inherit (devices) gaia;
         };
       # Retain paused migration tombstones so unmanaged legacy folders cannot
       # resume on clients. Wikimem owns memory; only Obsidian still syncs.

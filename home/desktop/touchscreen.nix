@@ -1,6 +1,13 @@
-{ config, lib, pkgs, ... }:
-let
-  touchscreenVars = if builtins.hasAttr "touchscreen" config.variables then config.variables.touchscreen else {};
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
+  touchscreenVars =
+    if builtins.hasAttr "touchscreen" config.variables
+    then config.variables.touchscreen
+    else {};
   enable = touchscreenVars.enable or false;
   enableScroll = touchscreenVars.enableScroll or true;
   onScreenKeyboard = touchscreenVars.onScreenKeyboard or false;
@@ -16,32 +23,36 @@ let
     ",swipe:3:d,fullscreen,1"
     ",longpress:4,killactive"
   ];
-  hyprgrassBinds = defaultHyprgrassBinds
+  hyprgrassBinds =
+    defaultHyprgrassBinds
     ++ (touchscreenVars.hyprgrassBinds or [])
     ++ lib.optionals onScreenKeyboard [
       ",swipe:4:u,exec,${wvkbdStartScript}"
       ",swipe:4:d,exec,${wvkbdStopScript}"
     ];
-  hyprgrassBindm = touchscreenVars.hyprgrassBindm or [
-    ",longpress:2,movewindow"
-    ",longpress:3,resizewindow"
-  ];
+  hyprgrassBindm =
+    touchscreenVars.hyprgrassBindm or [
+      ",longpress:2,movewindow"
+      ",longpress:3,resizewindow"
+    ];
   enableHyprgrassBinds = enableHyprgrass && hyprgrassBinds != [];
   enableHyprgrassBindm = enableHyprgrass && hyprgrassBindm != [];
   enableHyprgrassWorkspaceGestures = enableHyprgrass && enableHyprgrassWorkspaceSwipe;
   enableHyprgrassLuaConfig = enableHyprgrassBinds || enableHyprgrassBindm || enableHyprgrassWorkspaceGestures;
   hyprgrassPackage = pkgs.hyprlandPlugins.hyprgrass;
   hyprgrassPluginPath = "${hyprgrassPackage}/lib/libhyprgrass.so";
-  hyprgrassConfig = touchscreenVars.hyprgrassConfig or {
-    sensitivity = 4.0;
-    long_press_delay = 400;
-    resize_on_border_long_press = true;
-    edge_margin = 10;
-  };
-  hyprlandGesturesConfig = touchscreenVars.hyprlandGesturesConfig or {
-    workspace_swipe_touch = true;
-    workspace_swipe_cancel_ratio = 0.15;
-  };
+  hyprgrassConfig =
+    touchscreenVars.hyprgrassConfig or {
+      sensitivity = 4.0;
+      long_press_delay = 400;
+      resize_on_border_long_press = true;
+      edge_margin = 10;
+    };
+  hyprlandGesturesConfig =
+    touchscreenVars.hyprlandGesturesConfig or {
+      workspace_swipe_touch = true;
+      workspace_swipe_cancel_ratio = 0.15;
+    };
   wvkbdStartScript = "${config.home.homeDirectory}/.config/hypr/wvkbd-mobintl-start.sh";
   wvkbdStopScript = "${config.home.homeDirectory}/.config/hypr/wvkbd-mobintl-stop.sh";
   splitCsv = value: lib.splitString "," value;
@@ -54,13 +65,15 @@ let
     lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: "${indent}${name} = ${luaValue value},") attrs);
   hyprgrassDirectionToLua = direction:
     luaString ({
-      l = "left";
-      r = "right";
-      u = "up";
-      d = "down";
-      i = "pinchin";
-      o = "pinchout";
-    }.${direction} or direction);
+        l = "left";
+        r = "right";
+        u = "up";
+        d = "down";
+        i = "pinchin";
+        o = "pinchout";
+      }.${
+        direction
+      } or direction);
   hyprgrassPatternToLua = gesture: let
     parts = lib.splitString ":" gesture;
     kind = lib.elemAt parts 0;

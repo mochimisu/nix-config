@@ -1,7 +1,11 @@
 # Dedicated Comet credential issued/encrypted on Gaia; contains no plaintext.
-{ config, inputs, lib, ... }:
 {
-  imports = [ inputs.sops-nix.homeManagerModules.sops ];
+  config,
+  inputs,
+  lib,
+  ...
+}: {
+  imports = [inputs.sops-nix.homeManagerModules.sops];
   sops.age = {
     keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
     generateKey = false;

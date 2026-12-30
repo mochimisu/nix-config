@@ -1,8 +1,13 @@
-{config, lib, pkgs, ...}: let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
   privateSetting = {
     sopsFile = ../secrets/local-services.json;
     format = "json";
-    restartUnits = [ "podman-keystone.service" ];
+    restartUnits = ["podman-keystone.service"];
   };
   # The OCI module quotes extraOptions literally. Supply the DHCP identity
   # only to this container's run command, using the same MAC as the AI Key.
@@ -16,7 +21,10 @@
     exec ${config.virtualisation.podman.package}/bin/podman "$@"
   '';
   settings = {
-    device = { hostname = "gaia-keystone"; mac = config.sops.placeholder.keystone-mac; };
+    device = {
+      hostname = "gaia-keystone";
+      mac = config.sops.placeholder.keystone-mac;
+    };
     vision = {
       provider = "openai";
       base_url = "https://api.openai.com/v1";
@@ -30,7 +38,10 @@
       enabled = true;
       retroactive_processing = true;
     };
-    stt = { enabled = true; backend = "onnx"; };
+    stt = {
+      enabled = true;
+      backend = "onnx";
+    };
     faces = {
       enabled = true;
       detector = "yunet";
@@ -39,7 +50,10 @@
     };
     enhance.enabled = true;
     lpr.enabled = true;
-    aiport = { enabled = true; hostname = "gaia-keystone-aiport"; };
+    aiport = {
+      enabled = true;
+      hostname = "gaia-keystone-aiport";
+    };
     web.bind_host = "127.0.0.1";
   };
 in {
@@ -50,11 +64,11 @@ in {
     sopsFile = ../secrets/keystone.env;
     format = "dotenv";
     key = "";
-    restartUnits = [ "podman-keystone.service" ];
+    restartUnits = ["podman-keystone.service"];
   };
   sops.templates."keystone.yaml" = {
     content = builtins.toJSON settings;
-    restartUnits = [ "podman-keystone.service" ];
+    restartUnits = ["podman-keystone.service"];
   };
   sops.templates."keystone.env".content = "KEYSTONE_CONTROLLER_HOST=${config.sops.placeholder.keystone-host}\n";
 
@@ -65,8 +79,8 @@ in {
     SocketMode = "0660";
   };
   systemd.services.netavark-dhcp-proxy = {
-    requires = [ "netavark-dhcp-proxy.socket" ];
-    after = [ "netavark-dhcp-proxy.socket" ];
+    requires = ["netavark-dhcp-proxy.socket"];
+    after = ["netavark-dhcp-proxy.socket"];
     serviceConfig = {
       Type = "exec";
       ExecStart = "${pkgs.netavark}/bin/netavark dhcp-proxy -a 30";
@@ -84,12 +98,12 @@ in {
       "/earth/keystone:/data"
       "${config.sops.templates."keystone.yaml".path}:/config/keystone.yaml:ro"
     ];
-    networks = [ "keystone-lan" ];
+    networks = ["keystone-lan"];
   };
   systemd.services.podman-keystone = {
-    path = lib.mkBefore [ podman ];
-    requires = [ "netavark-dhcp-proxy.socket" ];
-    after = [ "netavark-dhcp-proxy.socket" ];
+    path = lib.mkBefore [podman];
+    requires = ["netavark-dhcp-proxy.socket"];
+    after = ["netavark-dhcp-proxy.socket"];
     unitConfig.RequiresMountsFor = "/earth/keystone";
     serviceConfig.RuntimeDirectoryMode = "0700";
     preStart = ''
