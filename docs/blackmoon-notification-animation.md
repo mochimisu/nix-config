@@ -35,4 +35,4 @@ The guarded live rollback script is `blackmoon:/home/brandon/Documents/Codex/202
 Synthetic preview updated in place: Library `libfile_74f445e4347c81918a735c195c2ddf49`, `/Blackmoon-kirakira-notifications.gif`, **version 1**, file ID `file_000000002f0081fd9706969debcc9b1c`, 205373 bytes. The GIF is 480×150, with 40 stored frames coalesced from 66 private-rendered source frames. It contains no live notification or desktop content. Local verification inspected decoded frames, bounds and Library upload identity. Refinement test evidence lives in `notifications-work/refined-final-evidence` and `refined-final-evidence-scale2`; the earlier evidence directories describe the earlier version 1.
 
 
-October 28 shared-policy migration: [common-gui kirakira defaults](shared-kirakira.md). The patched binary and renderer are unchanged. Migration itself performs no live activation.
+October 28 shared-policy migration: [shared Kirakira defaults](shared-kirakira.md). The patched binary and renderer are unchanged. Migration itself performs no live activation.

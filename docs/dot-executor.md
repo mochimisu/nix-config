@@ -137,7 +137,7 @@ check. Do not switch unrelated host changes to deploy this rename.
 
 For rollback, stop the new service before restoring/starting the old service.
 Do not alter the ID or private login. Historical deployment evidence and backup
-locations remain in [gaia-dot-executor.md](gaia-dot-executor.md). Generalizing
+locations remain in [Gaia deployment history](history/gaia-dot-executor.md). Generalizing
 these files does not itself activate the new unit on any host.
 
 ## Generalization validation — November 19, 2026

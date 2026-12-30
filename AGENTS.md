@@ -1,142 +1,41 @@
-## Nix Config Agent Notes
+# Working on nix-config
 
-### Repo scope and layout
-- This is a Nix flake managing NixOS, home-manager, and nix-darwin.
-- Entry point: `flake.nix` defines `nixosConfigurations`, `homeConfigurations`, and `darwinConfigurations`.
-- Shared system modules live in `system/default.nix`, `system/desktop/default.nix`, and `system/boot/efi.nix`.
-- Host-specific config lives under `machines/<host>/`.
-- Home-manager modules live under `home/` and are imported via `homeModules.home`.
+Read [the architecture](docs/architecture.md) and the notes for the files
+you change. Host modules own machine policy. When a shared NixOS module
+needs a single-machine exception, gate it with `config.networking.hostName`.
+Select profiles explicitly in [flake.nix](flake.nix).
 
-### Per-machine changes
-- If asked to apply a change to only one computer, gate it by hostname.
-- Prefer gating at the NixOS module level using `networking.hostName` from `config`.
-- Example pattern: `lib.mkIf (config.networking.hostName == "<hostname>") { ... }`
-- Alternatively, place the change in `machines/<host>/...` and import it only for that host.
+## Boundaries
 
-### Workflow notes
-- When adding new Nix files, make sure they are `git add`'d so the flake can build.
-- Store useful information in this `AGENTS.md` for subsequent runs.
-- Store secrets (tokens, passwords, API keys) in `.AGENTS.LOCAL.md` only and keep it out of git.
+- Keep the shared application catalog in [lib/packages.nix](lib/packages.nix)
+  and declare shared `variables` in [lib/options.nix](lib/options.nix).
+  [System modules](system/AGENTS.md) own the NixOS desktop session.
+  [Home Manager](home/AGENTS.md) owns user preferences and applications.
+  UWSM must remain the sole owner of its graphical session.
+- Each immediate directory in [projects](projects/README.md) and
+  [pkgs](pkgs/AGENTS.md) owns a flake. Keep tests with the component.
+  Preserve explicit Nix substitutions and verify generated files after moves.
+- Consult [pins](docs/pins.md) before changing inputs or compatibility fixes.
+  Keep developer overrides out of lock files. Keep the upstream SOPS installer.
+  Wikiskill, Drive sync, the old Wikimem daemon and Openclaw are retired.
+  Preserve archived data and leave legacy services disabled.
+- Store credentials in encrypted SOPS files. Keep any plaintext agent notes
+  in ignored `.AGENTS.LOCAL.md` only. Use quoted strings for runtime secret
+  paths so evaluation never imports secret files into the Nix store.
 
-### Maintenance
+## Before committing
 
-- The standalone `tmux-rex-bridge` flake owns the Rex release, CLI, server, shell hooks, launchd/systemd units and tmux mirror. Shared policy lives in `home/apps/rex.nix`. Keep `oai-dev` excluded and use the account's actual login shell for startup hooks. The embedded Tailscale node uses a unique `rex-<host>` name and needs one-time owner enrollment per machine. After publishing a bridge revision, run `nix flake update tmux-rex-bridge` here. For local development use `--no-write-lock-file --override-input tmux-rex-bridge "git+file://$HOME/stuff/tmux-rex-bridge"`. Never commit that local override. Restarting only `tmux-rex-bridge.service` preserves tmux jobs and existing Rex clients. After upgrading, reload the generated tmux configuration once in a running server for the desktop switch guards. Use `tmux-rex-bridge status` to inspect `healthy`, individual bindings and the `recoverable` window IDs before using `recover @ID`.
+Stage new source files, review both staged and unstaged changes, and follow
+[validation instructions](docs/development.md). Evaluate all exported systems,
+homes and packages with `python3 scripts/validate.py`. Report any failures.
+Evaluation, building and activation are separate operations.
 
-- Runtime secret paths passed to systemd must be quoted strings, not Nix path literals. In particular, keep Gaia's `services.matter-layer.environmentFile = "/etc/secret/matter-reconcile.env"`; an unquoted path fails pure evaluation and can copy secrets into the store under impure evaluation.
-- `python3 scripts/validate.py` evaluates every NixOS, Home Manager, Darwin and package output without lock updates or activation. ARM import-from-derivation dependencies require an ARM builder/native runner; failed targets are reported, never skipped.
-- `lib/options.nix` declares typed shared policy. Add options there rather than adding arbitrary `variables` keys.
-- `mkNixosHost` in `flake.nix` shares wiring; host role imports stay explicit. Keep the shared application catalog and NixOS/Home Manager desktop boundary.
-- Gaia imports its HA overlays and cache server. Oasis/Espresso own the touchscreen overlay import.
-- Consult [docs/pins.md](docs/pins.md) before changing pins or compatibility patches. SOPS now uses the stock installer; do not restore the Go 1.25 compatibility override.
-- Gaia container digests live in `machines/gaia/container-images.nix`. OTBR helper filters derive from that same reference. Never replace these with floating tags during routine maintenance.
-- First-party tools and their tests live in `projects/`, including the Gaia dashboard. Third-party packaging, overlays and package tests live in `pkgs/`. Each immediate subdirectory has its own flake. See [project conventions](projects/README.md). Keep machine policy in `machines/` and shared configuration in the base repo. Keep Nix substitutions explicit; verify generated outputs when moving templates.
-- [docs/agent-history.md](docs/agent-history.md) preserves dated incident narratives. Do not treat historical pending-work statements as current instructions.
-- UWSM owns the graphical session: keep Home Manager's Hyprland systemd integration disabled when UWSM is enabled.
-- Wikiskill/Drive sync are retired; preserve archived data and keep legacy services disabled. Openclaw is removed; its retained state is not an enabled service.
+Record durable guidance with its owning module or runbook. Keep dated reports
+in [history](docs/history/README.md). Historical pending work is not an instruction.
 
-### Host notes
+## Machine notes
 
-- Gaia USB UPS (`075d:0300`, `-BMS- Smart-Battery`) is configured by `machines/gaia/services/ups.nix` using local-only NUT and native on-battery + low-battery shutdown. Its monitor credential is generated under `/var/lib/nut-private`, never in the store. Use only `shutdown.return` for output shutdown; verify firmware support and UEFI Restore AC Power Loss = Power On before claiming automatic recovery. Activation/live tests were pending at initial setup because sudo required a password. See `docs/gaia-ups.md`; never use FSD or output-off commands as non-disruptive setup checks.
-- ChatGPT's bundled Node 24.22.1 in 26.1023.51421 crashes in glibc `dl_main` after patchelf 0.19.2 rewrites its ELF segments. `pkgs/chatgpt/package.nix` pins patchelf 0.15.2 locally and runs the shipped Node in `installCheckPhase`, after autoPatchelf's post-fixup hook. Preserve that runtime regression check when revisiting the compatibility pin; do not substitute a build-time Node test.
-- ChatGPT desktop is packaged in `pkgs/chatgpt/package.nix`, installed by `system/desktop/default.nix`, and exposed as `nix build .#chatgpt`. `nix-up` refreshes its version and both architecture hashes from OpenAI's Debian indexes after updating flake inputs; `nix run .#update-chatgpt` runs only that step from the repo root. `nix-rs` builds and installs the update. The old `~/stuff/chatgpt-nix` checkout is no longer a configuration dependency. Remove the legacy `chatgpt-nix` user-profile entry only after successful system activation.
-- Blackmoon is a stationary Los Angeles desktop and pins `time.timeZone = "America/Los_Angeles"` in `machines/blackmoon/configuration.nix`; do not re-enable `automatic-timezoned` there. GeoClue caused repeated New York/Los Angeles timezone flapping on 2026-07-25, which made all local-time displays jump by three hours even though their update loops were healthy.
-- Keep Matter Layer provider behavior, startup helpers, and web path handling in the upstream Matter Layer repository. Gaia owns the device settings, room rules, bindings, controller dependencies, and proxy route. Pin the upstream revision before activating changes that use new module options.
-- The Gaia house uses `services.matter-layer.house` and `requestOn`. From a matching Matter Layer checkout use `npm run check:house -- "$HOUSE_REPO/machines/gaia/services/matter-layer" --strict` and `node --import tsx --test "$HOUSE_REPO/projects/matter-tools/house/test-matter-layer.ts"` with `HOUSE_REPO` set to this checkout. For a simulated preview use `npm run dev -- "$HOUSE_REPO/machines/gaia/services/matter-layer"`. Build `nixosConfigurations.gaia.config.system.build.matter-layer-house` with `--no-write-lock-file --override-input matter-layer "git+file://$PWD"` from that engine checkout before publishing. Keep local overrides out of the lock file.
-- Gaia Matter declarative pairing reconcile lives at `machines/gaia/services/home-assistant/pairings.nix` and reads setup codes from `/etc/secret/matter-reconcile.env`.
-- Gaia Matter custom OTA drop directory is `/earth/home-assistant/matterjs-server/ota-provider` (files are imported by matter-server and removed after successful import).
-- For new Matter devices on Gaia, define the device in `machines/gaia/services/home-assistant/pairings.nix` and keep sensitive/unique identifiers (setup codes, MACs, unique IDs, serials) in sops (`machines/gaia/secrets/matter-env.env`) referenced via `*_env` keys.
-- Gaia's IKEA `MYGGBETT door/window sensor` exposes door state as Matter `BooleanState` at `1/69/0`, with `true=closed` and `false=open`; invert it when using door-open semantics.
-- Gaia has previously run without the local ZBT-2 OTBR by relying on same-dataset Ethernet border-router routes over `enp5s0`, but the current repo does not define the old `gaia.homeAssistant.localThreadBorderRouter.enable` gate; as of 2026-06-04 `machines/gaia/services/home-assistant/otbr.nix` declares `podman-otbr` and `matterjs.nix` orders Matter.js after it.
-- Gaia's Home Assistant firewall trusts `wpan0` for the local ZBT-2 path and allows Matter-over-Thread UDP/5540 traffic from IPv6 ULA sources (`fc00::/7`) arriving on `enp5s0`, so same-dataset Ethernet border routers (Aqara M3, DIRIGERA, and local OTBR advertisements) can deliver Matter/Thread reports back to Gaia without hard-coding changing OMR prefixes.
-- Gaia declares cameras, storage and HA sensors in `machines/gaia/services/blackvue-sync.nix`. The in-tree `projects/blackvue-sync/` flake owns the worker and runs independent 15-minute launcher/worker/timer stacks for the Boxster Elite 9 (`192.168.1.198` to `/earth/blackvue/blackvue-boxster`) and Taycan camera (`192.168.1.88` to `/earth/blackvue/blackvue-taycan`), both with daily grouping, `90d` retention, `90%` max disk use, and `1h` failed-download retry. Keep each camera's destination, status file, systemd units, and Home Assistant identity separate. Both current cameras use the newer BlackVue firmware API, so keep the wrapper's `/accessible` + `/vodList` probe path and an upstream BlackVue Sync version that supports firmware V1.009+; retain the legacy `/blackvue_vod.cgi` fallback for older cameras.
-- Gaia TeslaUSB Redbean ingest lives in `machines/gaia/storage/teslausb.nix`: account `teslausb` writes to `/earth/blackvue/tesla-redbean` over SSH/rsync or the dedicated `tesla-redbean` SMB share, while NFSv4 exports the same directory to `192.168.1.0/24` with all clients squashed to UID/GID `1500`. The login/Samba password and Unix password hash are SOPS-encrypted in `machines/gaia/secrets/teslausb.yaml`; keep plaintext credentials only in ignored `.AGENTS.LOCAL.md`.
-- Gaia ebook hosting lives in `machines/gaia/services/ebooks.nix`: Kavita serves the ebook/OPDS library on port `8083` with state in `/earth/kavita` and book files in `/earth/books`; KOReader position sync runs as the `koreader/kosync` Podman container with state in `/earth/koreader-sync` and ports `17200` (HTTP API) and `7200` (HTTPS).
-- Gaia's Immich follows the main nixpkgs input again as of 2026-09-16 (3.2.1); the old 3.0.3 cache pin was removed after verifying both `immich` and `immich.machine-learning` with `nix path-info --store https://cache.nixos.org`. Repeat that cache check before future upgrades to avoid an hours-long `immich-pnpm-deps` registry build.
-- Non-Gaia NixOS machines install a Nix post-build hook from `system/nix/default.nix` that opportunistically runs `nix copy --to ssh://brandon@gaia $OUT_PATHS` after local builds. The hook is non-fatal and requires the building machine's root user to have SSH access to `brandon@gaia`.
-- Obsidian Syncthing is Nix-owned in the shared `system/services/obsidian-sync.nix`; Gaia hosts the canonical `/earth/syncthing/obsidian` folder and NixOS clients use `/home/brandon/Obsidian Vault`. If fixing live through the Syncthing API before a rebuild, do not restart Gaia's Syncthing afterward or the old generated config may overwrite folder membership.
-- Gaia's `syncthing.service` must be ordered after and require the `/earth` mount. On 2026-08-20 it started 31 seconds before `earth.mount`, loaded/generated hidden root-filesystem state with a different device ID, and kept an invalid SQLite folder database open after the real Btrfs mount covered that path. Preserve the persistent `/earth/syncthing/.config/syncthing/{cert,key}.pem` identity when repairing this race.
-- For Matter/Thread reliability debugging, do not mask missed presence or remote events by extending automation timing windows such as door pulse durations. Keep compensating pulses short (Gaia bathroom door pulse stays 15s) and focus on fixing underlying Thread transport, node availability, subscription, or sensor reporting issues.
-- Hyprland should come from nixpkgs (`programs.hyprland.enable = true`) rather than a separate `hyprwm/Hyprland` flake input. Keep Hyprgrass active for touchscreen hosts; the touchscreen module translates old hyprgrass bind strings to the finalized `hl.plugin.hyprgrass.bind { pattern = ... }` Lua API from canonical `github:horriblename/hyprgrass`.
-- Gaia runs Codex Remote through a host-specific Home Manager `codex-remote-control` oneshot that calls the standalone installer's `codex app-server daemon bootstrap --remote-control` and stops it with `codex app-server daemon stop`. Do not recreate the old shared `~/.codex/packages/standalone/current/codex` symlink to `/run/current-system/sw/bin/codex`: it prevents the standalone installer/updater from owning its `current` release link and can strand the managed app-server on an old version. Gaia enables linger for `brandon` so the user manager survives the final SSH logout.
-- ChatGPT Android Remote currently issues `thread/resume` when a user opens a thread. If a local Codex TUI still owns that rollout, the single-writer lock returns JSON-RPC `-32600` (`already has an active writer`) and Android can remain on a loading spinner instead of displaying the error. Exit the owning local Codex session before handing that thread to Remote; do not diagnose this shape as paginated-history corruption when summary/full reads and turn pagination still succeed.
-
-- Home Assistant Container compatibility alias must use `systemd.services.podman-home-assistant.aliases = [ "home-assistant.service" ];`; `unitConfig.Alias` is ignored by systemd and leaves `home-assistant.service` missing. Check `podman-home-assistant` directly when debugging older generations.
-
-- Hyprgrass is pinned to upstream-supported commit `355ee6e6e95bdfdf051d8f23eba4973ae6a21bd7` for nixpkgs Hyprland 0.57.1 (see upstream `hyprpm.toml`). The old 0.56.2 pairing fails on the moved KeybindManager header. Advance this compatibility pin together with Hyprland; retain the tap-count patch. The old `callLuaFnBind` substitution is no longer needed.
-
-- Gaia browser SSH is `https://ssh.bwang.dev/`, configured in Cloudflare on the existing remotely managed `home assistant` tunnel to `ssh://localhost:22`; `gaia.bwang.dev` remains the homepage. The `Gaia SSH` Access application uses SSH rendering, Google-only login, and an exact-email Allow policy for auraxiii@gmail.com. Routes and Access policy are Cloudflare-owned, not Nix ingress config. Browser SSH currently uses the `brandon` server password after Google authentication; no SSH certificate CA was installed.
-
-- Cloudflare browser SSH offers only `hmac-sha2-256,hmac-sha2-512`; Gaia's `services.openssh.settings.Macs` explicitly retains the preferred default ETM MACs and adds those two. Without them, sshd logs `no matching MAC found` from loopback and the browser errors before server authentication.
-
-- `traffic.bwang.dev` uses Gaia's existing Cloudflare tunnel to `http://127.0.0.1:18789`. The `~/stuff/jev-traffic` application handles shared-password login for every page/data/API route. Its enabled user `jev-traffic.service` serves the production build; update with `npm run build` in that directory, then `systemctl --user restart jev-traffic`. Credentials are only in that app's ignored `.AGENTS.LOCAL.md`. Keep this route separate from Google-protected SSH and the homepage.
-
-- Gaia’s `/blackvue/` nginx proxy must rewrite both double-quoted and backtick `/api/` prefixes in JavaScript plus every API URL in JSON. The viewer uses template literals for index/status/compatible-video requests; rewriting only `fetch("/api/` and `/api/video/` leaves the shell visible but the index/playback broken.
-
-- BlackVue nginx-transformed asset URLs use `/blackvue/proxy-v2/assets/` with private revalidation headers. Bump the proxy asset namespace when rewrite rules change: upstream JS hashes stay identical, allowing browser/Cloudflare caches to retain stale unrewritten API URLs even after nginx activation.
-
-- Gaia exposes Seed Capital Lab at `/seed-capital/` through `machines/gaia/networking/homepage-routes.nix`, proxying to loopback port 4317; direct port 4317 is opened only on `enp5s0`. The app in `~/stuff/ai-self-money` natively handles the URL prefix. Per owner instruction it trusts access to the web interface without a separate dashboard token; Host/Origin and loopback-proxy checks remain. Preserve the fixed upstream Host plus forwarded host/prefix and browser Origin; never add dashboard tokens or wallet keys to Nix/store content. The project process must be running separately.
-
-- Blackmoon enables `programs.steam.remotePlay.openFirewall` in its host configuration. SteamVR’s `cap_sys_nice` setup warning is separate: Steam runs with `NoNewPrivs=1` and an empty capability bounding set in its Nix FHS sandbox, so a root service repeatedly applying setcap does not enable privileged scheduling. Do not add an automatic capability-repair daemon as a streaming fix.
-
-- Blackmoon follows `linuxPackages_xanmod_latest` (7.2.8 at the September 27 change), rather than the unqualified XanMod LTS package. The 7.2 kernel includes `rtw89_8852cu` for Steam Frame USB adapter `28de:2432`; 6.18 did not. Blackmoon overrides the shared NVIDIA beta selection with `nvidiaPackages.stable` (595.104.02): beta 595.45.04 failed on removed `linux/of_gpio.h`, while stable built successfully against XanMod 7.2.8.
-
-- Blackmoon Steam autostart uses `-silent -pipewire`. Its host Home Manager module registers SteamVR via `openxr/1/active_runtime.json` and enables the portal restore-token checkbox. Main monitor is DP-3 (Dell AW3423DW); DP-1 is the rotated secondary. If SteamVR restart hangs with namespace socket errno=98, inspect `/proc/PID/exe`: a surviving vrserver may display a vrwebhelper thread name and hold the socket after normal shutdown.
-
-- Wikimem clients are now declared by `home/wikimem.nix` plus `system/services/wikimem.nix`; all managed Linux clients use the Nix-built bridge/skill, while `oai-dev` is excluded. Gaia prefers loopback; other clients prefer pinned SSH to Gaia LAN then public HTTPS. Per-host keys live in SOPS `secrets/wikimem-HOST.enc`, never Nix values. See `docs/wikimem.md` for enrollment and activation. The old filesystem daemon is disabled on every host; Gaia's replacement worker/collector are deployed from the private service project. Do not restore legacy Wikiskill services, Drive sync or skill-discovery links.
-
-- The portable Wikimem skill, bridge and Home Manager implementation come from the public `github:mochimisu/wikimem-skill` flake, pinned in `flake.lock`. Keep only host policy and SOPS wiring here; automation belongs to the private Wikimem service project, with a submission-only local collector. Do not vendor its implementation here. Update with `nix flake update wikimem-skill`; never commit a developer-local input override.
-
-- Comet is Steam Frame running SteamOS/aarch64-linux, managed through standalone `homeConfigurations."steamos@comet"` with `/home/steamos`. It shares `lib/packages.nix` with `system/default.nix`/`system/desktop/default.nix` and imports `homeModules.home`; do not maintain a separate small package selection or split CLI vs GUI. NixOS `system/desktop/session.nix` owns Hyprland/SDDM/session integration; `home/desktop/default.nix` owns Home Manager desktop settings. Existing hosts select these explicitly in `flake.nix`; Comet imports the Home Manager desktop settings through its private nested desktop module and omits the NixOS session module. The catalog filters only genuine platform availability. SteamOS owns services/security; Comet keeps Git identity unset and Wikimem enrollment off. See `machines/comet/README.md` for validation, backups and deployment status.
-
-- Comet caffeine now owns a lease on Steam's AC-only idle timer via the installed UI settings wrapper, in addition to logind idle:sleep. `projects/steamos-tools/caffeine.py` and its user service save/restore the previous value, share overlapping leases, recover dead clients and preserve observed manual overrides. Never alter battery timers or enable debugging to make caffeine work. Restore active leases before rolling back/removing the service; consult `caffeine --status` and the Comet README.
-- Oasis Wikimem credential is enrolled at `secrets/wikimem-oasis.enc` under its published host recipient and the recovery recipient. Its separate read/write “Oasis Codex (Nix)” key expires 2027-10-04 UTC. Nix selects `/run/secrets/wikimem` automatically; rebuild Oasis and restart Codex to activate. Never copy another host’s key.
-
-- Gaia File Dispatch is enabled in `machines/gaia/services/file-dispatch.nix` and uses the published `github:mochimisu/file-dispatch` input pinned in `flake.lock`. It owns the protected `/media/` homepage route. Preserve Obsidian, existing IDs and source permissions; the worker has no CAP_FOWNER. Update only this input when iterating, and do not activate unrelated Matter changes.
-
-- ChatGPT app upgrades can rename minified symbols and trip the guarded ASAR patch in `pkgs/chatgpt/patch-bundled-copy.py`. Its bootstrap runtime chunk, inline permission helpers and window-control test symbols were reviewed against 26.1218.51550 on 2026-12-25. The patcher targets the exact reviewed `early-bootstrap-601-8efd8a7a6c8f8eea.js` member and hashes the complete customization function; the new `early-bootstrap.js` entry point is not the patch target. Inspect both bundled-plugin customization and executor-copy helpers before updating anchors; preserve exact-match guards, ASAR integrity checks, and the narrow writable-file policy.
-
-- Home Manager conditional file overrides must gate the file entry (or `xdg.configFile`), not only its `onChange` leaf. The latter leaves an empty `mako/config` entry on headless Gaia and fails evaluation with a missing `source`. Keep the Mako reload override gated by both `isLinuxGui` and `nestedDesktop`.
-
-- Blackmoon wallpapers use the pinned upstream `skwd-wall` input and `machines/blackmoon/home/wallpaper.nix`. `blackmoon-wallpaper.service` explicitly reconciles Snowfall in Forest on DP-3 and DP-1, including reconnects; mutable picker history is not policy. Keep mute/fill/bottom-layer playback, Hyprpaper underlay and the fullscreen Kitty exception. Skwd pause is global. The legacy cat service is retired and its media/cache were moved to Trash. See `docs/skwd-wall.md` for deployment; do not restore cat fallbacks or add a custom Rust package.
-
-- Hyprland Lua gradient options require `{ colors = {...}, angle = 45 }`, not legacy multi-color strings. After changing generated Hyprland settings, run the pinned `Hyprland --verify-config -c <generated-file>`; Nix evaluation/build alone does not validate the compositor parser.
-
-- For scoped live Home Manager file deployment, point home symlinks at `/nix/store/*-home-manager-files/<relative-path>`. Resolve only the generation's `home-files` directory, not each leaf: resolving a leaf to `*-shell.qml` or `hm_*` loses Home Manager ownership detection and later activation can fail with “would be clobbered”. Run the generated `check-link-targets.sh` collision check after deployment; do not hide this mistake with broad `force = true` or overwrite policies.
-
-- Desktop styling defaults are capability-based in `home/theme/default.nix` and `system/desktop/style`; see `docs/desktop-style.md` for SteamOS exceptions. Shared boot styling uses `system/desktop/style/boot.nix` and `home/theme/app-palette.json` and deterministic generated PNGs. Preserve the shared GRUB policy, recovery menu, verbosity and disabled Plymouth. Use `nixos-rebuild boot` to stage a boot-only change without switching the running desktop; firmware/NVIDIA handoff still needs a real boot check. See `docs/blackmoon-boot-style.md`.
-
-- Blackmoon phone launcher resolves pointer output and that output's current Skwd media on each show; preserve the request-serial guard and rotated/scaled monitor geometry. Its Qt Multimedia wrapper needs both QML_IMPORT_PATH and QT_PLUGIN_PATH. Keep text outside the supersampled media mask, and pause the phone's decoder while hidden. The launcher service uses KillMode=process to preserve desktop apps launched into its cgroup during a scoped restart. See `docs/blackmoon-phone-launcher.md`.
-
-- Blackmoon's Acer bottom bar is Eww `sysmon` (112px), not Waybar. Its `blackmoon-sysmon` layer has order 20 so it reserves the full bottom width before the right sidebar, independent of startup order. SDDM's X11 setup identifies Acer/Dell by EDID fingerprints at runtime before rotation; never copy Hyprland connector names into Xrandr commands. See `docs/blackmoon-acer-layout.md`.
-
-- Blackmoon window effects live in `machines/blackmoon/home/window-animation.nix`: 400 ms falling-confetti opening, 300 ms closing and static focus borders (continuous border particles retired for CPU overhead). Close effects must normalize through `window_rect` because snapshots span the monitor. Its `workspace-card` import provides the click-through hostname/number title card; preserve the `no_anim` layer rule and see `docs/blackmoon-desktop-cues.md`. HyprWindowShade is pinned in `pkgs/hyprwindowshade/package.nix` to the upstream 0.57.1 pairing; advance with Hyprland and preserve the `libHyprWindowShade.so` filename expected by Home Manager. See `docs/blackmoon-window-animation.md` for scoped deployment and rollback.
-
-- ChatGPT optional window controls live in `pkgs/chatgpt/window-controls.py` and `launcher.py`: `--start-minimized` starts hidden (Hyprland-compatible), Mini/pet suppression is retired; use the app’s native Show pet / Hide pet preference. Legacy Mini flags/settings are migration no-ops. Persistent JSON settings and inverse flags are documented in `pkgs/chatgpt/README.md`. Preserve exact lifecycle guards and normal second-instance reveal; Removing an already-running Mini patch requires a full app restart.
-
-- Shared ChatGPT hidden startup is declared in `home/apps/chatgpt.nix` for graphical Linux clients. Native UWSM desktops use a graphical-session user service; SteamOS uses XDG autostart only, avoiding a second nested-Hyprland launch that reveals the existing app. The Nix-owned window-options JSON sets only `startMinimized=true`; Mini/pet visibility is app-owned. Headless Gaia and Darwin are excluded.
-
-- Shared NixOS SDDM styling uses the 1815-inspired blue dial variant with white seconds-only railway notches, smoothly animated inner-to-outer 24-hour/minute/second wheels, a fixed-width time capsule and centered login configured in `system/desktop/style/greeter.nix`; this is the default for every host with shared greeter styling enabled, including Oasis. Preserve the shared authentication form, touch gate and separate Hyprlock. Reference timestamp and safe next-boot rollout are in `docs/desktop-style.md`.
-
-- wvkbd 0.21 moved motion-key lookup ahead of the swipe branch; `pkgs/wvkbd/wvkbd-nodrag.patch` must match that body while preserving disabled drag/popups and single-touch handling. Gaia Matter Layer `environmentFile` must remain a quoted runtime path, never a Nix path literal (pure evaluation rejects/imports the secret path).
-
-- Avante 0.4.8 needs system AWS-LC and Oniguruma with the current Rust setup hook. `pkgs/avante-nvim/package.nix` adds them to its native library through a scoped package override; remove when upstream declares both dependencies.
-
-- The standalone `dot-executor` flake provides `services.dot-executor` and packages the supervisor for x86-64 and ARM Linux. Gaia opts in through `machines/gaia/home/dot-executor.nix`; other hosts require their own approved identity and private login. Preserve the existing granted environment ID and keep writable login state outside Git/store. Do not run the GUI and headless service against the same ID concurrently. Use only scoped user-unit activation when the host checkout has unrelated changes; retain `home-manager-files` ownership links and GC roots. See `docs/dot-executor.md` for setup and service-name migration; `docs/gaia-dot-executor.md` retains historical verification and rollback.
-
-- Gaia Matter transport diagnostics: `matter-health` reports subscription availability. A successful `read_attribute` can coexist with an unavailable node during subscription backoff. For a selected node and control, correlate CASE, request size, retransmissions and acknowledgements in the Matter journal. The local OTBR journal's `MeshForwarder` entries pair the send result (including `ChannelAccessFailure` or `NoAck`) with separate source/destination lines. Match those lines locally and emit only metadata. Two bounded reads of `0/53/33`, `0/53/34` and `0/53/36` give endpoint deltas for MAC retries, exhausted direct retries and channel-access errors; router counters include forwarded traffic. A direct `wpan0` probe exercises the local radio; production IPv6 can select among several Ethernet border routers. Check the actual path before attributing a Matter failure to the local radio.
-
-- Gaia Matter availability is measured from the controller cache. The watchdog unit needs the packaged `matter-health` on its service PATH. Its `--offline-thread-count` mode uses the cached Thread Network Diagnostics RoutingRole attribute (0/53/1). When comparing Ethernet with `wpan0`, record the selected source as well as the outgoing interface. A successful echo only establishes IPv6 reachability; verify a Matter read and fresh subscription report before changing host route policy.
-
-- After a Gaia ZBT-2 firmware flash, check the running version at `http://127.0.0.1:8081/node/coprocessor/version`. The 2.4.4.0 to 2.7.2.0 upgrade left Thread disabled with no active dataset (HTTP 204). After starting OTBR, start `otbr-ensure-dataset.service` and then `otbr-prefer-zbt2-router.service` before verifying router/leader attachment. The dataset service restores the existing network from SOPS. Keep dataset contents out of logs.
-
-- Gaia's public Immich URL is `https://immich.bwang.dev/`. Its proxied DNS record and hostname route are managed in Cloudflare on the existing `home assistant` tunnel, targeting `http://127.0.0.1:2283`. Check `/api/server/ping` over HTTPS to verify the route.
-
-- Oasis uses `machines/oasis/home/dell.lua` for the Dell AW3423DW. The current HDMI connection advertises 120 Hz at 2560×1440 and tops out at 100 Hz at 3440×1440. Keep the Dell distinct from the DP-1 Xreal glasses. Oasis shows Quickshell on all outputs (empty sidebar screen list). Only eDP-1 uses larger touchscreen sizes via sizesByOutput. The QK Alice uses standard US Dvorak because the laptop's custom Dvorak layout swaps Backspace and backslash.
-
-- Oasis disables automatic HDR switching with `settings.config.render.cm_auto_hdr = 0`. On Hyprland 0.57.2, monitor reconnect and workspace restoration triggered a SEGV in `supportsWideColor()` via `getAutoHDRImageDescription()` on December 8 and 25. Recheck the output lifetime guard before restoring auto HDR. Standalone verification flags four Hyprgrass keys even on the baseline, so compare with the baseline and check live `hyprctl configerrors` with Hyprgrass loaded.
-
-- XIVLauncher-RB upstream removed flake.nix. Keep nixos-xivlauncher-rb as a non-flake input and use the host package set to call its xivlauncher-rb directory. Upstream meta.platforms handles the x86_64-linux restriction.
-
-- Gaia keeps Keystone network settings, the schedule display paths and the mobile media peer ID in SOPS at `machines/gaia/secrets/local-services.json`. Keep the Keystone API key separate in encrypted `keystone.env`. When updating nixpkgs, run the Gaia system checks to verify the two private Syncthing configuration mounts still match the generated updater. Preserve the dedicated phone outbox and the existing media folder IDs.
-
-- The `sekai-shell` flake provides the launcher and user service. Keep desktop capability defaults and bindings in `home/theme/`, the sidebar and its scripts in `home/apps/quickshell/sidebar/`, and host overrides under `variables.quickshellSidebar`. Blackmoon still needs Eww for sysmon. See [project sources](docs/standalone-projects.md) for Sekai Shell, dot-executor, Wikimem and in-tree BlackVue Sync development.
+- [Gaia](machines/gaia/AGENTS.md) covers persistent storage, containers, Matter and proxies.
+- [Blackmoon](machines/blackmoon/AGENTS.md) covers graphics, desktop effects and Steam.
+- [Oasis](machines/oasis/AGENTS.md) covers displays, input and Wikimem.
+- [Comet](machines/comet/AGENTS.md) and [Cove](machines/cove/README.md) run SteamOS.
