@@ -4,7 +4,7 @@
   pkgs,
   ...
 }: {
-  imports = [../../system/touchscreen.nix ./steam-frame-network.nix];
+  imports = [../../system/desktop/touchscreen.nix ./networking/steam-frame.nix];
   networking.hostName = "oasis";
   gaming.performance = {
     enable = true;

@@ -215,7 +215,7 @@ def main():
             for width,height,keyboard in [(1280,800,False),(800,600,False),(1280,800,True),(800,600,True)]:
                 path=temp/f'greeter-{width}-{height}-{keyboard}.qml'
                 path.write_text(greeter(repo,args.fixtures,width,height,keyboard,out/(path.stem+'.png')))
-                (temp/'VirtualKeyboard.qml').write_text((repo/'system/desktop-style/sddm/VirtualKeyboard.qml').read_text())
+                (temp/'VirtualKeyboard.qml').write_text((repo/'system/desktop/style/sddm/VirtualKeyboard.qml').read_text())
                 run_qml(path,dict(env,QT_IM_MODULE='qtvirtualkeyboard' if keyboard else ''),out)
             test_eww(repo,args.generation.resolve(),env,out,temp)
         finally:xvfb.terminate();xvfb.wait(timeout=10)

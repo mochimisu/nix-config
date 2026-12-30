@@ -133,10 +133,10 @@
       config.allowUnfree = true;
     };
     dotExecutorFor = pkgs: pkgs.callPackage "${inputs.dot-executor}/package.nix" {
-      codex = (import ./common-packages.nix { inherit pkgs inputs; }).codexCli;
+      codex = (import ./lib/packages.nix { inherit pkgs inputs; }).codexCli;
     };
     standaloneNixBuildSettings = {pkgs, ...}: {
-      imports = [./nix-build-parallelism.nix];
+      imports = [./system/nix/parallelism.nix];
       # Home Manager uses this package to validate the user-level nix.conf.
       nix.package = pkgs.nix;
     };
@@ -145,9 +145,9 @@
       nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = {inherit inputs;};
-        modules = [./vars.nix] ++ hostModules ++ [
-          ./boot-efi.nix
-          ./common.nix
+        modules = [./lib/options.nix] ++ hostModules ++ [
+          ./system/boot/efi.nix
+          ./system
         ] ++ modules ++ [
           home-manager.nixosModules.home-manager
           {
@@ -161,7 +161,7 @@
                 inputs.catppuccin.homeModules.catppuccin
               ] ++ homeModules ++ [
                 self.homeModules.home
-                ./home/desktop.nix
+                ./home/desktop
               ];
             };
           }
@@ -181,7 +181,7 @@
           system = "x86_64-linux";
           modules = [
             "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
-            ./vars.nix
+            ./lib/options.nix
             inputs.sops-nix.nixosModules.sops
             ({lib, ...}: {
               boot.supportedFilesystems = lib.mkForce [
@@ -200,7 +200,7 @@
               # Redis; keep the ISO evaluation deterministic.
               boot.kernel.sysctl."vm.overcommit_memory" = lib.mkForce "1";
             })
-            ./common.nix
+            ./system
             ./machines/gaia/configuration.nix
             home-manager.nixosModules.home-manager
             {
@@ -237,7 +237,7 @@
           standaloneNixBuildSettings
           inputs.catppuccin.homeModules.catppuccin
           self.homeModules.home
-          ./machines/cove/home.nix
+          ./machines/cove/home
         ];
       };
 
@@ -251,7 +251,7 @@
           standaloneNixBuildSettings
           inputs.catppuccin.homeModules.catppuccin
           self.homeModules.home
-          ./machines/comet/home.nix
+          ./machines/comet/home
         ];
       };
 
@@ -262,7 +262,7 @@
           standaloneNixBuildSettings
           inputs.catppuccin.homeModules.catppuccin
           self.homeModules.home
-          ./home/desktop.nix
+          ./home/desktop
           {
             home.username = "brandon";
             home.homeDirectory = "/home/brandon";
@@ -276,8 +276,8 @@
         system = "aarch64-darwin";
         specialArgs = {inherit inputs;};
         modules = [
-          ./nix-build-parallelism.nix
-          ./vars.nix
+          ./system/nix/parallelism.nix
+          ./lib/options.nix
           ./machines/m2-air/configuration.nix
           home-manager.darwinModules.home-manager
           {
@@ -296,8 +296,8 @@
       oai-dev = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         modules = [
-          ./nix-build-parallelism.nix
-          ./vars.nix
+          ./system/nix/parallelism.nix
+          ./lib/options.nix
           ./machines/oai-dev/configuration.nix
           home-manager.darwinModules.home-manager
           {
@@ -308,7 +308,7 @@
                 inputs.catppuccin.homeModules.catppuccin
                 ./machines/oai-dev/home
                 self.homeModules.home
-                ./home/desktop.nix
+                ./home/desktop
               ];
             };
           }
@@ -323,11 +323,11 @@
           ./machines/glasscastle/configuration.nix
         ];
         modules = [
-          ./common-gui.nix
-          ./desktop.nix
-          ./common-gaming.nix
+          ./system/desktop
+          ./system/desktop/session.nix
+          ./system/gaming
         ];
-        homeModules = [./machines/glasscastle/home.nix];
+        homeModules = [./machines/glasscastle/home];
       };
       espresso = mkNixosHost {
         hostModules = [
@@ -335,11 +335,11 @@
           ./machines/espresso/configuration.nix
         ];
         modules = [
-          ./common-gui.nix
-          ./desktop.nix
-          ./common-gaming.nix
+          ./system/desktop
+          ./system/desktop/session.nix
+          ./system/gaming
         ];
-        homeModules = [./machines/espresso/home.nix];
+        homeModules = [./machines/espresso/home];
       };
       blackmoon = mkNixosHost {
         hostModules = [
@@ -347,9 +347,9 @@
           ./machines/blackmoon/configuration.nix
         ];
         modules = [
-          ./common-gui.nix
-          ./desktop.nix
-          ./common-gaming.nix
+          ./system/desktop
+          ./system/desktop/session.nix
+          ./system/gaming
         ];
         homeModules = [./machines/blackmoon/home];
         homeArgs.skwdSuite = inputs.skwd-wall.packages.x86_64-linux.default;
@@ -360,9 +360,9 @@
           ./machines/oasis/configuration.nix
         ];
         modules = [
-          ./common-gui.nix
-          ./desktop.nix
-          ./common-gaming.nix
+          ./system/desktop
+          ./system/desktop/session.nix
+          ./system/gaming
         ];
         homeModules = [./machines/oasis/home];
       };

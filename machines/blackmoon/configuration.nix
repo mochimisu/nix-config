@@ -31,8 +31,8 @@ in {
 
   imports = [
     ./sddm
-    ../../nvidia.nix
-    ./uni-sync.nix
+    ../../system/hardware/nvidia.nix
+    ./services/uni-sync.nix
     ./steam-pointer.nix
   ];
 

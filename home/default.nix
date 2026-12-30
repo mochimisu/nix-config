@@ -18,12 +18,12 @@ in {
   imports = [
     ./apps/rex.nix
     ./wikimem.nix
-    ../vars.nix
+    ../lib/options.nix
     ./theme
     ./apps/chatgpt.nix
-    ./apps/tmux.nix
+    ./shell/tmux.nix
     ./apps/nixvim
-    ./apps/zsh
+    ./shell/zsh
     ./apps/kitty.nix
 
     ./apps/rofi.nix

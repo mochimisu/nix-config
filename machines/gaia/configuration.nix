@@ -69,24 +69,24 @@
 in {
 
   imports = [
-    ./nix-cache.nix
-    ./blackvue-sync.nix
-    ./blackvue-viewer.nix
-    ./ebooks.nix
-    ./keystone.nix
-    ./ups.nix
-    ./jellyfin.nix
+    ./services/nix-cache.nix
+    ./services/blackvue-sync.nix
+    ./services/blackvue-viewer.nix
+    ./services/ebooks.nix
+    ./services/keystone.nix
+    ./services/ups.nix
+    ./services/jellyfin.nix
     ./sops.nix
-    ./teslausb.nix
-    ./transmission.nix
-    ./samba.nix
-    ./home-assistant
+    ./storage/teslausb.nix
+    ./services/transmission.nix
+    ./storage/samba.nix
+    ./services/home-assistant
     inputs.matter-layer.nixosModules.default
-    ./matter-layer
-    ./homepage.nix
-    ./file-dispatch.nix
-    ./schedule-display.nix
-    ./win11-vfio.nix
+    ./services/matter-layer
+    ./networking/homepage.nix
+    ./services/file-dispatch.nix
+    ./services/schedule-display.nix
+    ./virtualisation/win11-vfio.nix
   ];
 
   networking.hostName = "gaia";

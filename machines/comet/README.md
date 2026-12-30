@@ -9,20 +9,20 @@ The hostname was verified as `comet` after the user's manual rename.
 
 Host composition stays visible in `flake.nix`:
 
-- Blackmoon/Glasscastle/Espresso/Oasis NixOS: `common.nix`, `common-gui.nix`,
-  `desktop.nix`, `common-gaming.nix`, and existing host/hardware modules.
-- Existing homes: `homeModules.home`, `home/desktop.nix`, and their host modules.
+- Blackmoon/Glasscastle/Espresso/Oasis NixOS: `system/default.nix`, `system/desktop/default.nix`,
+  `system/desktop/session.nix`, `system/gaming/default.nix`, and existing host/hardware modules.
+- Existing homes: `homeModules.home`, `home/desktop/default.nix`, and their host modules.
   Existing Gaia/macOS behavior remains gated by their existing GUI/platform settings.
-- Comet: Catppuccin's Home Manager module, `homeModules.home`, and `machines/comet/home.nix`.
-  It imports neither NixOS modules nor `home/desktop.nix`.
+- Comet: Catppuccin's Home Manager module, `homeModules.home`, and `machines/comet/home/default.nix`.
+  Its nested session imports `home/desktop/default.nix` without the NixOS session module.
 
-`common-packages.nix` is the single source of shared app packages/fonts consumed
-by `common.nix`, `common-gui.nix` and Comet. Comet inherits compatible entries by
+`lib/packages.nix` is the single source of shared app packages/fonts consumed
+by `system/default.nix`, `system/desktop/default.nix` and Comet. Comet inherits compatible entries by
 default, not a separate handpicked list. `homeModules.home` shares the existing
 app configuration: Nixvim, zsh, tmux, Kitty, Rofi, Obsidian and other shared tools.
 
-NixOS `desktop.nix` owns Hyprland, SDDM/virtual keyboard, desktop portal, polkit,
-keyring/PAM, session environment and related packages. `home/desktop.nix` owns
+NixOS `system/desktop/session.nix` owns Hyprland, SDDM/virtual keyboard, desktop portal, polkit,
+keyring/PAM, session environment and related packages. `home/desktop/default.nix` owns
 Quickshell/Mako, desktop-wide MIME/GTK/dconf settings and GCR/Wayland shell variables.
 There is no CLI/GUI split, Comet `disabledModules` list, `manageDesktop` capability
 flag or package-name session exclusion list.
@@ -329,12 +329,12 @@ A terminal on a black background is the current minimal nested desktop:
 shared window styling and keybindings are imported, but startup callbacks are
 overridden to avoid global agents. No wallpaper daemon, Quickshell/sidebar or
 Mako is launched. Adding those requires separate private-session integration;
-do not import all of home/desktop.nix or enable global session agents here.
+do not import all of home/desktop/default.nix or enable global session agents here.
 
 
 ### Shared desktop integration (2026-10-04)
 
-Comet now imports `home/desktop.nix` and the shared Hyprpaper module alongside
+Comet now imports `home/desktop/default.nix` and the shared Hyprpaper module alongside
 shared Hyprland styling/bindings. The `variables.nestedDesktop` guard lets these
 same modules run Hyprpaper, Quickshell/sidebar and Catppuccin-styled Mako directly
 inside the private compositor session. The blanket startup override and demo

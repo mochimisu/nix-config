@@ -10,7 +10,7 @@ let
   };
 in
 {
-  imports = [ ../../../vars.nix ];
+  imports = [ ../../../lib/options.nix ];
 
   home.file.".config/hypr/turquoiseTree.jpg".source = turquoiseTree;
   home.file.".config/hypr/dusk.jpg".source = dusk;

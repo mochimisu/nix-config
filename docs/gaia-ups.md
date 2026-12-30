@@ -1,6 +1,6 @@
 # Gaia USB UPS
 
-`machines/gaia/ups.nix` configures NUT for the USB `075d:0300`
+`machines/gaia/services/ups.nix` configures NUT for the USB `075d:0300`
 (`-BMS- Smart-Battery`) device using `usbhid-ups`. The exact retail model
 has not been verified. NUT listens only on localhost; no firewall port opens.
 The local monitor credential is generated at service startup under root-only

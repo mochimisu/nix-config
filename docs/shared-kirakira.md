@@ -1,6 +1,6 @@
 # Shared kirakira defaults
 
-`common-gui.nix` supplies `variables.desktopStyle.kirakira.enable = lib.mkDefault true`
+`system/desktop/default.nix` supplies `variables.desktopStyle.kirakira.enable = lib.mkDefault true`
 to its Home Manager users. `home/theme/kirakira` derives compatible per-effect
 defaults and reuses the existing renderer/assets. Current common-gui hosts are
 Blackmoon, Glasscastle, Espresso and Oasis. Gaia and standalone Home Manager

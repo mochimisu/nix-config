@@ -1,5 +1,5 @@
 {pkgs, ...}: {
-  imports = [../oai-dev/aerospace.nix];
+  imports = [../../system/darwin/aerospace.nix];
 
   networking.hostName = "m2-air";
   networking.computerName = "m2-air";

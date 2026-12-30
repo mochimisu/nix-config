@@ -2,7 +2,7 @@
   system.primaryUser = "brandonw";
   system.defaults.CustomUserPreferences.NSGlobalDomain."com.apple.mouse.linear" = true;
   imports = [
-    ./aerospace.nix
+    ../../system/darwin/aerospace.nix
   ];
   nixpkgs.config = {
     allowUnfree = true;
