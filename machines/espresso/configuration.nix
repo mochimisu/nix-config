@@ -11,7 +11,6 @@
   };
   variables.touchscreen.sddmKeyboard = true;
   environment.systemPackages = with pkgs; [
-    brightnessctl
     bolt
     ydotool
   ];

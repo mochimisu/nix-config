@@ -1,6 +1,6 @@
 # Machine configuration
 
-This flake manages five NixOS machines, one nix-darwin machine, and standalone
+This flake manages five NixOS machines, two nix-darwin machines, and standalone
 Home Manager profiles for Brandon, Cove and Comet.
 
 - `flake.nix`: inputs and explicit per-host module lists. `mkNixosHost` shares only

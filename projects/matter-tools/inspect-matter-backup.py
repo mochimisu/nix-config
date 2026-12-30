@@ -7,7 +7,7 @@ import sys
 
 def main() -> int:
     if len(sys.argv) != 2:
-        print("usage: inspect-matter-backup.py <backup-matter-server-dir>", file=sys.stderr)
+        print("usage: inspect-matter-backup <backup-matter-server-dir>", file=sys.stderr)
         return 2
 
     base = sys.argv[1].rstrip("/")

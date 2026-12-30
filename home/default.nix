@@ -10,7 +10,6 @@ in {
   catppuccin.autoEnable = false;
 
   home.packages = with pkgs; [
-    tmux
     btop
     tree
     obsidian

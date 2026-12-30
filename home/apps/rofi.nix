@@ -5,7 +5,8 @@
   ...
 }: let
   inherit (config.catppuccin) flavor accent sources;
-  palette = (lib.importJSON "${sources.palette}/palette.json").${flavor}.colors;
+  # The pinned source already ships the JSON. Read it without building target-platform theme hooks.
+  palette = (lib.importJSON "${sources.palette.src}/palette.json").${flavor}.colors;
   variables = config.variables or {};
   isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && (variables.isGui or true);
   rofiVars = variables.rofi or {};
@@ -183,7 +184,6 @@ in {
       ];
     };
   };
-  # catppuccin.rofi.enable = true;
   home = lib.mkIf isLinuxGui {
     packages = with pkgs; [
       (writeShellScriptBin "rofi-toggle" ''

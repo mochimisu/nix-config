@@ -1,3 +1,6 @@
 .AGENTS.LOCAL.md
 .cache/
+/untracked-assets/
+/result
+/result-*
 __pycache__/

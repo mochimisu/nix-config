@@ -57,26 +57,6 @@ in {
       {_args = [(lua "mod .. \" + space\"") (lua "hl.dsp.exec_cmd(menu)")];}
       {_args = [(lua "mod .. \" + SHIFT + space\"") (lua "hl.dsp.exec_cmd(menuAll)")];}
 
-      # will switch to a submap called resize
-      # bind = $mod CONTROL, R, submap, resize
-
-      # will start a submap called "resize"
-      # submap=resize
-
-      # sets repeatable binds for resizing the active window
-      # binde=,right,resizeactive,40 0
-      # binde=,left,resizeactive,-40 0
-      # binde=,up,resizeactive,0 -40
-      # binde=,down,resizeactive,0 40
-
-      # use reset to go back to the global submap
-      # bind=,escape,submap,reset
-
-      # will reset the submap, meaning end the current one and return to the global one
-      # submap=reset
-
-      # keybinds further down will be global again...
-
       {_args = [(lua "mod .. \" + F1\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/gamemode.sh\")")];}
       {_args = [(lua "mod .. \" + F5\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/keyboard-toggle.sh\")")];}
 

@@ -2,7 +2,6 @@
   services.aerospace = {
     enable  = true;                   # toggles all launchd glue
     settings = {
-      # start-at-login = true;          # auto-launch on login
       default-root-container-layout = "tiles";
       default-root-container-orientation = "auto";
       accordion-padding = 10;
@@ -15,7 +14,6 @@
 
         ## layout toggles
         "alt-m"        = "enable toggle";                    # suspend tiling
-        # "alt-r"        = "layout accordion horizontal vertical"; # accordion
         "alt-r"        = "fullscreen"; # accordion
         "alt-f"        = "layout tiles horizontal vertical";     # tiles
 
