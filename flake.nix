@@ -1,5 +1,5 @@
 {
-  description = "my flake";
+  description = "Shared NixOS, nix-darwin and Home Manager configurations";
   inputs = {
     sekai-shell = {
       url = "github:mochimisu/sekai-shell";
@@ -124,8 +124,6 @@
   outputs = {
     self,
     nixpkgs,
-    home-manager,
-    nix-darwin,
     ...
   } @ inputs: let
     pkgsX86Linux = import nixpkgs {
@@ -135,85 +133,51 @@
     dotExecutorFor = pkgs: pkgs.callPackage "${inputs.dot-executor}/package.nix" {
       codex = (import ./lib/packages.nix { inherit pkgs inputs; }).codexCli;
     };
-    standaloneNixBuildSettings = {pkgs, ...}: {
-      imports = [./system/nix/parallelism.nix];
-      # Home Manager uses this package to validate the user-level nix.conf.
-      nix.package = pkgs.nix;
+    mkNixosHost = import ./lib/mkNixosHost.nix inputs;
+    mkDarwinHost = import ./lib/mkDarwinHost.nix inputs;
+    mkHome = import ./lib/mkHome.nix inputs;
+    desktop = ./system/desktop;
+    gaming = ./system/gaming;
+    touchscreen = ./system/desktop/touchscreen.nix;
+  in {
+    nixosConfigurations = builtins.mapAttrs mkNixosHost {
+      blackmoon = {
+        profiles = [desktop gaming];
+        homeArgs.skwdSuite = inputs.skwd-wall.packages.x86_64-linux.default;
+      };
+      espresso.profiles = [desktop gaming touchscreen];
+      gaia.profiles = [inputs.sops-nix.nixosModules.sops];
+      glasscastle.profiles = [desktop gaming];
+      oasis.profiles = [desktop gaming touchscreen];
     };
-    # Host policy stays explicit below; this helper owns only common wiring.
-    mkNixosHost = {hostModules, modules ? [], homeModules, homeArgs ? {}}:
-      nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = {inherit inputs;};
-        modules = [./lib/options.nix] ++ hostModules ++ [
-          ./system/boot/efi.nix
-          ./system
-        ] ++ modules ++ [
-          home-manager.nixosModules.home-manager
+
+    darwinConfigurations = builtins.mapAttrs mkDarwinHost {
+      m2-air = {
+        user = "brandonwang";
+        backupFileExtension = "before-m2-air";
+      };
+      oai-dev = {
+        user = "brandonw";
+        homeModules = [./home/desktop];
+      };
+    };
+
+    homeConfigurations = {
+      "deck@cove" = mkHome {modules = [./machines/cove/home];};
+      "steamos@comet" = mkHome {
+        system = "aarch64-linux";
+        modules = [./machines/comet/home];
+      };
+      brandon = mkHome {
+        modules = [
+          ./home/desktop
           {
-            users.users.brandon.linger = true;
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = {inherit inputs;};
-            home-manager.users.brandon = {
-              _module.args = homeArgs;
-              imports = [
-                inputs.catppuccin.homeModules.catppuccin
-              ] ++ homeModules ++ [
-                self.homeModules.home
-                ./home/desktop
-              ];
-            };
+            home.username = "brandon";
+            home.homeDirectory = "/home/brandon";
           }
         ];
       };
-  in {
-    packages.x86_64-linux = {
-      default = self.nixosConfigurations.oasis.config.system.build.toplevel;
-      chatgpt = inputs.chatgpt.lib.mkPackage pkgsX86Linux;
-      dot-executor = dotExecutorFor pkgsX86Linux;
-      skwd-wall = inputs.skwd-wall.packages.x86_64-linux.default;
-      update-chatgpt = inputs.chatgpt.packages.x86_64-linux.update-chatgpt;
-
-      gaia-iso = let
-        isoSystem = nixpkgs.lib.nixosSystem {
-          specialArgs = {inherit inputs;};
-          system = "x86_64-linux";
-          modules = [
-            "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
-            ./lib/options.nix
-            inputs.sops-nix.nixosModules.sops
-            ({lib, ...}: {
-              boot.supportedFilesystems = lib.mkForce [
-                "ext4"
-                "vfat"
-                "btrfs"
-                "xfs"
-              ];
-              boot.initrd.supportedFilesystems = lib.mkForce [
-                "ext4"
-                "vfat"
-                "btrfs"
-                "xfs"
-              ];
-              # The installer profile and Gaia service stack both set this for
-              # Redis; keep the ISO evaluation deterministic.
-              boot.kernel.sysctl."vm.overcommit_memory" = lib.mkForce "1";
-            })
-            ./system
-            ./machines/gaia/configuration.nix
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-            }
-          ];
-        };
-      in
-        isoSystem.config.system.build.isoImage;
     };
-
-    packages.aarch64-linux.dot-executor = dotExecutorFor nixpkgs.legacyPackages.aarch64-linux;
 
     homeModules.home = {
       imports = [
@@ -229,153 +193,14 @@
       ];
     };
 
-    homeConfigurations = {
-      "deck@cove" = home-manager.lib.homeManagerConfiguration {
-        pkgs = pkgsX86Linux;
-        extraSpecialArgs = {inherit inputs;};
-        modules = [
-          standaloneNixBuildSettings
-          inputs.catppuccin.homeModules.catppuccin
-          self.homeModules.home
-          ./machines/cove/home
-        ];
-      };
-
-      "steamos@comet" = home-manager.lib.homeManagerConfiguration {
-        pkgs = import nixpkgs {
-          system = "aarch64-linux";
-          config.allowUnfree = true;
-        };
-        extraSpecialArgs = {inherit inputs;};
-        modules = [
-          standaloneNixBuildSettings
-          inputs.catppuccin.homeModules.catppuccin
-          self.homeModules.home
-          ./machines/comet/home
-        ];
-      };
-
-      brandon = home-manager.lib.homeManagerConfiguration {
-        pkgs = pkgsX86Linux;
-        extraSpecialArgs = {inherit inputs;};
-        modules = [
-          standaloneNixBuildSettings
-          inputs.catppuccin.homeModules.catppuccin
-          self.homeModules.home
-          ./home/desktop
-          {
-            home.username = "brandon";
-            home.homeDirectory = "/home/brandon";
-          }
-        ];
-      };
+    packages.x86_64-linux = {
+      default = self.nixosConfigurations.oasis.config.system.build.toplevel;
+      chatgpt = inputs.chatgpt.lib.mkPackage pkgsX86Linux;
+      dot-executor = dotExecutorFor pkgsX86Linux;
+      skwd-wall = inputs.skwd-wall.packages.x86_64-linux.default;
+      update-chatgpt = inputs.chatgpt.packages.x86_64-linux.update-chatgpt;
+      gaia-iso = import ./machines/gaia/installer.nix inputs;
     };
-
-    darwinConfigurations = {
-      m2-air = nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
-        specialArgs = {inherit inputs;};
-        modules = [
-          ./system/nix/parallelism.nix
-          ./lib/options.nix
-          ./machines/m2-air/configuration.nix
-          home-manager.darwinModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "before-m2-air";
-            home-manager.extraSpecialArgs = {inherit inputs;};
-            home-manager.users.brandonwang.imports = [
-              inputs.catppuccin.homeModules.catppuccin
-              self.homeModules.home
-              ./machines/m2-air/home
-            ];
-          }
-        ];
-      };
-      oai-dev = nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
-        modules = [
-          ./system/nix/parallelism.nix
-          ./lib/options.nix
-          ./machines/oai-dev/configuration.nix
-          home-manager.darwinModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.users.brandonw = {
-              imports = [
-                inputs.catppuccin.homeModules.catppuccin
-                ./machines/oai-dev/home
-                self.homeModules.home
-                ./home/desktop
-              ];
-            };
-          }
-        ];
-      };
-    };
-
-    nixosConfigurations = {
-      glasscastle = mkNixosHost {
-        hostModules = [
-          ./machines/glasscastle/hardware-configuration.nix
-          ./machines/glasscastle/configuration.nix
-        ];
-        modules = [
-          ./system/desktop
-          ./system/desktop/session.nix
-          ./system/gaming
-        ];
-        homeModules = [./machines/glasscastle/home];
-      };
-      espresso = mkNixosHost {
-        hostModules = [
-          ./machines/espresso/hardware-configuration.nix
-          ./machines/espresso/configuration.nix
-        ];
-        modules = [
-          ./system/desktop
-          ./system/desktop/session.nix
-          ./system/gaming
-        ];
-        homeModules = [./machines/espresso/home];
-      };
-      blackmoon = mkNixosHost {
-        hostModules = [
-          ./machines/blackmoon/hardware-configuration.nix
-          ./machines/blackmoon/configuration.nix
-        ];
-        modules = [
-          ./system/desktop
-          ./system/desktop/session.nix
-          ./system/gaming
-        ];
-        homeModules = [./machines/blackmoon/home];
-        homeArgs.skwdSuite = inputs.skwd-wall.packages.x86_64-linux.default;
-      };
-      oasis = mkNixosHost {
-        hostModules = [
-          ./machines/oasis/hardware-configuration.nix
-          ./machines/oasis/configuration.nix
-        ];
-        modules = [
-          ./system/desktop
-          ./system/desktop/session.nix
-          ./system/gaming
-        ];
-        homeModules = [./machines/oasis/home];
-      };
-      gaia = mkNixosHost {
-        hostModules = [
-          ./machines/gaia/hardware-configuration.nix
-          ./machines/gaia/configuration.nix
-        ];
-        modules = [
-          inputs.sops-nix.nixosModules.sops
-        ];
-        homeModules = [./machines/gaia/home];
-      };
-    };
+    packages.aarch64-linux.dot-executor = dotExecutorFor nixpkgs.legacyPackages.aarch64-linux;
   };
 }
