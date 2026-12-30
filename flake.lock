@@ -1104,11 +1104,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791068545,
-        "narHash": "sha256-JzCP+j0KIntVqUCgYUl5CTSCi2b9UYTBzCS9yIqE+Ig=",
+        "lastModified": 1798589754,
+        "narHash": "sha256-UqY5D7uxAmsaJH9gq4zNASiwL3cR1/5DE3IGq3lE5Qk=",
         "owner": "mochimisu",
         "repo": "wikimem-skill",
-        "rev": "def10f9360c5801f4dfcebd0b631089e347320f7",
+        "rev": "59813aedf92bfc8726580bd92eedd8eb1dcb6ec2",
         "type": "github"
       },
       "original": {
