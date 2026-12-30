@@ -1,9 +1,4 @@
-{
-  config,
-  pkgs,
-  lib,
-  ...
-}: let
+let
   # Declarative desired pairings. Keep setup codes in encrypted sops secret env file
   # using the environment variable named in `code_env`.
   guestBedroomWindowBlindsMac = "88:13:bf:aa:5c:13";
@@ -11,6 +6,7 @@
   mbrDoorBlindsLeftMac = "70:4b:ca:2e:69:3f";
   mbrDoorBlindsRightMac = "70:4b:ca:2f:9b:83";
   mbrWindowBlindsMac = "70:4b:ca:2f:1b:ef";
+in {
   matterDesiredPairings = [
     {
       name = "Office Blinds";
@@ -504,100 +500,4 @@
     "unique_id_env:MATTER_UID_MBR_BED_LEFT" = "MBR";
     "unique_id_env:MATTER_UID_MBR_BED_RIGHT" = "MBR";
   };
-
-  nodeLabelKeyFromMatch = match:
-    if match ? unique_id
-    then "unique_id:${match.unique_id}"
-    else if match ? unique_id_env
-    then "unique_id_env:${match.unique_id_env}"
-    else if match ? serial
-    then "serial:${match.serial}"
-    else if match ? serial_env
-    then "serial_env:${match.serial_env}"
-    else if match ? mac
-    then "mac:${match.mac}"
-    else if match ? mac_env
-    then "mac_env:${match.mac_env}"
-    else null;
-
-  matterPairingNodeLabels =
-    lib.listToAttrs
-    (lib.filter (x: x != null) (map (pairing: let
-      key = nodeLabelKeyFromMatch (pairing.match or {});
-      label = pairing.name or null;
-    in
-      if key != null && label != null
-      then {
-        name = key;
-        value = label;
-      }
-      else null)
-    matterDesiredPairings));
-
-  matterPairingNodeRooms =
-    lib.listToAttrs
-    (lib.filter (x: x != null) (map (pairing: let
-      key = nodeLabelKeyFromMatch (pairing.match or {});
-      room = pairing.room or null;
-    in
-      if key != null && room != null
-      then {
-        name = key;
-        value = room;
-      }
-      else null)
-    matterDesiredPairings));
-
-  matterNodeLabels = matterExtraNodeLabels // matterPairingNodeLabels;
-  matterNodeRooms = matterExtraNodeRooms // matterPairingNodeRooms;
-  matterNodeRoomsByLabel =
-    lib.listToAttrs
-    (lib.filter (x: x != null) (map (pairing: let
-      label = pairing.name or null;
-      room = pairing.room or null;
-    in
-      if label != null && room != null
-      then {
-        name = label;
-        value = room;
-      }
-      else null)
-    matterDesiredPairings));
-  matterDesiredPairingsJson = builtins.toJSON matterDesiredPairings;
-
-  pythonEnv = pkgs.python3.withPackages (ps: [
-    ps.websockets
-  ]);
-
-  matterPairInteractiveScript = ./scripts/matter-pair-interactive.py;
-  matterPairRetryScript = ./scripts/matter-pair-retry.sh;
-
-  matterPairInteractiveTool = pkgs.writeShellApplication {
-    name = "matter-pair-interactive";
-    runtimeInputs = [pythonEnv];
-    text = ''
-      export MATTER_DESIRED_PAIRINGS_JSON='${matterDesiredPairingsJson}'
-      export MATTER_ENV_FILE='${config.sops.secrets."matter-env".path}'
-      exec ${pythonEnv}/bin/python3 ${matterPairInteractiveScript} "$@"
-    '';
-  };
-
-  matterPairRetryTool = pkgs.writeShellApplication {
-    name = "matter-pair-retry";
-    runtimeInputs = [
-      matterPairInteractiveTool
-    ];
-    text = builtins.readFile matterPairRetryScript;
-  };
-in {
-  # Export to sibling modules (devices.nix) so labeler and reconcile share one source.
-  _module.args.matterDesiredPairings = matterDesiredPairings;
-  _module.args.matterNodeLabels = matterNodeLabels;
-  _module.args.matterNodeRooms = matterNodeRooms;
-  _module.args.matterNodeRoomsByLabel = matterNodeRoomsByLabel;
-
-  environment.systemPackages = [
-    matterPairInteractiveTool
-    matterPairRetryTool
-  ];
 }
