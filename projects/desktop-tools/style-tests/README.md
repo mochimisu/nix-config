@@ -53,10 +53,9 @@ notification rule/launcher binding, and an equivalent profile path whose symlink
 target membership is unchanged. Remove/update that narrow migration allowance
 when future intentional behavior changes make it obsolete.
 
-`python3 scripts/validate.py` evaluates every exported configuration. Comet's full
-Home Manager evaluation still requires an ARM builder for Catppuccin's palette
-import-from-derivation. A passing portable option test does not replace that build,
-software-renderer validation, or a real nested-session test.
+`python3 scripts/validate.py` evaluates every exported configuration. The matrix includes
+Comet. An ARM builder is needed for a full build. A real nested-session
+test on the device remains separate from these software-renderer checks.
 
 The launcher fixture now supplies deterministic application entries and exercises
 exact-name detail, one-result detail, multiple matches, no results, Enter and

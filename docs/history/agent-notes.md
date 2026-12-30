@@ -1,5 +1,7 @@
 # Historical agent notes
 
+> Historical record. For active configuration and rollback guidance see the [current notes](../../AGENTS.md). Treat recorded store paths, trial settings and pending work as dated observations.
+
 These are dated incident records, preserved from AGENTS.md on 2026-10-14.
 They are historical evidence, not pending tasks or current package requirements.
 In particular, the SOPS workaround was removed after its upstream fix, and the

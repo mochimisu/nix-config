@@ -1,6 +1,8 @@
 # Gaia headless dot executor deployment history
 
-The shared implementation is now documented in [dot-executor.md](dot-executor.md).
+> Historical record. For active configuration and rollback guidance see the [current notes](../dot-executor.md). Treat recorded store paths, trial settings and pending work as dated observations.
+
+The shared implementation is now documented in [dot-executor.md](../dot-executor.md).
 The entries below describe the November 9 deployment under its original name.
 The next activation migrates to `dot-executor.service`; it has not been deployed
 as part of the generalization. Preserve the existing identity and private state.
