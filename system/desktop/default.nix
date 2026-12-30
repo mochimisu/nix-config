@@ -1,5 +1,5 @@
 {pkgs, inputs, lib, ...}: {
-  imports = [inputs.flatpaks.nixosModules.nix-flatpak];
+  imports = [./session.nix inputs.flatpaks.nixosModules.nix-flatpak];
 
   # Shared policy, not a fleet activation. Ordinary per-home assignments win.
   home-manager.sharedModules = [({lib, ...}: {

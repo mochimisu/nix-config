@@ -3,7 +3,6 @@
   pkgs,
   ...
 }: {
-  imports = [../../system/desktop/touchscreen.nix];
   networking.hostName = "espresso";
   gaming.performance = {
     enable = true;

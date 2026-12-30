@@ -3,8 +3,9 @@
 This flake manages five NixOS machines, two nix-darwin machines, and standalone
 Home Manager profiles for Brandon, Cove and Comet.
 
-- `flake.nix`: inputs and explicit per-host module lists. `mkNixosHost` shares only
-  NixOS/Home Manager wiring, leaving host roles and imports visible.
+- `flake.nix`: inputs, explicit machine profiles and package outputs.
+- `lib/` provides constructors for NixOS, Darwin and standalone Home Manager.
+  The machine names in the flake select matching directories under `machines/`.
 - `system/default.nix`: shared NixOS policy; `lib/packages.nix`: shared application catalog.
 - `system/desktop/default.nix`, `system/desktop/session.nix`, `system/gaming/default.nix`: graphical services, NixOS
   session ownership, and gaming policy respectively.
