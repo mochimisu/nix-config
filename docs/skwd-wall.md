@@ -4,7 +4,7 @@ Blackmoon uses pinned upstream Skwd-wall beta.24 (the `skwd-wall` flake input).
 `machines/blackmoon/home/wallpaper.nix` owns `blackmoon-wallpaper.service` and
 explicitly selects the local Snowfall in Forest video on DP-3 and portrait DP-1:
 `untracked-assets/snowfall-in-forest-motionbgs-4k.mp4` from
-https://motionbgs.com/snowfall-in-forest . Media stays outside Git and the Nix store.
+https://motionbgs.com/snowfall-in-forest . Create the ignored `untracked-assets/` directory locally before copying the video. Media stays outside Git and the Nix store.
 
 ## Playback and persistence
 

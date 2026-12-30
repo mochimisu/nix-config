@@ -1,9 +1,8 @@
 { lib, config, pkgs, ... }:
 let
-  # Grab everything Catppuccin exposes
   inherit (config.catppuccin) flavor accent sources;
-  # `palette` now equals the colour set for your chosen flavour
-  palette = (lib.importJSON "${sources.palette}/palette.json").${flavor}.colors;
+  # The pinned source already ships the JSON. Read it without building target-platform theme hooks.
+  palette = (lib.importJSON "${sources.palette.src}/palette.json").${flavor}.colors;
   variables = config.variables or {};
   nestedDesktop = variables.nestedDesktop or false;
   isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && (variables.isGui or true);
