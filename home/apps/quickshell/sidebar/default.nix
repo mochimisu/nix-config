@@ -7,13 +7,12 @@
 }: let
   variables = config.variables;
   nestedDesktop = variables.nestedDesktop;
-  isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && variables.isGui;
+  inherit (config.desktopCapabilities) linuxGui;
   quickshellSidebar = variables.quickshellSidebar;
   sidebarScreens = quickshellSidebar.screens;
   pttStateFile = quickshellSidebar.pttStateFile;
 
-  mkScript = name: path:
-    "${pkgs.writeShellScriptBin name (builtins.readFile path)}/bin/${name}";
+  mkScript = name: path: "${pkgs.writeShellScriptBin name (builtins.readFile path)}/bin/${name}";
 
   workspacesBin = mkScript "qs-workspaces" ./scripts/workspaces.sh;
   windowsBin = mkScript "qs-windows" ./scripts/windows.sh;
@@ -24,15 +23,13 @@
   cavaBin = mkScript "qs-cava" ./scripts/cava.sh;
   qwertyBin = mkScript "qs-qwerty" ./scripts/qwerty.sh;
 
-  qwertyWatchBin =
-    "${pkgs.writeShellScriptBin "qs-qwerty-watch" (pkgs.replaceVars ./scripts/qwerty-watch.sh {
-      inherit qwertyBin;
-    })}/bin/qs-qwerty-watch";
+  qwertyWatchBin = "${pkgs.writeShellScriptBin "qs-qwerty-watch" (pkgs.replaceVars ./scripts/qwerty-watch.sh {
+    inherit qwertyBin;
+  })}/bin/qs-qwerty-watch";
 
-  pttWatchBin =
-    "${pkgs.writeShellScriptBin "qs-ptt-watch" (pkgs.replaceVars ./scripts/ptt-watch.sh {
-      inherit pttStateFile;
-    })}/bin/qs-ptt-watch";
+  pttWatchBin = "${pkgs.writeShellScriptBin "qs-ptt-watch" (pkgs.replaceVars ./scripts/ptt-watch.sh {
+    inherit pttStateFile;
+  })}/bin/qs-ptt-watch";
 
   namedSidebarScreens = builtins.filter (screen: builtins.match "[0-9]+" screen == null) sidebarScreens;
   requiredScreensJson = builtins.toJSON namedSidebarScreens;
@@ -61,7 +58,7 @@
     exec ${pkgs.quickshell}/bin/qs -n -d -c sidebar
   '';
 in {
-  home = lib.mkIf isLinuxGui {
+  home = lib.mkIf linuxGui {
     packages = with pkgs; [
       quickshell
       cava
@@ -74,17 +71,32 @@ in {
       ".config/quickshell/sidebar/shell.qml".source = pkgs.replaceVars ./shell.qml {
         sizesByOutputJson = builtins.toJSON quickshellSidebar.sizesByOutput;
         sidebarScreensJson = builtins.toJSON sidebarScreens;
-        mediaOsdBin = if config.variables.desktopStyle.mediaFeedback.enable
-          then "${(inputs.desktop-tools.lib.forPkgs pkgs).mediaOsd}/bin/sekai-media-osd" else "";
-        mediaFeedbackEnabled = if config.variables.desktopStyle.mediaFeedback.enable then "true" else "false";
+        mediaOsdBin =
+          if config.variables.desktopStyle.mediaFeedback.enable
+          then "${(inputs.desktop-tools.lib.forPkgs pkgs).mediaOsd}/bin/sekai-media-osd"
+          else "";
+        mediaFeedbackEnabled =
+          if config.variables.desktopStyle.mediaFeedback.enable
+          then "true"
+          else "false";
         blockedAudioDescriptionsJson = builtins.toJSON quickshellSidebar.blockedAudioDescriptions;
-        kirakiraMenusEnabled = if config.variables.desktopStyle.kirakira.menus.enable then "true" else "false";
-        menuPaletteJson = builtins.toJSON ((lib.importJSON ../../../theme/app-palette.json) // {
-          background = "#c2181d21";
-        });
-        themePaletteJson = builtins.toJSON (if config.variables.desktopStyle.shell.enable
-          then (import ../../../theme/palettes.nix {inherit lib;}).shell else {});
-        sessionControlsEnabled = if nestedDesktop then "false" else "true";
+        kirakiraMenusEnabled =
+          if config.variables.desktopStyle.kirakira.menus.enable
+          then "true"
+          else "false";
+        menuPaletteJson = builtins.toJSON ((lib.importJSON ../../../theme/app-palette.json)
+          // {
+            background = "#c2181d21";
+          });
+        themePaletteJson = builtins.toJSON (
+          if config.variables.desktopStyle.shell.enable
+          then (import ../../../theme/palettes.nix {inherit lib;}).shell
+          else {}
+        );
+        sessionControlsEnabled =
+          if nestedDesktop
+          then "false"
+          else "true";
         fontSize = quickshellSidebar.fontSize;
         iconSize = quickshellSidebar.iconSize;
         workspaceHeight = quickshellSidebar.workspaceHeight;
@@ -98,7 +110,7 @@ in {
     };
   };
 
-  wayland.windowManager.hyprland = lib.mkIf isLinuxGui {
+  wayland.windowManager.hyprland = lib.mkIf linuxGui {
     settings.on = lib.mkAfter [
       {
         _args = [

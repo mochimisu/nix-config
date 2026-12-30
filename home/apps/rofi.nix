@@ -4,12 +4,11 @@
   config,
   ...
 }: let
-  inherit (config.catppuccin) flavor accent sources;
-  # The pinned source already ships the JSON. Read it without building target-platform theme hooks.
-  palette = (lib.importJSON "${sources.palette.src}/palette.json").${flavor}.colors;
-  variables = config.variables or {};
-  isLinuxGui = pkgs.stdenv.hostPlatform.isLinux && (variables.isGui or true);
-  rofiVars = variables.rofi or {};
+  inherit (config.catppuccin) accent;
+  palette = import ../theme/palette.nix config.catppuccin;
+  inherit (config) variables;
+  inherit (config.desktopCapabilities) linuxGui;
+  rofiVars = variables.rofi;
   rofiX11 = pkgs.rofi.override {
     rofi-unwrapped = pkgs.rofi-unwrapped.override {
       waylandSupport = false;
@@ -17,11 +16,11 @@
     };
   };
   rofiPackage =
-    if rofiVars.useX11 or false
+    if rofiVars.useX11
     then rofiX11
     else pkgs.rofi;
 in {
-  programs.rofi = lib.mkIf isLinuxGui {
+  programs.rofi = lib.mkIf linuxGui {
     enable = true;
     package = rofiPackage;
     settings = {
@@ -41,7 +40,7 @@ in {
       rofi-calc
     ];
   };
-  xdg = lib.mkIf isLinuxGui {
+  xdg = lib.mkIf linuxGui {
     configFile."rofi/themes/mochi.rasi".text = ''
       /* Theme based off of Nord-Dark-Rounded by Newman Sanchez (https://github.com/newmanls) */
       * {
@@ -146,7 +145,7 @@ in {
       }  '';
   };
 
-  wayland.windowManager.hyprland = lib.mkIf isLinuxGui {
+  wayland.windowManager.hyprland = lib.mkIf linuxGui {
     settings = {
       menu._var = "rofi-toggle -show drun";
       menuAll._var = "rofi-toggle -show run";
@@ -184,11 +183,11 @@ in {
       ];
     };
   };
-  home = lib.mkIf isLinuxGui {
+  home = lib.mkIf linuxGui {
     packages = with pkgs; [
       (writeShellScriptBin "rofi-toggle" ''
         #!/usr/bin/env bash
-        ${lib.optionalString (variables.nestedDesktop or false) ''
+        ${lib.optionalString (variables.nestedDesktop) ''
           # Never toggle/kill a launcher belonging to the outer desktop.
           exec rofi-touch "$@"
         ''}

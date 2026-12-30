@@ -1,22 +1,12 @@
-{pkgs, ...}: {
-  system.primaryUser = "brandonw";
+{
   system.defaults.CustomUserPreferences.NSGlobalDomain."com.apple.mouse.linear" = true;
-  imports = [
-    ../../system/darwin/aerospace.nix
-  ];
-  nixpkgs.config = {
-    allowUnfree = true;
-  };
   homebrew = {
-    enable = true;
     casks = [
       "alfred"
       "karabiner-elements"
     ];
   };
-  nix.settings.experimental-features = "nix-command flakes";
   programs.zsh = {
-    enable = true;
     loginShellInit = ''
       if [ -z "$LANG" ]; then
         export LANG=C.UTF-8
@@ -47,9 +37,4 @@
     '';
   };
   system.stateVersion = 5;
-
-  users.users.brandonw = {
-    home = "/Users/brandonw";
-    shell = pkgs.zsh;
-  };
 }

@@ -20,7 +20,7 @@ in {
     git.enable = true;
     nh = {
       enable = true;
-      flake = "/home/brandon/stuff/nix-config";
+      flake = "${config.users.users.brandon.home}/stuff/nix-config";
     };
     nix-ld.enable = true;
     nix-index.enable = true;

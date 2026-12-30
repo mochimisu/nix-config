@@ -1,9 +1,17 @@
-{lib, config, pkgs, inputs, ...}: let
+{
+  lib,
+  config,
+  pkgs,
+  inputs,
+  ...
+}: let
   lua = lib.generators.mkLuaInline;
   mediaFeedback = config.variables.desktopStyle.mediaFeedback.enable;
   mediaOsd = (inputs.desktop-tools.lib.forPkgs pkgs).mediaOsd;
   media = kind: action: fallback:
-    if mediaFeedback then "${mediaOsd}/bin/sekai-media-osd ${kind} ${action}" else fallback;
+    if mediaFeedback
+    then "${mediaOsd}/bin/sekai-media-osd ${kind} ${action}"
+    else fallback;
 in {
   wayland.windowManager.hyprland.settings = {
     bind = [
@@ -51,7 +59,16 @@ in {
       {_args = [(lua "mod .. \" + f\"") (lua "hl.dsp.window.float({ action = \"toggle\" })")];}
 
       #lock
-      {_args = [(lua "mod .. \" + L\"") (lua (if config.variables.nestedDesktop or false then "hl.dsp.exec_cmd(\"true\")" else "hl.dsp.exec_cmd(\"hyprlock\")"))];}
+      {
+        _args = [
+          (lua "mod .. \" + L\"")
+          (lua (
+            if config.variables.nestedDesktop
+            then "hl.dsp.exec_cmd(\"true\")"
+            else "hl.dsp.exec_cmd(\"hyprlock\")"
+          ))
+        ];
+      }
 
       # launcher
       {_args = [(lua "mod .. \" + space\"") (lua "hl.dsp.exec_cmd(menu)")];}

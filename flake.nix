@@ -172,9 +172,10 @@
       system = "x86_64-linux";
       config.allowUnfree = true;
     };
-    dotExecutorFor = pkgs: pkgs.callPackage "${inputs.dot-executor}/package.nix" {
-      codex = inputs.codex-cli.lib.mkPackage pkgs;
-    };
+    dotExecutorFor = pkgs:
+      pkgs.callPackage "${inputs.dot-executor}/package.nix" {
+        codex = inputs.codex-cli.lib.mkPackage pkgs;
+      };
     mkNixosHost = import ./lib/mkNixosHost.nix inputs;
     mkDarwinHost = import ./lib/mkDarwinHost.nix inputs;
     mkHome = import ./lib/mkHome.nix inputs;
@@ -204,13 +205,13 @@
       };
     };
 
-    homeConfigurations = {
-      "deck@cove" = mkHome {modules = [./machines/cove/home];};
-      "steamos@comet" = mkHome {
+    homeConfigurations = builtins.mapAttrs mkHome {
+      "deck@cove" = {modules = [./machines/cove/home ./home/platforms/steamos.nix];};
+      "steamos@comet" = {
         system = "aarch64-linux";
-        modules = [./machines/comet/home];
+        modules = [./machines/comet/home ./home/platforms/steamos.nix];
       };
-      brandon = mkHome {
+      brandon = {
         modules = [
           ./home/desktop
           {
@@ -225,7 +226,11 @@
       imports = [
         inputs.sekai-shell.homeManagerModules.default
         inputs.dot-executor.homeManagerModules.default
-        ({ lib, pkgs, ... }: {
+        ({
+          lib,
+          pkgs,
+          ...
+        }: {
           services.dot-executor.package = lib.mkDefault (dotExecutorFor pkgs);
         })
         inputs.tmux-rex-bridge.homeModules.default
