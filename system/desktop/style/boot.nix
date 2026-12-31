@@ -4,13 +4,13 @@
   pkgs,
   ...
 }: let
-  palette = builtins.fromJSON (builtins.readFile ../../../home/theme/app-palette.json);
+  palette = builtins.fromJSON (builtins.readFile ../../../lib/app-palette.json);
   hex = builtins.substring 1 6;
   theme =
     pkgs.runCommand "blackmoon-grub-theme" {
       nativeBuildInputs = [pkgs.python3];
     } ''
-      python ${./boot/build-theme.py} ${../../../home/theme/app-palette.json} ${./boot/theme.txt} $out ${lib.escapeShellArg config.networking.hostName}
+      python ${./boot/build-theme.py} ${../../../lib/app-palette.json} ${./boot/theme.txt} $out ${lib.escapeShellArg config.networking.hostName}
     '';
 in {
   config = lib.mkIf config.desktopStyle.boot.enable {

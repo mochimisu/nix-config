@@ -9,6 +9,7 @@
 in {
   environment.systemPackages = [pkgs.rsync];
 
+  services.openssh.settings.AllowUsers = ["teslausb"];
   users.groups.teslausb.gid = teslaUsbGid;
   users.users.teslausb = {
     isNormalUser = true;

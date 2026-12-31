@@ -22,7 +22,7 @@ def block_end(text, start):
 
 def sidebar(source, repo, fixtures, height, themed, output):
     s = source.read_text()
-    app = json.loads((repo / "home/theme/app-palette.json").read_text())
+    app = json.loads((repo / "lib/app-palette.json").read_text())
     palette = json.loads((repo / "home/theme/sekai-palette.json").read_text())
     palette.update(railForeground=app["text"], railMuted=app["muted"])
     values = dict(
@@ -141,7 +141,8 @@ def sidebar(source, repo, fixtures, height, themed, output):
                 }
             }
             Timer {
-                id: checkTimer; interval: 200
+                // Capture the settled menu after its 640 ms shimmer.
+                id: checkTimer; interval: 850
                 onTriggered: {
                     controlCard.grabToImage(r => {
                         if (!r.saveToFile("@output@")) { console.error("Capture failed"); Qt.exit(1); return; }
@@ -349,6 +350,10 @@ def main():
             QT_NO_XDG_DESKTOP_PORTAL="1",
             QT_QUICK_BACKEND="rhi",
             QSG_RHI_BACKEND="opengl",
+            # Render both sides of a pixel comparison in the same order.
+            QT_HASH_SEED="0",
+            LP_NUM_THREADS="1",
+            QSG_RENDER_LOOP="basic",
             QML_IMPORT_PATH=os.environ["DESKTOP_QML_IMPORTS"],
             QT_PLUGIN_PATH=os.environ["DESKTOP_QT_PLUGINS"],
         )

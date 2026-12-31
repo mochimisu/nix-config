@@ -14,83 +14,87 @@
     else fallback;
 in {
   wayland.windowManager.hyprland.settings = {
-    bind = [
-      # Switch workspaces with mod + [0-9]
-      {_args = [(lua "mod .. \" + 1\"") (lua "hl.dsp.focus({ workspace = 1 })")];}
-      {_args = [(lua "mod .. \" + 2\"") (lua "hl.dsp.focus({ workspace = 2 })")];}
-      {_args = [(lua "mod .. \" + 3\"") (lua "hl.dsp.focus({ workspace = 3 })")];}
-      {_args = [(lua "mod .. \" + 4\"") (lua "hl.dsp.focus({ workspace = 4 })")];}
-      {_args = [(lua "mod .. \" + 5\"") (lua "hl.dsp.focus({ workspace = 5 })")];}
-      {_args = [(lua "mod .. \" + 6\"") (lua "hl.dsp.focus({ workspace = 6 })")];}
-      {_args = [(lua "mod .. \" + 7\"") (lua "hl.dsp.focus({ workspace = 7 })")];}
-      {_args = [(lua "mod .. \" + 8\"") (lua "hl.dsp.focus({ workspace = 8 })")];}
-      {_args = [(lua "mod .. \" + 9\"") (lua "hl.dsp.focus({ workspace = 9 })")];}
-      {_args = [(lua "mod .. \" + 0\"") (lua "hl.dsp.focus({ workspace = 10 })")];}
+    bind =
+      [
+        # Switch workspaces with mod + [0-9]
+        {_args = [(lua "mod .. \" + 1\"") (lua "hl.dsp.focus({ workspace = 1 })")];}
+        {_args = [(lua "mod .. \" + 2\"") (lua "hl.dsp.focus({ workspace = 2 })")];}
+        {_args = [(lua "mod .. \" + 3\"") (lua "hl.dsp.focus({ workspace = 3 })")];}
+        {_args = [(lua "mod .. \" + 4\"") (lua "hl.dsp.focus({ workspace = 4 })")];}
+        {_args = [(lua "mod .. \" + 5\"") (lua "hl.dsp.focus({ workspace = 5 })")];}
+        {_args = [(lua "mod .. \" + 6\"") (lua "hl.dsp.focus({ workspace = 6 })")];}
+        {_args = [(lua "mod .. \" + 7\"") (lua "hl.dsp.focus({ workspace = 7 })")];}
+        {_args = [(lua "mod .. \" + 8\"") (lua "hl.dsp.focus({ workspace = 8 })")];}
+        {_args = [(lua "mod .. \" + 9\"") (lua "hl.dsp.focus({ workspace = 9 })")];}
+        {_args = [(lua "mod .. \" + 0\"") (lua "hl.dsp.focus({ workspace = 10 })")];}
 
-      # Move active window to a workspace with mod + SHIFT + [0-9]
-      {_args = [(lua "mod .. \" + SHIFT + 1\"") (lua "hl.dsp.window.move({ workspace = 1 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 2\"") (lua "hl.dsp.window.move({ workspace = 2 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 3\"") (lua "hl.dsp.window.move({ workspace = 3 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 4\"") (lua "hl.dsp.window.move({ workspace = 4 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 5\"") (lua "hl.dsp.window.move({ workspace = 5 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 6\"") (lua "hl.dsp.window.move({ workspace = 6 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 7\"") (lua "hl.dsp.window.move({ workspace = 7 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 8\"") (lua "hl.dsp.window.move({ workspace = 8 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 9\"") (lua "hl.dsp.window.move({ workspace = 9 })")];}
-      {_args = [(lua "mod .. \" + SHIFT + 0\"") (lua "hl.dsp.window.move({ workspace = 10 })")];}
-      {_args = [(lua "mod .. \" + CONTROL + 4\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/screenshot.sh\")")];}
-      {_args = [(lua "mod .. \" + F4\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/screenshot.sh\")")];}
+        # Move active window to a workspace with mod + SHIFT + [0-9]
+        {_args = [(lua "mod .. \" + SHIFT + 1\"") (lua "hl.dsp.window.move({ workspace = 1 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 2\"") (lua "hl.dsp.window.move({ workspace = 2 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 3\"") (lua "hl.dsp.window.move({ workspace = 3 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 4\"") (lua "hl.dsp.window.move({ workspace = 4 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 5\"") (lua "hl.dsp.window.move({ workspace = 5 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 6\"") (lua "hl.dsp.window.move({ workspace = 6 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 7\"") (lua "hl.dsp.window.move({ workspace = 7 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 8\"") (lua "hl.dsp.window.move({ workspace = 8 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 9\"") (lua "hl.dsp.window.move({ workspace = 9 })")];}
+        {_args = [(lua "mod .. \" + SHIFT + 0\"") (lua "hl.dsp.window.move({ workspace = 10 })")];}
+        {_args = [(lua "mod .. \" + CONTROL + 4\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/screenshot.sh\")")];}
+        {_args = [(lua "mod .. \" + F4\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/screenshot.sh\")")];}
 
-      # Example special workspace (scratchpad)
-      {_args = [(lua "mod .. \" + S\"") (lua "hl.dsp.workspace.toggle_special(\"magic\")")];}
-      {_args = [(lua "mod .. \" + SHIFT + S\"") (lua "hl.dsp.window.move({ workspace = \"special:magic\" })")];}
+        # Example special workspace (scratchpad)
+        {_args = [(lua "mod .. \" + S\"") (lua "hl.dsp.workspace.toggle_special(\"magic\")")];}
+        {_args = [(lua "mod .. \" + SHIFT + S\"") (lua "hl.dsp.window.move({ workspace = \"special:magic\" })")];}
 
-      {_args = [(lua "mod .. \" + mouse_down\"") (lua "hl.dsp.focus({ workspace = \"e+1\" })")];}
-      {_args = [(lua "mod .. \" + mouse_up\"") (lua "hl.dsp.focus({ workspace = \"e-1\" })")];}
-      {_args = ["SHIFT + mouse_down" (lua "hl.dsp.focus({ direction = \"down\" })")];}
-      {_args = ["SHIFT + mouse_up" (lua "hl.dsp.focus({ direction = \"up\" })")];}
-      {_args = [(lua "mod .. \" + SHIFT + mouse_down\"") (lua "hl.dsp.window.move({ direction = \"down\" })")];}
-      {_args = [(lua "mod .. \" + SHIFT + mouse_up\"") (lua "hl.dsp.window.move({ direction = \"up\" })")];}
+        {_args = [(lua "mod .. \" + mouse_down\"") (lua "hl.dsp.focus({ workspace = \"e+1\" })")];}
+        {_args = [(lua "mod .. \" + mouse_up\"") (lua "hl.dsp.focus({ workspace = \"e-1\" })")];}
+        {_args = ["SHIFT + mouse_down" (lua "hl.dsp.focus({ direction = \"down\" })")];}
+        {_args = ["SHIFT + mouse_up" (lua "hl.dsp.focus({ direction = \"up\" })")];}
+        {_args = [(lua "mod .. \" + SHIFT + mouse_down\"") (lua "hl.dsp.window.move({ direction = \"down\" })")];}
+        {_args = [(lua "mod .. \" + SHIFT + mouse_up\"") (lua "hl.dsp.window.move({ direction = \"up\" })")];}
 
-      # fullscreen toggle
-      {_args = [(lua "mod .. \" + return\"") (lua "hl.dsp.window.fullscreen()")];}
+        # fullscreen toggle
+        {_args = [(lua "mod .. \" + return\"") (lua "hl.dsp.window.fullscreen()")];}
 
-      # float
-      {_args = [(lua "mod .. \" + f\"") (lua "hl.dsp.window.float({ action = \"toggle\" })")];}
+        # float
+        {_args = [(lua "mod .. \" + f\"") (lua "hl.dsp.window.float({ action = \"toggle\" })")];}
 
-      #lock
-      {
-        _args = [
-          (lua "mod .. \" + L\"")
-          (lua (
-            if config.variables.nestedDesktop
-            then "hl.dsp.exec_cmd(\"true\")"
-            else "hl.dsp.exec_cmd(\"hyprlock\")"
-          ))
-        ];
-      }
+        #lock
+        {
+          _args = [
+            (lua "mod .. \" + L\"")
+            (lua (
+              if config.variables.nestedDesktop
+              then "hl.dsp.exec_cmd(\"true\")"
+              else "hl.dsp.exec_cmd(\"hyprlock\")"
+            ))
+          ];
+        }
 
-      # launcher
-      {_args = [(lua "mod .. \" + space\"") (lua "hl.dsp.exec_cmd(menu)")];}
-      {_args = [(lua "mod .. \" + SHIFT + space\"") (lua "hl.dsp.exec_cmd(menuAll)")];}
+        # launcher
+        {_args = [(lua "mod .. \" + space\"") (lua "hl.dsp.exec_cmd(menu)")];}
+        {_args = [(lua "mod .. \" + SHIFT + space\"") (lua "hl.dsp.exec_cmd(menuAll)")];}
+      ]
+      ++ lib.optionals config.variables.gaming [
+        {_args = [(lua "mod .. \" + F1\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/gamemode.sh\")")];}
+      ]
+      ++ [
+        {_args = [(lua "mod .. \" + F5\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/keyboard-toggle.sh\")")];}
 
-      {_args = [(lua "mod .. \" + F1\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/gamemode.sh\")")];}
-      {_args = [(lua "mod .. \" + F5\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/keyboard-toggle.sh\")")];}
-
-      {_args = ["XF86MonBrightnessDown" (lua "hl.dsp.exec_cmd(\"${media "brightness" "down" "brightnessctl set 5%-"}\")")];}
-      {_args = ["XF86MonBrightnessUp" (lua "hl.dsp.exec_cmd(\"${media "brightness" "up" "brightnessctl set +5%"}\")")];}
-      {_args = ["XF86AudioLowerVolume" (lua "hl.dsp.exec_cmd(\"${media "volume" "down" "wpctl set-volume @DEFAULT_SINK@ 5%-"}\")")];}
-      {_args = ["XF86AudioRaiseVolume" (lua "hl.dsp.exec_cmd(\"${media "volume" "up" "wpctl set-volume @DEFAULT_SINK@ 5%+"}\")")];}
-      {_args = ["XF86AudioMute" (lua "hl.dsp.exec_cmd(\"${media "volume" "mute" "wpctl set-mute @DEFAULT_SINK@ toggle"}\")")];}
-      {_args = ["XF86KbdLightOnOff" (lua "hl.dsp.exec_cmd('brightnessctl --device *kbd_backlight* set +1')")];}
-      {_args = ["SHIFT + XF86KbdLightOnOff" (lua "hl.dsp.exec_cmd('brightnessctl --device *kbd_backlight* set 1-')")];}
-      # Move/resize windows with mod + LMB/RMB and dragging
-      {_args = [(lua "mod .. \" + mouse:272\"") (lua "hl.dsp.window.drag()") {mouse = true;}];}
-      {_args = [(lua "mod .. \" + mouse:273\"") (lua "hl.dsp.window.resize()") {mouse = true;}];}
-    ];
+        {_args = ["XF86MonBrightnessDown" (lua "hl.dsp.exec_cmd(\"${media "brightness" "down" "brightnessctl set 5%-"}\")")];}
+        {_args = ["XF86MonBrightnessUp" (lua "hl.dsp.exec_cmd(\"${media "brightness" "up" "brightnessctl set +5%"}\")")];}
+        {_args = ["XF86AudioLowerVolume" (lua "hl.dsp.exec_cmd(\"${media "volume" "down" "wpctl set-volume @DEFAULT_SINK@ 5%-"}\")")];}
+        {_args = ["XF86AudioRaiseVolume" (lua "hl.dsp.exec_cmd(\"${media "volume" "up" "wpctl set-volume @DEFAULT_SINK@ 5%+"}\")")];}
+        {_args = ["XF86AudioMute" (lua "hl.dsp.exec_cmd(\"${media "volume" "mute" "wpctl set-mute @DEFAULT_SINK@ toggle"}\")")];}
+        {_args = ["XF86KbdLightOnOff" (lua "hl.dsp.exec_cmd('brightnessctl --device *kbd_backlight* set +1')")];}
+        {_args = ["SHIFT + XF86KbdLightOnOff" (lua "hl.dsp.exec_cmd('brightnessctl --device *kbd_backlight* set 1-')")];}
+        # Move/resize windows with mod + LMB/RMB and dragging
+        {_args = [(lua "mod .. \" + mouse:272\"") (lua "hl.dsp.window.drag()") {mouse = true;}];}
+        {_args = [(lua "mod .. \" + mouse:273\"") (lua "hl.dsp.window.resize()") {mouse = true;}];}
+      ];
   };
 
-  home.file.".config/hypr/gamemode.sh" = {
+  home.file.".config/hypr/gamemode.sh" = lib.mkIf config.variables.gaming {
     executable = true;
     text = ''
       #!/usr/bin/env sh

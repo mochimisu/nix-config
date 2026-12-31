@@ -14,7 +14,7 @@ import websockets
 
 
 SWITCHES = {"pantry": (701, "Pantry Light"), "bathroom": (630, "MBR Bathroom Main")}
-WS = "ws://127.0.0.1:5580/ws"
+WS = os.getenv("MATTER_WS_URL", "ws://127.0.0.1:5580/ws")
 RECOVERY_METRIC = 42701
 
 

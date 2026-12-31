@@ -96,15 +96,6 @@ in {
         };
       };
 
-      # Keep FFXIV running when unfocused or on another monitor.
-      window_rule = [
-        {
-          name = "ffxiv-idle-inhibit";
-          match.class = "^(ffxiv_dx11.exe|ffxiv.exe)$";
-          idle_inhibit = "always";
-        }
-      ];
-
       env = [
         {_args = ["XDG_SESSION_TYPE" "wayland"];}
         {_args = ["NIXOS_OZONE_WL" "1"];}

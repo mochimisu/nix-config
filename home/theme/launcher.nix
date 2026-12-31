@@ -1,11 +1,13 @@
 {
   config,
+  inputs,
   lib,
   ...
 }: let
   cfg = config.variables.desktopStyle.launcher;
   launcher = config.programs.sekai-shell.launcher.package;
 in {
+  imports = [inputs.sekai-shell.homeManagerModules.default];
   config = lib.mkIf cfg.enable {
     programs.sekai-shell.launcher = {
       enable = true;

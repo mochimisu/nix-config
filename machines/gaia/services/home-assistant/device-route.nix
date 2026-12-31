@@ -8,6 +8,7 @@
   recovery = pkgs.writeShellApplication {
     inherit name;
     runtimeInputs = [pkgs.iproute2 pkgs.iputils];
+    runtimeEnv.MATTER_WS_URL = config.gaia.homeAssistant.matterjs.wsUrl;
     text = ''
       exec ${python}/bin/python3 -I ${./scripts/matter-device-route-recovery.py} "$@"
     '';

@@ -9,28 +9,17 @@
     ./shortcuts.nix
   ];
 
-  disabledModules = [../../../home/apps/rex.nix];
-
-  home.packages = with pkgs; [
-    # FZF replacement
-    fd
-    # vconv
-    ffmpeg
-
-    # utils
-    watch
-    fx
-    autoraise
-    lazygit
-
-    nerd-fonts.caskaydia-cove
-    source-sans
-
-    discord
+  disabledModules = [
+    ../../../home/apps/codex.nix
+    ../../../home/apps/rex.nix
+    ../../../home/wikimem.nix
   ];
-  programs.aerospace.settings.start-at-login = true;
-  programs.wofi.enable = lib.mkForce false;
+
+  # Local rebuild command selection.
   nixConfig.darwinViaNixRun = true;
+
+  # Home Manager
+  home.packages = [pkgs.autoraise pkgs.discord];
 
   home.shellAliases = {
     "gitp" = "GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes' git push --no-verify";
@@ -38,9 +27,11 @@
     "cdcw" = "cd ~/code/openai/chatgpt/web";
     "cdcs" = "cd ~/code/openai/chatgpt/search-service";
   };
-  # Override the shared cdx flags on this host only (cdxr inherits this alias).
-  programs.zsh.shellAliases.cdx = lib.mkForce "codex";
-  programs.zsh.sessionVariables = lib.mkForce {};
+  # The work Mac supplies its own Codex installation and launch policy.
+  programs.zsh.shellAliases = {
+    cdx = "codex";
+    cdxr = "cdx resume";
+  };
   programs.zsh.profileExtra = ''
     if [[ -x /opt/homebrew/bin/brew ]]; then
       eval "$(/opt/homebrew/bin/brew shellenv)"

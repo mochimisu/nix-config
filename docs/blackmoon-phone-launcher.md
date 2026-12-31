@@ -3,7 +3,7 @@
 The pinned [Sekai Shell](https://github.com/mochimisu/sekai-shell) flake owns
 the launcher, IPC, service and rendering tests. [Shared policy](../home/theme/launcher.nix)
 wires the launcher to the current Hyprland package and menu bindings.
-[Blackmoon](../machines/blackmoon/home/default.nix) supplies the Skwd package.
+[Blackmoon](../machines/blackmoon/home/wallpaper.nix) supplies the Skwd package.
 The [sidebar](../home/apps/quickshell/sidebar/) remains local.
 
 ## Expected behavior

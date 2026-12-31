@@ -22,6 +22,10 @@ Coverage:
 - Bare typed style options default off, reject invalid types, and enable independently.
   The matrix covers native hosts, Gaia, both Macs and standalone homes,
   including the SteamOS desktop on Cove and the nested session on Comet.
+  It checks desktop variables on the headless server, platform-specific game
+  launchers and the standalone Home Manager rebuild commands. After toggling a
+  group, rerun it to check that NixOS and Home Manager agree on Hyprland,
+  gaming, Flatpak and touchscreen support.
 - Real sidebar QML: workspace and all ten control actions, audio selection,
   compact 420/220px layouts, scrolling through 40 outputs, and unthemed defaults.
 - Real launcher QML: transformed inside/outside hit testing, held-release dismissal,
@@ -50,7 +54,10 @@ python3 projects/desktop-tools/style-tests/compare.py BEFORE_GENERATION AFTER_GE
 The comparison fails on unexpected managed-file or content changes. It understands
 only the explicit sidebar option substitution, the relocated non-overlapping
 notification rule/launcher binding, and an equivalent profile path whose symlink
-target membership is unchanged. Remove/update that narrow migration allowance
+target membership is unchanged. It compares host-owned symlink destinations
+without requiring the target machine's SteamVR installation. For Fontconfig
+aliases keyed by the profile path, it checks both cache versions and the
+path-normalized cache contents. Remove/update that narrow migration allowance
 when future intentional behavior changes make it obsolete.
 
 `python3 scripts/validate.py` evaluates every exported configuration. The matrix includes

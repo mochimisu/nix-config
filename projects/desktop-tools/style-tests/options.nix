@@ -3,7 +3,7 @@ let
   flake = builtins.getFlake (toString ../../..);
   lib = flake.inputs.nixpkgs.lib;
   keys = ["apps" "notifications" "shell" "launcher" "mediaFeedback"];
-  eval = values: (lib.evalModules {modules = [../../../lib/options.nix {variables.desktopStyle = values;}];}).config.variables.desktopStyle;
+  eval = values: (lib.evalModules {modules = [../../../home/options.nix {variables.desktopStyle = values;}];}).config.variables.desktopStyle;
   enabled = cfg: builtins.filter (key: cfg.${key}.enable) keys;
   defaults = eval {};
   independent = builtins.all (key: enabled (eval {${key}.enable = true;}) == [key]) keys;

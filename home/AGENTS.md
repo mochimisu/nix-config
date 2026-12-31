@@ -1,13 +1,13 @@
 # Home Manager
 
-Use [typed policy](../lib/options.nix) for configurable values and [derived capabilities](capabilities.nix) for desktop availability. Check the [desktop matrix](../projects/desktop-tools/style-tests/README.md) after changing either.
+Use [typed policy](options.nix) for configurable values and [derived capabilities](capabilities.nix) for desktop availability. Check the [desktop matrix](../projects/desktop-tools/style-tests/README.md) after changing either.
 
 ## Desktop ownership
 
 - UWSM owns the graphical session: keep Home Manager's Hyprland systemd integration disabled when UWSM is enabled.
 - Home Manager conditional file overrides must gate the file entry (or `xdg.configFile`), not only its `onChange` leaf. The latter leaves an empty `mako/config` entry on headless Gaia and fails evaluation with a missing `source`. Keep the Mako reload override gated by both `linuxGui` and `nestedDesktop`.
 - Hyprland Lua gradient options require `{ colors = {...}, angle = 45 }`, not legacy multi-color strings. After changing generated Hyprland settings, run the pinned `Hyprland --verify-config -c <generated-file>`; Nix evaluation/build alone does not validate the compositor parser.
-- Desktop styling defaults are capability-based in `home/capabilities.nix`, `home/theme/default.nix` and `system/desktop/style`; see `docs/desktop-style.md` for SteamOS exceptions. Shared boot styling uses `system/desktop/style/boot.nix` and `home/theme/app-palette.json` and deterministic generated PNGs. Preserve the shared GRUB policy, recovery menu, verbosity and disabled Plymouth. Use `nixos-rebuild boot` to stage a boot-only change without switching the running desktop; firmware/NVIDIA handoff still needs a real boot check. See `docs/blackmoon-boot-style.md`.
+- Desktop styling defaults are capability-based in `home/capabilities.nix`, `home/theme/default.nix` and `system/desktop/style`; see `docs/desktop-style.md` for SteamOS exceptions. Shared boot styling uses `system/desktop/style/boot.nix` and `lib/app-palette.json` and deterministic generated PNGs. Preserve the shared GRUB policy, recovery menu, verbosity and disabled Plymouth. Use `nixos-rebuild boot` to stage a boot-only change without switching the running desktop; firmware/NVIDIA handoff still needs a real boot check. See `docs/blackmoon-boot-style.md`.
 - Shared ChatGPT hidden startup is declared in `home/apps/chatgpt.nix` for graphical Linux clients. Native UWSM desktops use a graphical-session user service; SteamOS uses XDG autostart only, avoiding a second nested-Hyprland launch that reveals the existing app. The Nix-owned window-options JSON sets only `startMinimized=true`; Mini/pet visibility is app-owned. Headless Gaia and Darwin are excluded.
 - The `sekai-shell` flake provides the launcher and user service. Keep desktop capability defaults and bindings in `home/theme/`, the sidebar and its scripts in `home/apps/quickshell/sidebar/`, and host overrides under `variables.quickshellSidebar`. Blackmoon still needs Eww for sysmon. See [project sources](../docs/standalone-projects.md) for Sekai Shell, dot-executor, Wikimem and in-tree BlackVue Sync development.
 

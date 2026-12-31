@@ -4,7 +4,8 @@
   lib,
   ...
 }: let
-  vault = "/home/steamos/Obsidian Vault";
+  obsidian = import ../../../lib/obsidian.nix;
+  vault = "${config.home.homeDirectory}/Obsidian Vault";
   others = lib.filterAttrs (n: _: n != "obsidian") config.services.syncthing.settings.folders;
   overlaps = a: b: a == b || lib.hasPrefix "${a}/" b || lib.hasPrefix "${b}/" a;
 in {
@@ -21,7 +22,7 @@ in {
   services.syncthing = {
     enable = true;
     settings.devices.gaia = {
-      id = "XQIBVXP-GOKDEV5-SZ2JD43-VQTHAFK-XWEQW6R-JZUP7W3-OPG5OJ3-PCEO5AH";
+      id = obsidian.gaiaId;
       addresses = lib.mkDefault ["tcp://192.168.1.35:22000"];
     };
     settings.options = {
@@ -31,18 +32,13 @@ in {
       natEnabled = lib.mkDefault false;
       listenAddresses = lib.mkDefault ["tcp://127.0.0.1:22000"];
     };
-    settings.folders.obsidian = {
-      id = "obsidian";
-      label = "Obsidian";
-      path = vault;
-      type = "sendreceive";
-      devices = ["gaia"];
-      ignorePatterns = ["(?d).obsidian/workspace.json" "(?d).obsidian/workspace-mobile.json"];
-      versioning = {
-        type = "trashcan";
-        params.cleanoutDays = "30";
+    settings.folders.obsidian =
+      obsidian.folder
+      // {
+        path = vault;
+        type = "sendreceive";
+        devices = ["gaia"];
       };
-    };
   };
   # No SD dependency: Obsidian must keep working when removable media is absent.
 }

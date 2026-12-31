@@ -1,4 +1,4 @@
-# Shared policy vocabulary for NixOS and Home Manager. App-owned settings remain
+# Local Home Manager options for this repository. App-owned settings remain
 # extensible only where they intentionally pass through to an upstream format.
 {
   config,
@@ -13,7 +13,9 @@
   settings = option (types.attrsOf types.anything);
 in {
   options.variables = {
-    isGui = bool true "Enable graphical Home Manager settings.";
+    defaultApps = bool false "Enable host settings for the default apps.";
+    gaming = bool false "Enable host gaming settings with the gaming app group.";
+    isGui = bool false "Enable graphical Home Manager settings.";
     nestedDesktop = bool false "Run desktop settings inside an existing host session.";
     desktopStyle = {
       kirakira = {
@@ -84,10 +86,6 @@ in {
         workspace_swipe_touch = true;
         workspace_swipe_cancel_ratio = 0.15;
       } "Upstream Hyprland gesture settings.";
-      sddmKeyboard = bool false "Enable the patched SDDM virtual keyboard.";
-      sddmKeyboardMaxWidth = option types.ints.positive 1440 "Maximum SDDM keyboard width.";
-      sddmKeyboardLayout = option (types.nullOr (types.enum ["qwerty" "dvorak-custom"])) null "SDDM layout; null follows the system keymap.";
     };
   };
-  config._module.args.variables = config.variables;
 }

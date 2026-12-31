@@ -5,12 +5,12 @@
   ...
 }: {
   imports = [./networking/steam-frame.nix];
+  # Local policy
+  gaming.performance = "mobile";
+
+  # NixOS
   networking.hostName = "oasis";
-  gaming.performance = {
-    enable = true;
-    mobileAcGovernor = true;
-  };
-  services.ananicy.extraRules = lib.mkAfter [
+  services.ananicy.extraRules = lib.mkIf config.services.ananicy.enable (lib.mkAfter [
     {
       name = "sddm";
       type = "IN_DIFF";
@@ -27,11 +27,7 @@
       name = "sddm-greeter-qt6";
       type = "IN_DIFF";
     }
-  ];
-  variables.touchscreen = {
-    sddmKeyboard = true;
-    sddmKeyboardLayout = "qwerty";
-  };
+  ]);
   # mt7925 stability: prefer iwd and avoid legacy wext path.
   networking.networkmanager.wifi.backend = "iwd";
   networking.wireless.driver = "nl80211";
@@ -41,18 +37,10 @@
     bash
     acpid
     asusctl
-    ydotool
 
     # adjust tdp
     ryzenadj
     powercap
-    s-tui
-
-    # notes
-    styluslabs-write-bin
-
-    # on screen keyboard
-    wvkbd
   ];
 
   # gnupg
@@ -83,12 +71,11 @@
   services.udev.extraRules = ''
     ACTION=="add", KERNEL=="0003:0B05:1A30.*", SUBSYSTEM=="hid", \
     RUN+="${config.environment.etc."scripts/touchpad-fix.sh".source}"
-    SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHSCREEN}=="1", SYMLINK+="input/touchscreen"
     ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="636e", ATTR{power/control}="on"
   '';
 
   # palm rejection
-  services.libinput = {
+  services.libinput = lib.mkIf config.programs.hyprland.enable {
     enable = true;
     touchpad = {
       additionalOptions = ''
@@ -146,22 +133,18 @@
     asusd = {
       enable = true;
     };
-    pipewire = {
+    pipewire = lib.mkIf config.services.pipewire.enable {
       audio.enable = true;
-      pulse.enable = true;
       alsa.enable = true;
       alsa.support32Bit = true;
       jack.enable = true;
     };
     displayManager.sddm = {
       wayland.enable = lib.mkForce false; # force X11
-      settings.General.GreeterEnvironment = lib.mkForce "QT_VIRTUALKEYBOARD_STYLE=compact,QT_VIRTUALKEYBOARD_LAYOUT_PATH=/etc/xdg/qtvirtualkeyboard/layouts,QML2_IMPORT_PATH=/etc/xdg/qtvirtualkeyboard/qml";
     };
-    xserver.enable = lib.mkForce true; # force X11
+    xserver.enable = lib.mkForce config.programs.hyprland.enable; # force X11
     xserver.videoDrivers = ["modesetting"];
   };
-
-  users.users.brandon.extraGroups = lib.mkAfter ["input"];
 
   systemd.services.asus-shutdown = {
     overrideStrategy = "asDropin";
@@ -184,15 +167,6 @@
         ${pkgs.asusctl}/bin/asusctl fan-curve --mod-profile balanced --fan cpu --data "25:2,30:4,40:8,55:18,70:60,80:85,90:100,95:100"
         ${pkgs.asusctl}/bin/asusctl fan-curve --mod-profile balanced --fan gpu --data "25:2,30:4,45:10,60:22,75:70,85:90,90:100,95:100"
       '';
-    };
-  };
-
-  systemd.services.ydotoold = {
-    description = "ydotool daemon";
-    wantedBy = ["multi-user.target"];
-    serviceConfig = {
-      ExecStart = "${pkgs.ydotool}/bin/ydotoold --socket-path=/run/ydotoold.socket --socket-perm=0666";
-      Restart = "on-failure";
     };
   };
 

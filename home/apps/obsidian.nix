@@ -10,6 +10,8 @@
     then defaultVaultPath
     else config.variables.obsidianVaultPath;
 in {
+  home.packages = lib.optional config.variables.isGui pkgs.obsidian;
+
   programs.nixvim.plugins.obsidian = {
     enable = true;
     settings = {
@@ -30,8 +32,9 @@ in {
     text = "";
   };
 
-  xdg.configFile."obsidian/obsidian.json" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    force = true;
+  xdg.configFile."obsidian/obsidian.json" = lib.mkIf config.desktopCapabilities.linuxGui {
+    # Preserve existing SteamOS vault registrations.
+    force = !config.targets.genericLinux.enable;
     text = builtins.toJSON {
       vaults.vault = {
         path = vaultPath;

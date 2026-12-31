@@ -18,7 +18,7 @@
       Font = "Montserrat";
       HostName = lib.toUpper config.networking.hostName;
       VirtualKeyboardEnabled =
-        if config.variables.touchscreen.sddmKeyboard
+        if (config.services.displayManager.sddm.settings.General.InputMethod or "") == "qtvirtualkeyboard"
         then "true"
         else "false";
       Ink = p.ink;

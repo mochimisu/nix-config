@@ -1,6 +1,6 @@
 # Blackmoon volume overlay — 2026-10-26
 
-Implemented in `home/theme/kirakira/volume-overlay/{default.nix,notify.py,shell.qml}`. As of October 28, compatible homes on hosts importing `system/desktop/default.nix` enable it by default; see [shared kirakira policy](shared-kirakira.md). Existing media client, keybindings and audio control are unchanged. Mako's normal-volume category hook forwards each notification, including synchronous replacements, to a small Quickshell service; audio-error messages remain in Mako.
+Implemented in `home/theme/kirakira/volume-overlay/{default.nix,notify.py,shell.qml}`. As of October 28, native desktops importing `home/apps/hypr/default.nix` enable it by default; see [shared kirakira policy](shared-kirakira.md). Existing media client, keybindings and audio control are unchanged. Mako's normal-volume category hook forwards each notification, including synchronous replacements, to a small Quickshell service; audio-error messages remain in Mako.
 
 The dark existing app palette uses teal/lavender/warm-white four-point stars. The card sits 38 logical pixels above the usable bottom edge. The hook queries the focused output and its reserved bottom inset on each notification; Qt handles scale and rotation. No fixed connector assumption. Empty input region and no keyboard focus. 24 particles per event, maximum 72, lifetime 760ms; repaint timer stops with zero particles. Card holds 1600ms after each event, fades for 160ms, then unmaps.
 

@@ -1,10 +1,13 @@
-{pkgs, ...}: {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   networking.hostName = "glasscastle";
   environment.systemPackages = with pkgs; [
     framework-tool
     fw-ectool
-
-    bolt
   ];
 
   systemd.services.fprintd = {
@@ -13,7 +16,7 @@
   };
 
   services.fprintd.enable = true;
-  security.pam.services.hyprlock.fprintAuth = true;
+  security.pam.services.hyprlock = lib.mkIf config.programs.hyprland.enable {fprintAuth = true;};
   security.pam.services.sudo.fprintAuth = true;
   security.pam.services.login.fprintAuth = true;
 

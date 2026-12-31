@@ -45,6 +45,7 @@
 
   matterPairInteractiveTool = pkgs.writeShellApplication {
     name = "matter-pair-interactive";
+    runtimeEnv.MATTER_WS_URL = config.gaia.homeAssistant.matterjs.wsUrl;
     runtimeInputs = [pythonEnv];
     text = ''
       export MATTER_DESIRED_PAIRINGS_JSON='${matterDesiredPairingsJson}'

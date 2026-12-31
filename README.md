@@ -6,18 +6,20 @@ and pinned inputs each machine uses.
 
 | System | Outputs | Start here |
 | --- | --- | --- |
-| NixOS desktop | [Blackmoon](machines/blackmoon/), [Glasscastle](machines/glasscastle/), [Oasis](machines/oasis/), [Espresso](machines/espresso/) | [Desktop profile](system/desktop/) and [user session](home/desktop/) |
+| NixOS desktop | [Blackmoon](machines/blackmoon/), [Glasscastle](machines/glasscastle/), [Oasis](machines/oasis/), [Espresso](machines/espresso/) | [Graphical defaults](system/common-gui.nix) and [Hyprland](home/apps/hypr/) |
 | NixOS server | [Gaia](machines/gaia/) | [Services and recovery](machines/gaia/README.md) |
-| nix-darwin | [m2-air](machines/m2-air/), [oai-dev](machines/oai-dev/) | [macOS defaults](system/darwin/) and [user settings](home/platforms/darwin.nix) |
+| nix-darwin | [m2-air](machines/m2-air/), [oai-dev](machines/oai-dev/) | [macOS defaults](system/darwin.nix) and [user settings](home/platforms/darwin.nix) |
 | Standalone Home Manager | `brandon`, [deck@cove](machines/cove/), [steamos@comet](machines/comet/) | [Shared home](home/) and [SteamOS settings](home/platforms/steamos.nix) |
 
 ## Where changes go
 
 - Configure a single machine in `machines/<name>/`. Its `home/` directory owns
   account settings.
-- Share system policy in [system](system/) and Home Manager settings in [home](home/).
-  [lib](lib/) contains constructors, [typed options](lib/options.nix) and
-  the [application catalog](lib/packages.nix).
+- Put shared system settings in [common.nix](system/common.nix),
+  [common-gui.nix](system/common-gui.nix) or [darwin.nix](system/darwin.nix).
+- Install each user app alongside its settings in [home/apps](home/apps/).
+  Select it through [default](home/apps/default.nix), [gaming](home/apps/gaming.nix)
+  or [3D printing](home/apps/3d-printing.nix). A machine can also import it directly.
 - Build a first-party tool in [projects](projects/README.md) or package third-party
   software in [pkgs](pkgs/README.md). Each component has its own flake and owns
   its patches and tests.

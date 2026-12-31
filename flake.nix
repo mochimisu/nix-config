@@ -1,7 +1,7 @@
 {
   description = "Shared NixOS, nix-darwin and Home Manager configurations";
   inputs = {
-    # System and Home Manager modules
+    # Upstream NixOS, nix-darwin and Home Manager modules
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nix-darwin = {
       url = "github:LnL7/nix-darwin";
@@ -24,7 +24,7 @@
       url = "github:gmodena/nix-flatpak";
     };
 
-    # Published projects
+    # External projects pinned from GitHub
     dashcam-viewer = {
       url = "github:mochimisu/dashcam-viewer";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,7 +68,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # First-party tools
+    # Local tools in projects/
     blackvue-sync = {
       url = "path:./projects/blackvue-sync";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -94,7 +94,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Third-party packaging and compatibility fixes
+    # Local package definitions and overlays in pkgs/
     avante-nvim = {
       url = "path:./pkgs/avante-nvim";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -168,6 +168,7 @@
     nixpkgs,
     ...
   } @ inputs: let
+    inherit (nixpkgs) lib;
     pkgsX86Linux = import nixpkgs {
       system = "x86_64-linux";
       config.allowUnfree = true;
@@ -176,73 +177,216 @@
       pkgs.callPackage "${inputs.dot-executor}/package.nix" {
         codex = inputs.codex-cli.lib.mkPackage pkgs;
       };
-    mkNixosHost = import ./lib/mkNixosHost.nix inputs;
-    mkDarwinHost = import ./lib/mkDarwinHost.nix inputs;
-    mkHome = import ./lib/mkHome.nix inputs;
-    desktop = ./system/desktop;
-    gaming = ./system/gaming;
-    touchscreen = ./system/desktop/touchscreen.nix;
+
+    # System and Home Manager meet here. Each machine selects its own modules below.
+    common = {config, ...}: {
+      imports = [
+        ./system/common.nix
+        ./system/options.nix
+        ./system/boot-efi.nix
+        inputs.home-manager.nixosModules.home-manager
+      ];
+      home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        extraSpecialArgs = {inherit inputs;};
+        sharedModules = [
+          self.homeModules.home
+          {programs.wikimem = {inherit (config.services.wikimemClient) enable keyFile;};}
+        ];
+      };
+    };
+    defaultApps = {home-manager.sharedModules = [./home/apps];};
+    gui = {
+      imports = [./system/common-gui.nix];
+      home-manager.sharedModules = [./home/apps/hypr];
+    };
+    touchscreen = {config, ...}: {
+      imports = [./system/desktop/touchscreen.nix];
+      home-manager.sharedModules = lib.optional config.programs.hyprland.enable ./home/desktop/touchscreen.nix;
+    };
+    gaming = {config, ...}: {
+      imports = [./system/gaming.nix];
+      home-manager.sharedModules = lib.optional config.programs.hyprland.enable ./home/apps/gaming.nix;
+    };
+    printing = {config, ...}:
+      lib.mkIf config.programs.hyprland.enable {
+        services.flatpak.enable = true;
+        home-manager.sharedModules = [./home/apps/3d-printing.nix];
+      };
+
+    darwin = {
+      imports = [./system/darwin.nix inputs.home-manager.darwinModules.home-manager];
+      home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        extraSpecialArgs = {inherit inputs;};
+        sharedModules = [self.homeModules.home ./home/platforms/darwin.nix];
+      };
+    };
+    standalone = {
+      imports = [self.homeModules.home ./system/nix];
+      programs.home-manager.enable = true;
+      nixConfig.standalone = true;
+    };
   in
     (import ./lib/development.nix {
       inherit nixpkgs;
       src = self.outPath;
     })
     // {
-      nixosConfigurations = builtins.mapAttrs mkNixosHost {
-        blackmoon = {
-          profiles = [desktop gaming];
-          homeArgs.skwdSuite = inputs.skwd-wall.packages.x86_64-linux.default;
-        };
-        espresso.profiles = [desktop gaming touchscreen];
-        gaia.profiles = [inputs.sops-nix.nixosModules.sops];
-        glasscastle.profiles = [desktop gaming];
-        oasis.profiles = [desktop gaming touchscreen];
-      };
+      homeModules.home = ./home;
 
-      darwinConfigurations = builtins.mapAttrs mkDarwinHost {
-        m2-air = {
-          user = "brandonwang";
-          backupFileExtension = "before-m2-air";
-        };
-        oai-dev = {
-          user = "brandonw";
-          homeModules = [./home/desktop];
-        };
-      };
-
-      homeConfigurations = builtins.mapAttrs mkHome {
-        "deck@cove" = {modules = [./machines/cove/home ./home/platforms/steamos.nix];};
-        "steamos@comet" = {
-          system = "aarch64-linux";
-          modules = [./machines/comet/home ./home/platforms/steamos.nix];
-        };
-        brandon = {
+      nixosConfigurations = {
+        blackmoon = nixpkgs.lib.nixosSystem {
+          specialArgs = {inherit inputs;};
           modules = [
+            common
+            defaultApps
+            gui
+            gaming
+            printing
+            ./machines/blackmoon/hardware-configuration.nix
+            ./machines/blackmoon/configuration.nix
+            ({config, ...}: {
+              home-manager.users.brandon =
+                if config.programs.hyprland.enable
+                then ./machines/blackmoon/home/desktop.nix
+                else ./machines/blackmoon/home;
+            })
+          ];
+        };
+        espresso = nixpkgs.lib.nixosSystem {
+          specialArgs = {inherit inputs;};
+          modules = [
+            common
+            defaultApps
+            gui
+            gaming
+            printing
+            touchscreen
+            ./machines/espresso/hardware-configuration.nix
+            ./machines/espresso/configuration.nix
+            {home-manager.users.brandon = ./machines/espresso/home;}
+          ];
+        };
+        gaia = nixpkgs.lib.nixosSystem {
+          specialArgs = {inherit inputs;};
+          modules = [
+            common
+            defaultApps
+            ./machines/gaia/hardware-configuration.nix
+            ./machines/gaia/configuration.nix
+            {home-manager.users.brandon = ./machines/gaia/home;}
+          ];
+        };
+        glasscastle = nixpkgs.lib.nixosSystem {
+          specialArgs = {inherit inputs;};
+          modules = [
+            common
+            defaultApps
+            gui
+            gaming
+            printing
+            ./machines/glasscastle/hardware-configuration.nix
+            ./machines/glasscastle/configuration.nix
+            {home-manager.users.brandon = ./machines/glasscastle/home;}
+          ];
+        };
+        oasis = nixpkgs.lib.nixosSystem {
+          specialArgs = {inherit inputs;};
+          modules = [
+            common
+            defaultApps
+            gui
+            gaming
+            printing
+            touchscreen
+            ./machines/oasis/hardware-configuration.nix
+            ./machines/oasis/configuration.nix
+            {home-manager.users.brandon = ./machines/oasis/home;}
+          ];
+        };
+      };
+
+      darwinConfigurations = {
+        m2-air = inputs.nix-darwin.lib.darwinSystem {
+          system = "aarch64-darwin";
+          specialArgs = {inherit inputs;};
+          modules = [
+            darwin
+            defaultApps
+            ./machines/m2-air/configuration.nix
+            {
+              system.primaryUser = "brandonwang";
+              home-manager.backupFileExtension = "before-m2-air";
+              home-manager.users.brandonwang = {
+                imports = [./machines/m2-air/home];
+                nixConfig.target = "m2-air";
+              };
+            }
+          ];
+        };
+        oai-dev = inputs.nix-darwin.lib.darwinSystem {
+          system = "aarch64-darwin";
+          specialArgs = {inherit inputs;};
+          modules = [
+            darwin
+            defaultApps
+            ./machines/oai-dev/configuration.nix
+            {
+              system.primaryUser = "brandonw";
+              home-manager.users.brandonw = {
+                imports = [./machines/oai-dev/home];
+                nixConfig.target = "oai-dev";
+              };
+            }
+          ];
+        };
+      };
+
+      homeConfigurations = {
+        brandon = inputs.home-manager.lib.homeManagerConfiguration {
+          pkgs = pkgsX86Linux;
+          extraSpecialArgs = {inherit inputs;};
+          modules = [
+            standalone
+            ./home/apps
             ./home/desktop
+            ./home/apps/gaming.nix
             {
               home.username = "brandon";
               home.homeDirectory = "/home/brandon";
             }
           ];
         };
-      };
-
-      homeModules.home = {
-        imports = [
-          inputs.sekai-shell.homeManagerModules.default
-          inputs.dot-executor.homeManagerModules.default
-          ({
-            lib,
-            pkgs,
-            ...
-          }: {
-            services.dot-executor.package = lib.mkDefault (dotExecutorFor pkgs);
-          })
-          inputs.tmux-rex-bridge.homeModules.default
-          inputs.wikimem-skill.homeManagerModules.default
-          inputs.nixvim.homeModules.nixvim
-          ./home
-        ];
+        "deck@cove" = inputs.home-manager.lib.homeManagerConfiguration {
+          pkgs = pkgsX86Linux;
+          extraSpecialArgs = {inherit inputs;};
+          modules = [
+            standalone
+            ./home/apps
+            ./home/platforms/steamos.nix
+            ./home/apps/gaming.nix
+            ./machines/cove/home
+            {nixConfig.target = "deck@cove";}
+          ];
+        };
+        "steamos@comet" = inputs.home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs {
+            system = "aarch64-linux";
+            config.allowUnfree = true;
+          };
+          extraSpecialArgs = {inherit inputs;};
+          modules = [
+            standalone
+            ./home/apps
+            ./home/platforms/steamos.nix
+            ./home/apps/gaming.nix
+            ./machines/comet/home
+            {nixConfig.target = "steamos@comet";}
+          ];
+        };
       };
 
       packages.x86_64-linux = {

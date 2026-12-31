@@ -37,27 +37,12 @@
   manifest = pkgs.writeText "cove-steam-apps.json" (builtins.toJSON apps);
   register = tools.register "cove-steam-apps" manifest;
 in {
-  imports = [
-    (args:
-      import "${inputs.flatpaks}/modules/home-manager.nix" (args
-        // {
-          pkgs = pkgs // {flatpak = tools.nativeFlatpak;};
-        }))
+  services.flatpak.packages = [
+    {
+      appId = "rocks.shy.VacuumTube";
+      origin = "flathub";
+    }
   ];
-  services.flatpak = {
-    enable = true;
-    packages = [
-      {
-        appId = "rocks.shy.VacuumTube";
-        origin = "flathub";
-      }
-    ];
-    uninstallUnmanaged = false;
-    uninstallUnused = false;
-    update.onActivation = false;
-    update.auto.enable = false;
-    restartOnFailure.enable = false;
-  };
   home.packages = [vacuumtube register];
   xdg.desktopEntries.cove-vacuumtube = {
     name = "VacuumTube";

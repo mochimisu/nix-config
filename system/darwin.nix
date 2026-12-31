@@ -1,13 +1,17 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
   user = config.system.primaryUser;
 in {
-  imports = [./aerospace.nix];
   nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = ["nix-command" "flakes"];
+  nix.settings = {
+    experimental-features = ["nix-command" "flakes"];
+    max-jobs = lib.mkDefault 4;
+    cores = lib.mkDefault 6;
+  };
   programs.zsh.enable = true;
   homebrew.enable = true;
   users.users.${user} = {

@@ -2,23 +2,16 @@
   config,
   lib,
   pkgs,
-  osConfig ? {},
+  inputs,
   ...
-}: let
-  host = osConfig.networking.hostName or "standalone";
-in {
+}: {
+  imports = [inputs.wikimem-skill.homeManagerModules.default];
+
   programs.wikimem = {
-    enable = lib.mkDefault (pkgs.stdenv.hostPlatform.isLinux && host != "oai-dev" && (osConfig.services.wikimemClient.enable or true));
+    enable = lib.mkDefault pkgs.stdenv.hostPlatform.isLinux;
     url = "https://wikimem.bwang.dev/mcp";
-    keyFile = osConfig.services.wikimemClient.keyFile or "${config.home.homeDirectory}/.config/wikimem/codex.key";
-    localUrl =
-      if host == "gaia"
-      then "http://127.0.0.1:4783/mcp"
-      else null;
-    sshTarget =
-      if host == "gaia"
-      then null
-      else "brandon@gaia";
+    keyFile = lib.mkDefault "${config.home.homeDirectory}/.config/wikimem/codex.key";
+    sshTarget = lib.mkDefault "brandon@gaia";
   };
 
   # Account plugins can provide Wikimem even without the local MCP bridge.
@@ -26,8 +19,8 @@ in {
   home.activation.wikimemInstructions =
     lib.mkIf
     (config.programs.wikimem.enable
-      || host == "m2-air"
-      || (pkgs.stdenv.hostPlatform.isLinux && builtins.elem config.home.username ["deck" "steamos"]))
+      || pkgs.stdenv.hostPlatform.isDarwin
+      || config.targets.genericLinux.enable)
     (lib.hm.dag.entryAfter ["writeBoundary"] ''
       (
         set -eu

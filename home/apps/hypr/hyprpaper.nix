@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  variables,
   ...
 }: let
   turquoiseTree = builtins.fetchurl {
@@ -13,7 +12,7 @@
     sha256 = "sha256:1qz2wzpc7ylhrca9r3yfrm5jf56as3lrlwhi092myg17zgmgmcbi";
   };
 in {
-  imports = [../../../lib/options.nix];
+  home.packages = [pkgs.hyprpaper];
 
   home.file.".config/hypr/turquoiseTree.jpg".source = turquoiseTree;
   home.file.".config/hypr/dusk.jpg".source = dusk;
@@ -41,6 +40,6 @@ in {
         path = ${config.home.homeDirectory}/.config/hypr/dusk.jpg
       }
     ''}
-    ${variables.hyprpaper-config or ""}
+    ${config.variables.hyprpaper-config}
   '';
 }

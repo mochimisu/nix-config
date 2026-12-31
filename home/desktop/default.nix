@@ -1,34 +1,26 @@
 # Home Manager desktop/session settings, separate from shared applications.
 {
   config,
-  pkgs,
   lib,
   ...
 }: let
-  nestedDesktop = config.variables.nestedDesktop;
-  inherit (config.desktopCapabilities) linuxGui;
+  inherit (config.desktopCapabilities) linuxGui externalDesktop;
 in {
   imports = [
-    ../apps/quickshell
+    ./tools.nix
+    ../apps/quickshell/sidebar
     ../apps/mako.nix
   ];
 
-  programs.zsh.sessionVariables = lib.mkIf (!nestedDesktop) {
-    SDL_VIDEODRIVER = "wayland";
-    SSH_AUTH_SOCK = lib.optionalString pkgs.stdenv.hostPlatform.isLinux "/run/user/$(id -u)/gcr/ssh";
-  };
+  variables.isGui = true;
 
-  xdg.mimeApps = lib.mkIf (linuxGui && !nestedDesktop) {
-    enable = true;
-    defaultApplications = {
-      "x-scheme-handler/http" = "chromium-browser.desktop";
-      "x-scheme-handler/https" = "chromium-browser.desktop";
-      "text/html" = "chromium-browser.desktop";
-    };
+  programs.zsh.sessionVariables = lib.mkIf (linuxGui && !externalDesktop) {
+    SDL_VIDEODRIVER = "wayland";
+    SSH_AUTH_SOCK = "/run/user/$(id -u)/gcr/ssh";
   };
 
   # Dark mode
-  dconf.settings = lib.mkIf (linuxGui && !nestedDesktop) {
+  dconf.settings = lib.mkIf (linuxGui && !externalDesktop) {
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
     };
@@ -43,42 +35,6 @@ in {
 
     gtk4.extraConfig = {
       "gtk-application-prefer-dark-theme" = "1";
-    };
-  };
-
-  # per-app translucency
-  xdg.configFile."gtk-3.0/gtk.css" = lib.mkIf linuxGui {
-    source = builtins.toFile "gtk.css" ''
-      .thunar .sidebar .view {
-        background-color: rgba(0,0,0,0.3);
-      }
-      .thunar .standard-view .view {
-        background-color: rgba(0,0,0,0.2);
-      }
-      .thunar toolbar {
-        background-color: rgba(0,0,0,0.1);
-      }
-      .thunar,
-      .thunar menubar,
-      .thunar .shortcuts-pane
-      {
-        background-color: rgba(0,0,0,0.5);
-      }
-      .thunar toolbar > * > * > * > *
-      {
-        background-color: rgba(0,0,0,0.3);
-      }
-    '';
-  };
-
-  xdg.desktopEntries = lib.mkIf linuxGui {
-    "xivlauncher-rb" = {
-      name = "XIVLauncher-RB";
-      icon = "xivlauncher";
-      exec = "sh -c \"SDL_VIDEODRIVER=wayland XIVLauncher.Core\"";
-      terminal = false;
-      type = "Application";
-      categories = ["Game"];
     };
   };
 }

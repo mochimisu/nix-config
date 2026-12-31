@@ -6,7 +6,6 @@ inputs: let
     system = "x86_64-linux";
     modules = [
       "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
-      ../../lib/options.nix
       inputs.sops-nix.nixosModules.sops
       ({lib, ...}: {
         boot.supportedFilesystems = lib.mkForce filesystems;
@@ -14,13 +13,8 @@ inputs: let
         # Both the installer and Gaia set this for Redis.
         boot.kernel.sysctl."vm.overcommit_memory" = lib.mkForce "1";
       })
-      ../../system
+      ../../system/common.nix
       ./configuration.nix
-      inputs.home-manager.nixosModules.home-manager
-      {
-        home-manager.useGlobalPkgs = true;
-        home-manager.useUserPackages = true;
-      }
     ];
   };
 in

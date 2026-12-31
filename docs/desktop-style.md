@@ -2,7 +2,7 @@
 
 The approved application and shell styles are shared defaults, selected by
 capability in `home/theme/default.nix`, not by hostname. Typed options remain
-independently overridable in `lib/options.nix`; their bare defaults are false when the
+independently overridable in `home/options.nix`; their bare defaults are false when the
 policy module is absent.
 
 | Target | App colors | GTK/Qt integration | Mako appearance | Shell / phone / media | SDDM | GRUB / console |
@@ -26,7 +26,7 @@ this module never enables a notification daemon. Shell/phone defaults require
 native managed Hyprland; media feedback additionally requires Mako. Standalone
 Home Manager cannot own system greeters or bootloaders.
 
-`system/desktop/session.nix` imports `system/desktop/style`: the greeter defaults on for existing
+`system/common-gui.nix` imports `system/desktop/style`: the greeter defaults on for existing
 SDDM, and boot/console appearance for existing SDDM plus GRUB. Gaia does not import
 the desktop module. No compositor, SDDM or bootloader is newly enabled by styling.
 The greeter and boot label use each host's name. Touchscreen greeters load the

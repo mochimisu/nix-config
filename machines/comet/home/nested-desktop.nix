@@ -99,23 +99,15 @@
     '';
   };
 in {
-  imports = [
-    ../../../home/desktop
-    ../../../home/apps/hypr/hyprpaper.nix
-    ../../../home/apps/hypr/hyprland.nix
-    ../../../home/apps/hypr/hyprland-binds-common.nix
-    ../../../home/apps/hypr/hyprland-binds-qwerty.nix
-    ../../../home/apps/hypr/hyprland-binds-dvorak.nix
-  ];
+  imports = [../../../home/apps/hypr];
+
+  # Local desktop options
   variables.nestedDesktop = true;
   variables.keyboardLayout = "qwerty";
-  home.packages = [launcher terminal pkgs.hyprpaper pkgs.wl-clipboard pkgs.cliphist];
+
+  # Home Manager
+  home.packages = [launcher terminal];
   wayland.windowManager.hyprland = {
-    enable = true;
-    package = pkgs.hyprland;
-    portalPackage = null;
-    configType = "lua";
-    systemd.enable = false;
     settings = {
       monitor = [
         {

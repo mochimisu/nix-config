@@ -1,12 +1,11 @@
 {
   lib,
-  variables,
+  config,
   ...
 }: let
   lua = lib.generators.mkLuaInline;
 in {
-  imports = [../../../lib/options.nix];
-  wayland.windowManager.hyprland.settings = lib.mkIf (variables.keyboardLayout == "qwerty") {
+  wayland.windowManager.hyprland.settings = lib.mkIf (config.variables.keyboardLayout == "qwerty") {
     bind = [
       {_args = [(lua "mod .. \" + q\"") (lua "hl.dsp.exec_cmd(terminal)")];}
       {_args = [(lua "mod .. \" + C\"") (lua "hl.dsp.window.close()")];}

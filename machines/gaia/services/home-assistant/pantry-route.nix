@@ -7,6 +7,7 @@
   pantryRouteTool = pkgs.writeShellApplication {
     name = "matter-pantry-route-trial";
     runtimeInputs = [pkgs.iproute2 pkgs.iputils pkgs.systemd];
+    runtimeEnv.MATTER_WS_URL = config.gaia.homeAssistant.matterjs.wsUrl;
     text = ''
       exec ${pythonEnv}/bin/python3 -I ${./scripts/matter-pantry-route-trial.py} "$@"
     '';
@@ -16,6 +17,7 @@ in {
   system.build.matter-bedroom-route-trial = pkgs.writeShellApplication {
     name = "matter-bedroom-route-trial";
     runtimeInputs = [pkgs.iproute2 pkgs.systemd];
+    runtimeEnv.MATTER_WS_URL = config.gaia.homeAssistant.matterjs.wsUrl;
     text = ''
       exec ${pythonEnv}/bin/python3 -I ${./scripts/matter-bedroom-route-trial.py} \
         ${./scripts/matter-device-route-recovery.py} ${./scripts/matter-pantry-route-trial.py} "$@"

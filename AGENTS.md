@@ -1,17 +1,17 @@
 # Working on nix-config
 
 Read [the architecture](docs/architecture.md) and the notes for the files
-you change. Host modules own machine policy. When a shared NixOS module
-needs a single-machine exception, gate it with `config.networking.hostName`.
-Select profiles explicitly in [flake.nix](flake.nix).
+you change. Keep single-machine exceptions under `machines/<name>/`.
+List each machine’s imports directly in [flake.nix](flake.nix).
 
 ## Boundaries
 
-- Keep the shared application catalog in [lib/packages.nix](lib/packages.nix)
-  and declare shared `variables` in [lib/options.nix](lib/options.nix).
-  [System modules](system/AGENTS.md) own the NixOS desktop session.
-  [Home Manager](home/AGENTS.md) owns user preferences and applications.
-  UWSM must remain the sole owner of its graphical session.
+- Keep user packages and settings together in [Home Manager](home/AGENTS.md).
+  Import the module from [default, gaming or 3D printing](home/apps/) or one
+  host’s home. Define local `variables` in [home/options.nix](home/options.nix).
+- Use [system modules](system/AGENTS.md) for hardware, boot, login and system
+  services. UWSM owns the native Hyprland session. Keep account settings out
+  of the recovery ISO.
 - Each immediate directory in [projects](projects/README.md) and
   [pkgs](pkgs/AGENTS.md) owns a flake. Keep tests with the component.
   Preserve explicit Nix substitutions and verify generated files after moves.

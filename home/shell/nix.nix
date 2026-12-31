@@ -4,9 +4,8 @@
   pkgs,
   ...
 }: let
-  inherit (config.nixConfig) checkout target darwinViaNixRun;
+  inherit (config.nixConfig) checkout target darwinViaNixRun standalone;
   inherit (pkgs.stdenv.hostPlatform) isDarwin;
-  standalone = config.targets.genericLinux.enable;
   repo = lib.escapeShellArg checkout;
   flake = "${repo}#${lib.escapeShellArg target}";
   darwin =
@@ -21,7 +20,9 @@
     else "nh os switch ${repo}";
   updateChatGPT = lib.optionalString (!standalone && !isDarwin) " && nix run .#update-chatgpt";
 in {
+  # Local checkout and deployment options, set by the flake or a machine.
   options.nixConfig = {
+    standalone = lib.mkEnableOption "standalone Home Manager rebuild commands";
     checkout = lib.mkOption {
       type = lib.types.str;
       default = "${config.home.homeDirectory}/stuff/nix-config";
@@ -30,7 +31,7 @@ in {
     target = lib.mkOption {
       type = lib.types.str;
       default = config.home.username;
-      description = "Home Manager or nix-darwin flake output selected by the host constructor.";
+      description = "Home Manager or nix-darwin flake output selected in flake.nix.";
     };
     darwinViaNixRun = lib.mkEnableOption "running nix-darwin through nix run";
   };
@@ -50,7 +51,7 @@ in {
     };
 
     # SteamOS checkouts are provisioned separately.
-    home.activation.cloneRepo = lib.hm.dag.entryAfter ["writeBoundary"] (lib.optionalString (!standalone) ''
+    home.activation.cloneRepo = lib.hm.dag.entryAfter ["writeBoundary"] (lib.optionalString (!config.targets.genericLinux.enable) ''
       set -e
       if [ -d ${repo} ]; then
         echo "skipping clone, nix-config exists"

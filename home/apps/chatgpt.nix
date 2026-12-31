@@ -1,4 +1,3 @@
-# Shared Linux desktop policy; the package remains owned by the app catalog.
 {
   config,
   lib,
@@ -10,6 +9,8 @@
   chatgpt = inputs.chatgpt.lib.mkPackage pkgs;
   genericLinux = config.targets.genericLinux.enable;
 in {
+  home.packages = lib.optional linuxGui chatgpt;
+
   # Also applies to manual launches; inverse flags can override these defaults.
   xdg.configFile."chatgpt-nix/window-options.json" = lib.mkIf linuxGui {
     text = builtins.toJSON {startMinimized = true;};

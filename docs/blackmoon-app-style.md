@@ -1,6 +1,6 @@
 # Blackmoon application palette
 
-`home/theme/app-palette.json` owns the charcoal application surfaces,
+`lib/app-palette.json` owns the charcoal application surfaces,
 pure-white normal text, teal selections and lavender secondary accents. Its
 [application module](../home/theme/apps.nix) follows the [shared desktop policy](desktop-style.md). The illustrated Sekai
 phone/sidebar/Hyprland/SDDM palette remains separate.

@@ -4,8 +4,8 @@
   lib,
   ...
 }: {
+  imports = [../../../home/apps/dot-executor.nix];
   services.dot-executor = {
-    enable = true;
     hostName = "gaia";
     environmentId = "ccarenv_b64_Y2NhcmVudl82YWYxMTc3ODVhMDQ4MTkxOTNlYjMwMmQzZjFhYjZmYw";
   };

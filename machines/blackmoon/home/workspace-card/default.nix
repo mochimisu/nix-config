@@ -2,7 +2,6 @@
   config,
   pkgs,
   lib,
-  osConfig,
   ...
 }: let
   configDir = "${config.xdg.configHome}/quickshell/workspace-card";
@@ -15,7 +14,7 @@
   '';
 in {
   xdg.configFile."quickshell/workspace-card/shell.qml".source = pkgs.replaceVars ./shell.qml {
-    hostnameJson = builtins.toJSON (lib.toUpper osConfig.networking.hostName);
+    hostnameJson = builtins.toJSON "BLACKMOON";
     paletteJson = builtins.readFile ../../../../home/theme/sekai-palette.json;
   };
   # QML owns the full entrance/exit; avoid a second compositor fade and ghost tail.

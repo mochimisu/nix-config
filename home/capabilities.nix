@@ -1,4 +1,4 @@
-# Derived Home Manager facts. Hosts choose policy through lib/options.nix.
+# Derived Home Manager facts. Hosts choose policy through home/options.nix.
 {
   config,
   pkgs,

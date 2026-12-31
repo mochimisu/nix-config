@@ -1,14 +1,18 @@
-{lib, ...}: {
+{
+  config,
+  lib,
+  ...
+}: {
+  # Local options from home/options.nix
   variables.keyboardLayout = "qwerty";
-  variables.quickshellSidebar.fontSize = "18px";
-  variables.quickshellSidebar.iconSize = "24";
-  variables.touchscreen = {
-    enable = true;
-    enableHyprgrass = true;
-    enableScroll = true;
-    onScreenKeyboard = false;
+  variables.quickshellSidebar = lib.mkIf config.variables.touchscreen.enable {
+    fontSize = "18px";
+    iconSize = "24";
   };
-  wayland.windowManager.hyprland.settings = {
+  variables.touchscreen.enableHyprgrass = config.variables.touchscreen.enable;
+
+  # Home Manager
+  wayland.windowManager.hyprland.settings = lib.mkIf config.desktopCapabilities.nativeHyprland {
     monitor = [
       {
         output = "eDP-1";
@@ -18,12 +22,12 @@
         transform = 3;
       }
     ];
-    config.input = {
+    config.input = lib.mkIf config.variables.touchscreen.enable {
       touchdevice = {
         transform = 3;
       };
     };
-    on = [
+    on = lib.mkIf config.variables.gaming [
       {
         _args = [
           "hyprland.start"
@@ -47,11 +51,5 @@
         action = lib.generators.mkLuaInline ''function() hl.dispatch(hl.dsp.focus({ workspace = "e+1" })) end'';
       }
     ];
-  };
-  imports = [
-    ../../../home/desktop/native.nix
-    ../../../home/desktop/touchscreen.nix
-  ];
-  home.shellAliases = {
   };
 }

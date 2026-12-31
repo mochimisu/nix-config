@@ -73,7 +73,6 @@
     "${pkgs.libsForQt5.qt5ct}/${pkgs.qt5.qtbase.qtPluginPrefix}"
     "${pkgs.qt6Packages.qt6ct}/${pkgs.qt6.qtbase.qtPluginPrefix}"
   ];
-  hl = fg: bg: {inherit fg bg;};
 in {
   config = lib.mkIf config.variables.desktopStyle.apps.enable (lib.mkMerge [
     (lib.mkIf config.variables.desktopStyle.apps.desktopIntegration.enable {
@@ -109,7 +108,7 @@ in {
       xdg.dataFile."icons/Papirus-Dark".source = "${pkgs.papirus-icon-theme}/share/icons/Papirus-Dark";
       xdg.dataFile."icons/Papirus".source = "${pkgs.papirus-icon-theme}/share/icons/Papirus";
     })
-    {
+    (lib.mkIf config.programs.kitty.enable {
       programs.kitty.settings = {
         inherit (p) background;
         foreground = p.text;
@@ -142,29 +141,8 @@ in {
         color7 = "#dedede";
         color15 = p.text;
       };
-      programs.nixvim.colorschemes.ayu.settings.overrides = lib.mkForce {
-        Normal = hl p.text p.background;
-        NormalFloat = hl p.text p.surface;
-        SignColumn = hl p.muted p.background;
-        FoldColumn = hl p.muted p.background;
-        Folded = hl p.muted p.surface;
-        CursorLine = {bg = p.surface;};
-        CursorColumn = {bg = p.surface;};
-        ColorColumn = {bg = p.surface;};
-        Visual = hl p.text p.selection;
-        Pmenu = hl p.text p.surface;
-        PmenuSel = hl p.text p.selection;
-        FloatBorder = hl p.teal p.surface;
-        WinSeparator = hl p.raised p.background;
-        StatusLine = hl p.text p.selection;
-        StatusLineNC = hl p.muted p.surface;
-        Comment = {
-          fg = p.muted;
-          italic = true;
-        };
-        Function = {fg = p.teal;};
-        Keyword = {fg = p.lavender;};
-      };
+    })
+    (lib.mkIf config.programs.rofi.enable {
       # Retain the existing Rofi layout while replacing its palette variables.
       programs.rofi.theme = lib.mkForce "blackmoon";
       xdg.configFile."rofi/themes/blackmoon.rasi".text = ''
@@ -175,6 +153,6 @@ in {
           fg0: ${p.text}; fg1: ${p.text}; fg2: ${p.teal};
         }
       '';
-    }
+    })
   ]);
 }

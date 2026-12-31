@@ -1,20 +1,35 @@
 {
   config,
-  pkgs,
   inputs,
+  pkgs,
   lib,
   ...
-}: let
-  isGaia = config.networking.hostName == "gaia";
-in {
+}: {
   imports = [
     ./nix
+    ./nix/cache.nix
     ./services/obsidian-sync.nix
     ./services/wikimem.nix
   ];
 
-  # Packages
-  environment.systemPackages = (import ../lib/packages.nix {inherit pkgs inputs;}).base;
+  # NixOS daemon and registry
+  nixpkgs.config.allowUnfree = true;
+  nix = {
+    extraOptions = "experimental-features = nix-command flakes";
+    registry = {
+      nixpkgs.flake = inputs.nixpkgs;
+      n.flake = inputs.nixpkgs;
+    };
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 7d";
+    };
+    optimise.automatic = true;
+  };
+
+  # System administration and recovery tools, including on the Gaia ISO.
+  environment.systemPackages = (import ../lib/packages.nix pkgs).tools;
 
   programs = {
     git.enable = true;
@@ -43,18 +58,6 @@ in {
 
   services.cloudflare-warp.enable = true;
 
-  services.syncthing = {
-    enable = true;
-    user = "brandon";
-    group = "users";
-    dataDir = lib.mkDefault "/home/brandon/Sync";
-    configDir = lib.mkDefault "/home/brandon/.config/syncthing";
-    guiAddress = lib.mkDefault "127.0.0.1:8384";
-    openDefaultPorts = true;
-    overrideDevices = lib.mkDefault false;
-    overrideFolders = lib.mkDefault false;
-  };
-
   # Power
   services.upower.enable = true;
 
@@ -67,22 +70,17 @@ in {
   # User
   users.users.brandon = {
     isNormalUser = true;
-    # The Gaia installer also imports this account without the host constructor.
+    # The Gaia installer also imports this account without a Home Manager profile.
     linger = true;
     extraGroups = ["wheel" "networkmanager"]; # Enable sudo + NetworkManager without admin auth.
-    packages = with pkgs; [
-      tree
-    ];
     shell = pkgs.zsh;
   };
 
   # Allow SSH for brandon
   services.openssh = {
     enable = true;
-    extraConfig = ''
-      AllowUsers brandon${lib.optionalString isGaia " teslausb"}
-    '';
     settings = {
+      AllowUsers = ["brandon"];
       PermitRootLogin = "no";
     };
   };

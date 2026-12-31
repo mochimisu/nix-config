@@ -1,7 +1,7 @@
-_: {
+{config, ...}: {
   programs.tmux = {
     enable = true;
-    shell = "/run/current-system/sw/bin/zsh";
+    shell = "${config.programs.zsh.package}/bin/zsh";
     sensibleOnTop = false;
     extraConfig = ''
             bind s split-window -c "#{pane_current_path}"

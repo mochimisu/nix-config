@@ -4,16 +4,20 @@
   pkgs,
   ...
 }: let
-  cfg = config.gaming.performance;
+  inherit (config.gaming) performance;
 in {
-  options.gaming.performance = {
-    enable = lib.mkEnableOption "gaming performance tuning";
-    desktopGovernor = lib.mkEnableOption "fixed performance CPU governor for desktop gaming systems";
-    mobileAcGovernor = lib.mkEnableOption "AC-aware CPU governor switching for mobile gaming systems";
-  };
-
-  config = lib.mkMerge [
+  config = lib.mkIf config.programs.hyprland.enable (lib.mkMerge [
     {
+      # Steam needs the NixOS runtime, firewall integration and kernel support.
+      programs.steam = {
+        enable = true;
+        extest.enable = true;
+        localNetworkGameTransfers.openFirewall = true;
+        extraCompatPackages = [pkgs.proton-ge-bin];
+      };
+      programs.gamemode.enable = true;
+      boot.kernelModules = ["ntsync"];
+
       # scx_lavd caused visible desktop microstutter on blackmoon.
       services.scx-loader.enable = false;
 
@@ -24,10 +28,10 @@ in {
         ACTION=="add", SUBSYSTEM=="block", KERNEL=="vd[a-z]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="kyber"
       '';
     }
-    (lib.mkIf cfg.desktopGovernor {
+    (lib.mkIf (performance == "desktop") {
       powerManagement.cpuFreqGovernor = "performance";
     })
-    (lib.mkIf cfg.enable {
+    (lib.mkIf (performance != "off") {
       services.irqbalance.enable = true;
       services.ananicy = {
         enable = true;
@@ -60,7 +64,7 @@ in {
         "vm.max_map_count" = 2147483642;
       };
     })
-    (lib.mkIf cfg.mobileAcGovernor {
+    (lib.mkIf (performance == "mobile") {
       systemd.services.ac-power-governor = {
         description = "Set CPU governor based on AC adapter state";
         wantedBy = ["multi-user.target"];
@@ -93,5 +97,5 @@ in {
         SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ACTION=="add|change", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ac-power-governor.service"
       '';
     })
-  ];
+  ]);
 }

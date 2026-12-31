@@ -7,38 +7,40 @@
   ...
 }: let
   tools = inputs.steamos-tools.lib.forPkgs pkgs;
-  apps = {
-    travel = {
-      name = "Travel Mode";
-      package = tools.travelMode;
-      binary = "comet-travel-mode";
-      desktopId = "comet-travel-mode";
-      icon = "preferences-system";
+  apps =
+    {
+      travel = {
+        name = "Travel Mode";
+        package = tools.travelMode;
+        binary = "comet-travel-mode";
+        desktopId = "comet-travel-mode";
+        icon = "preferences-system";
+      };
+      vacuumtube = {
+        name = "VacuumTube";
+        flatpakAppId = "rocks.shy.VacuumTube";
+      };
+      kodi = {
+        name = "Kodi";
+        flatpakAppId = "tv.kodi.Kodi";
+      };
+      hyprland = {
+        name = "Hyprland Desktop";
+        command = "${config.home.profileDirectory}/bin/comet-hyprland";
+        desktopId = "comet-hyprland";
+        icon = "desktop";
+      };
+      # For a Nix app: vlc = {name = "VLC"; package = pkgs.vlc; binary = "vlc";};
+    }
+    // lib.optionalAttrs config.programs.chromium.enable {
+      chromium = {
+        name = "Chromium";
+        command = "${config.programs.chromium.package}/bin/chromium";
+        desktopId = "chromium-browser";
+        icon = "chromium";
+        cleanEnvironment = true;
+      };
     };
-    chromium = {
-      name = "Chromium";
-      package = pkgs.chromium.override {enableWideVine = true;};
-      binary = "chromium";
-      desktopId = "chromium-browser";
-      icon = "chromium";
-      cleanEnvironment = true;
-    };
-    vacuumtube = {
-      name = "VacuumTube";
-      flatpakAppId = "rocks.shy.VacuumTube";
-    };
-    kodi = {
-      name = "Kodi";
-      flatpakAppId = "tv.kodi.Kodi";
-    };
-    hyprland = {
-      name = "Hyprland Desktop";
-      command = "${config.home.profileDirectory}/bin/comet-hyprland";
-      desktopId = "comet-hyprland";
-      icon = "desktop";
-    };
-    # For a Nix app: vlc = {name = "VLC"; package = pkgs.vlc; binary = "vlc";};
-  };
   launcherPath = key: "${config.home.homeDirectory}/.local/bin/comet-apps/${key}";
   desktopId = key: app: app.desktopId or (app.flatpakAppId or "comet-media-${key}");
   command = app:
@@ -59,33 +61,18 @@
   ));
   register = tools.register "comet-steam-apps" manifest;
 in {
-  imports = [
-    (args:
-      import "${inputs.flatpaks}/modules/home-manager.nix" (args
-        // {
-          pkgs = pkgs // {flatpak = tools.nativeFlatpak;};
-        }))
-  ];
   assertions =
     lib.mapAttrsToList (key: app: {
       assertion = builtins.length (builtins.filter (field: builtins.hasAttr field app) ["flatpakAppId" "package" "command"]) == 1;
       message = "Comet app ${key} must specify exactly one of flatpakAppId, package or command.";
     })
     apps;
-  services.flatpak = {
-    enable = true;
-    packages =
-      map (app: {
-        appId = app.flatpakAppId;
-        origin = "flathub";
-      })
-      (builtins.filter (app: app ? flatpakAppId) (builtins.attrValues apps));
-    uninstallUnmanaged = false;
-    uninstallUnused = false;
-    update.onActivation = false;
-    update.auto.enable = false;
-    restartOnFailure.enable = false;
-  };
+  services.flatpak.packages =
+    map (app: {
+      appId = app.flatpakAppId;
+      origin = "flathub";
+    })
+    (builtins.filter (app: app ? flatpakAppId) (builtins.attrValues apps));
   home.packages =
     [register]
     ++ map (app: app.package)

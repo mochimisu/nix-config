@@ -1,14 +1,22 @@
-{lib, ...}: let
+{
+  config,
+  lib,
+  ...
+}: let
   lua = lib.generators.mkLuaInline;
   xrealLua = action: lua (lib.replaceStrings ["@action@"] [action] (builtins.readFile ./xreal.lua));
 in {
-  wayland.windowManager.hyprland = {
+  wayland.windowManager.hyprland = lib.mkIf config.desktopCapabilities.nativeHyprland {
     systemd.enable = false;
     extraConfig = lib.mkAfter (builtins.readFile ./dell.lua);
     # Hyprland 0.57.2 can dereference a detached output in supportsWideColor
     # during workspace restoration on hotplug. Skip the automatic HDR probe.
     settings.config.render.cm_auto_hdr = 0;
     settings = {
+      config.input = {
+        kb_layout = "custom";
+        kb_variant = "dvorak-custom";
+      };
       # The Alice already places Backspace and backslash on the intended keys.
       device = map (name: {
         inherit name;
@@ -40,7 +48,7 @@ in {
             "hyprland.start"
             (lua ''
               function()
-                hl.exec_cmd("steam -silent")
+                ${lib.optionalString config.variables.gaming ''hl.exec_cmd("steam -silent")''}
                 _G.oasis_xreal_glasses_only = false
               end
             '')
@@ -60,11 +68,5 @@ in {
         }
       ];
     };
-  };
-
-  # custom full remapped keyboard
-  wayland.windowManager.hyprland.settings.config.input = {
-    kb_layout = "custom";
-    kb_variant = "dvorak-custom";
   };
 }

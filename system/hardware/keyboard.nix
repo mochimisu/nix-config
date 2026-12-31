@@ -34,8 +34,6 @@ let
     };
   '';
 in {
-  imports = [../../lib/options.nix];
-
   services.xserver.xkb.extraLayouts.custom = {
     description = "Custom layout";
     languages = ["eng"];

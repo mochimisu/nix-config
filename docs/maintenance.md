@@ -24,8 +24,23 @@ The [Nix shell commands](../home/shell/nix.nix) use the managed checkout.
 `nixdir` enters it. `nix-up` updates inputs and, on the NixOS path, refreshes
 the packaged ChatGPT release. `nix run .#update-chatgpt` runs the latter step
 alone. `nix-rs` and `nix-rsf` apply configurations and can change a running
-machine. The Macs use their selected nix-darwin command. SteamOS switches
-only the matching Home Manager output.
+machine. The Macs use their selected nix-darwin command. Each standalone
+home switches only its matching Home Manager output.
+
+## First switch after moving apps to Home Manager
+
+- On NixOS desktops check `flatpak info --system com.bambulab.BambuStudio`
+  and `flatpak info --user com.bambulab.BambuStudio`. The [3D printing group](../home/apps/3d-printing.nix)
+  installs the user copy and leaves existing system copies alone. Verify
+  the user copy opens with the expected profiles before retiring a shared install.
+- On macOS check for an existing `~/.aerospace.toml`. Reconcile any manual
+  changes with the [AeroSpace module](../home/apps/aerospace.nix) before switching.
+  Home Manager now owns its launch agent.
+- On Blackmoon check `systemctl --user status gaia-earth-sshfs gaia-stuff-sshfs`
+  after the switch. The [user units](../machines/blackmoon/home/mounts.nix)
+  keep the same names and mount paths.
+- User apps are available in the managed account after activation. For any
+  system service that runs one, declare the dependency in that service’s path.
 
 ## Review before publication
 

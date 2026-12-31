@@ -8,6 +8,7 @@
   imports = [
     ./services/immich.nix
     ./services/nix-cache.nix
+    ./services/syncthing.nix
     ./services/blackvue-sync.nix
     ./services/blackvue-viewer.nix
     ./services/ebooks.nix
@@ -48,17 +49,13 @@
   # Disable the GUI stack on this host by skipping the shared GUI module.
   services.xserver.enable = lib.mkForce false;
   services.pipewire.enable = lib.mkForce false;
-  variables.isGui = lib.mkForce false;
 
   # Don't block activation on "online" detection (the VM networking + bridges can
   # confuse nm-online and make rebuilds fail).
   systemd.services.NetworkManager-wait-online.enable = lib.mkForce false;
 
   environment.systemPackages =
-    [
-      pkgs.kitty.terminfo
-      pkgs.gh
-    ]
+    [pkgs.kitty.terminfo]
     ++ import ./storage/document-tools.nix {inherit config pkgs;};
 
   # FUSE's setuid helpers are required for user mounts.

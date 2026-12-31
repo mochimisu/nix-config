@@ -1,6 +1,8 @@
 {
+  # Local options from home/options.nix
   variables.keyboardLayout = "dvorak";
 
+  # Home Manager
   wayland.windowManager.hyprland.settings = {
     monitor = [
       {
@@ -17,9 +19,6 @@
       }
     ];
   };
-  imports = [
-    ../../../home/desktop/native.nix
-  ];
   home.shellAliases = {
     "fw-fan" = "sudo ectool fanduty";
     "fw-fan-auto" = "sudo ectool autofanctrl";

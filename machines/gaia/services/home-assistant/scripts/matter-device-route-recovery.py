@@ -12,6 +12,7 @@ from pathlib import Path
 
 from websockets.sync.client import connect
 
+WS = os.getenv("MATTER_WS_URL", "ws://127.0.0.1:5580/ws")
 FLEET_METRIC = 42702
 PANTRY_METRIC = 42701
 LEASE_SECONDS = 1200
@@ -21,7 +22,7 @@ STATE = Path("/run/matter-device-route-recovery/checks.json")
 
 
 def request(command, args):
-    with connect("ws://127.0.0.1:5580/ws", open_timeout=5, close_timeout=1,
+    with connect(WS, open_timeout=5, close_timeout=1,
                  max_size=16_000_000) as ws:
         ws.recv(timeout=5)
         ws.send(json.dumps({"message_id": "route-inventory", "command": command, "args": args}))

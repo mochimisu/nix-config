@@ -1,5 +1,6 @@
 # Gaia owns the cache server; system/nix configures cache clients.
 {pkgs, ...}: {
+  nix.settings.trusted-users = ["brandon"];
   services.nix-serve = {
     enable = true;
     # The Perl cache server imports Nix::Store. Nix 2.35 dropped those bindings.

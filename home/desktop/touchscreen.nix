@@ -4,20 +4,18 @@
   pkgs,
   ...
 }: let
-  touchscreenVars =
-    if builtins.hasAttr "touchscreen" config.variables
-    then config.variables.touchscreen
-    else {};
-  enable = touchscreenVars.enable or false;
-  enableScroll = touchscreenVars.enableScroll or true;
-  onScreenKeyboard = touchscreenVars.onScreenKeyboard or false;
-  enableHyprgrass =
-    if builtins.hasAttr "enableHyprgrass" touchscreenVars
-    then touchscreenVars.enableHyprgrass
-    else onScreenKeyboard;
-  enableHyprgrassWorkspaceSwipe = touchscreenVars.enableHyprgrassWorkspaceSwipe or true;
-  lisgdDevice = touchscreenVars.device or "/dev/input/touchscreen";
-  ydotoolSocket = touchscreenVars.ydotoolSocket or "/run/ydotoold.socket";
+  inherit
+    (config.variables.touchscreen)
+    enableScroll
+    onScreenKeyboard
+    enableHyprgrass
+    enableHyprgrassWorkspaceSwipe
+    hyprgrassBindm
+    hyprgrassConfig
+    hyprlandGesturesConfig
+    device
+    ydotoolSocket
+    ;
   defaultHyprgrassBinds = [
     ",swipe:3:u,togglefloating"
     ",swipe:3:d,fullscreen,1"
@@ -25,34 +23,13 @@
   ];
   hyprgrassBinds =
     defaultHyprgrassBinds
-    ++ (touchscreenVars.hyprgrassBinds or [])
+    ++ config.variables.touchscreen.hyprgrassBinds
     ++ lib.optionals onScreenKeyboard [
       ",swipe:4:u,exec,${wvkbdStartScript}"
       ",swipe:4:d,exec,${wvkbdStopScript}"
     ];
-  hyprgrassBindm =
-    touchscreenVars.hyprgrassBindm or [
-      ",longpress:2,movewindow"
-      ",longpress:3,resizewindow"
-    ];
-  enableHyprgrassBinds = enableHyprgrass && hyprgrassBinds != [];
-  enableHyprgrassBindm = enableHyprgrass && hyprgrassBindm != [];
-  enableHyprgrassWorkspaceGestures = enableHyprgrass && enableHyprgrassWorkspaceSwipe;
-  enableHyprgrassLuaConfig = enableHyprgrassBinds || enableHyprgrassBindm || enableHyprgrassWorkspaceGestures;
   hyprgrassPackage = pkgs.hyprlandPlugins.hyprgrass;
   hyprgrassPluginPath = "${hyprgrassPackage}/lib/libhyprgrass.so";
-  hyprgrassConfig =
-    touchscreenVars.hyprgrassConfig or {
-      sensitivity = 4.0;
-      long_press_delay = 400;
-      resize_on_border_long_press = true;
-      edge_margin = 10;
-    };
-  hyprlandGesturesConfig =
-    touchscreenVars.hyprlandGesturesConfig or {
-      workspace_swipe_touch = true;
-      workspace_swipe_cancel_ratio = 0.15;
-    };
   wvkbdStartScript = "${config.home.homeDirectory}/.config/hypr/wvkbd-mobintl-start.sh";
   wvkbdStopScript = "${config.home.homeDirectory}/.config/hypr/wvkbd-mobintl-stop.sh";
   splitCsv = value: lib.splitString "," value;
@@ -151,7 +128,7 @@
     ${lib.concatMapStrings hyprgrassBindmToLua hyprgrassBindm}
     end
 
-    ${lib.optionalString enableHyprgrassWorkspaceGestures ''
+    ${lib.optionalString enableHyprgrassWorkspaceSwipe ''
       if hl.plugin and hl.plugin.hyprgrass and hl.plugin.hyprgrass.gesture then
         hl.plugin.hyprgrass.gesture {
           pattern = { kind = "swipe", fingers = 3, direction = "horizontal" },
@@ -163,17 +140,16 @@
   lisgdScrollCmd = "${pkgs.ydotool}/bin/ydotool mousemove --wheel -- 0";
   lisgdScrollUp = "1,DU,*,*,P,${lisgdScrollCmd} -1";
   lisgdScrollDown = "1,UD,*,*,P,${lisgdScrollCmd} 1";
-  lisgdCommand = "${pkgs.lisgd}/bin/lisgd -d ${lisgdDevice} -t 60 -T 20 -m 1200 -r 20 -g \"${lisgdScrollUp}\" -g \"${lisgdScrollDown}\"";
+  lisgdCommand = "${pkgs.lisgd}/bin/lisgd -d ${device} -t 60 -T 20 -m 1200 -r 20 -g \"${lisgdScrollUp}\" -g \"${lisgdScrollDown}\"";
 in {
-  config = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && enable) (lib.mkMerge [
+  config = lib.mkMerge [
     {
+      variables.touchscreen.enable = true;
       home.sessionVariables = lib.mkIf enableScroll {
         YDOTOOL_SOCKET = ydotoolSocket;
       };
 
-      home.packages = lib.optionals enableScroll [
-        pkgs.lisgd
-      ];
+      home.packages = lib.optional enableScroll pkgs.lisgd ++ lib.optional onScreenKeyboard pkgs.wvkbd;
 
       systemd.user.services.lisgd = lib.mkIf enableScroll {
         Unit = {
@@ -236,8 +212,8 @@ in {
         '';
       };
     }
-    (lib.mkIf enableHyprgrassLuaConfig {
+    (lib.mkIf enableHyprgrass {
       wayland.windowManager.hyprland.extraConfig = hyprgrassLuaConfig;
     })
-  ]);
+  ];
 }

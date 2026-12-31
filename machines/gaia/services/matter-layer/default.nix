@@ -20,7 +20,7 @@ in {
     group = "users";
     port = 3010;
     openFirewall = true;
-    matterWsUrl = "ws://127.0.0.1:${toString config.gaia.homeAssistant.matterjs.port}/ws";
+    matterWsUrl = config.gaia.homeAssistant.matterjs.wsUrl;
     house = ./.;
     # Keep secrets as a runtime path; a Nix path literal is copied to the store.
     environmentFile = "/etc/secret/matter-reconcile.env";

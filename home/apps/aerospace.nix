@@ -1,6 +1,7 @@
 {pkgs, ...}: {
-  services.aerospace = {
-    enable = true; # toggles all launchd glue
+  programs.aerospace = {
+    enable = true;
+    launchd.enable = true;
     settings = {
       default-root-container-layout = "tiles";
       default-root-container-orientation = "auto";

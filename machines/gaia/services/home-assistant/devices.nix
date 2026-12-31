@@ -15,8 +15,7 @@
   # You can discover candidate keys with `matter-node-labels --list`.
   matterNodeLabelsJson = builtins.toJSON matterNodeLabels;
   matterServerUnit = "podman-matter-server.service";
-  matterWsPort = "5580";
-  matterWsUrl = "ws://127.0.0.1:${matterWsPort}/ws";
+  matterWsPort = toString config.gaia.homeAssistant.matterjs.port;
 
   pythonEnv = pkgs.python3.withPackages (ps: [
     ps.websockets
@@ -29,6 +28,7 @@
   matterNodeLabelsTool = pkgs.writeShellApplication {
     name = "matter-node-labels";
     runtimeInputs = [pythonEnv];
+    runtimeEnv.MATTER_WS_URL = config.gaia.homeAssistant.matterjs.wsUrl;
     text = ''
       export MATTER_NODE_LABELS_JSON='${matterNodeLabelsJson}'
       exec ${pythonEnv}/bin/python3 ${matterLabeler} "$@"
@@ -38,6 +38,7 @@
   matterHaNamerTool = pkgs.writeShellApplication {
     name = "matter-ha-namer";
     runtimeInputs = [pythonEnv];
+    runtimeEnv.MATTER_WS_URL = config.gaia.homeAssistant.matterjs.wsUrl;
     text = ''
       export MATTER_NODE_LABELS_JSON='${matterNodeLabelsJson}'
       exec ${pythonEnv}/bin/python3 ${matterHaNamer} "$@"
@@ -62,9 +63,6 @@ in {
     serviceConfig = {
       Type = "oneshot";
       EnvironmentFile = config.sops.secrets."matter-env".path;
-      Environment = [
-        "MATTER_WS_URL=${matterWsUrl}"
-      ];
       ExecStartPre = "${pkgs.bash}/bin/bash -c 'for i in {1..60}; do (echo > /dev/tcp/127.0.0.1/${matterWsPort}) >/dev/null 2>&1 && exit 0; sleep 1; done; echo matter-server ws not ready >&2; exit 1'";
       ExecStart = "${matterNodeLabelsTool}/bin/matter-node-labels";
     };
@@ -97,9 +95,6 @@ in {
     serviceConfig = {
       Type = "oneshot";
       EnvironmentFile = config.sops.secrets."matter-env".path;
-      Environment = [
-        "MATTER_WS_URL=${matterWsUrl}"
-      ];
       ExecStartPre = "${pkgs.bash}/bin/bash -c 'for i in {1..60}; do (echo > /dev/tcp/127.0.0.1/8123) >/dev/null 2>&1 && (echo > /dev/tcp/127.0.0.1/${matterWsPort}) >/dev/null 2>&1 && exit 0; sleep 1; done; echo HA or matter ws not ready >&2; exit 1'";
       ExecStart = "${matterHaNamerTool}/bin/matter-ha-namer";
     };

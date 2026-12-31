@@ -1,26 +1,34 @@
 # SteamOS owns the desktop, graphics drivers and application launch environment.
 {
   config,
+  inputs,
   pkgs,
   lib,
-  inputs,
   ...
 }: let
-  catalog = import ../../lib/packages.nix {inherit pkgs inputs;};
+  inherit (import ../../lib/packages.nix pkgs) tools fonts;
+  inherit (inputs.steamos-tools.lib.forPkgs pkgs) nativeFlatpak;
 in {
-  home.homeDirectory = "/home/${config.home.username}";
-  home.stateVersion = lib.mkForce "26.05";
-  home.packages = catalog.sharedApps ++ catalog.fonts;
-  fonts.fontconfig.enable = true;
-  targets.genericLinux = {
+  # Use SteamOS Flatpak and leave updates and existing installs to SteamOS.
+  imports = [
+    (args:
+      import "${inputs.flatpaks}/modules/home-manager.nix" (args
+        // {
+          pkgs = pkgs // {flatpak = nativeFlatpak;};
+        }))
+  ];
+  services.flatpak = {
     enable = true;
-    gpu.enable = false;
+    uninstallUnmanaged = false;
+    uninstallUnused = false;
+    update.onActivation = false;
+    update.auto.enable = false;
+    restartOnFailure.enable = false;
   };
 
-  # Leave account enrollment and existing native Obsidian registrations alone.
+  # Local application preferences
+  variables.isGui = true;
   variables.gitIdentity = false;
-  programs.wikimem.enable = lib.mkForce false;
-  xdg.configFile."obsidian/obsidian.json".force = lib.mkForce false;
   variables.desktopStyle = {
     apps.desktopIntegration.enable = false;
     shell.enable = false;
@@ -28,9 +36,19 @@ in {
     mediaFeedback.enable = false;
   };
 
-  programs.home-manager.enable = true;
+  # Home Manager
+  home.homeDirectory = "/home/${config.home.username}";
+  home.stateVersion = lib.mkForce "26.05";
+  # NixOS supplies these commands and fonts system-wide on managed hosts.
+  home.packages = tools ++ fonts;
+  fonts.fontconfig.enable = true;
+  targets.genericLinux = {
+    enable = true;
+    gpu.enable = false;
+  };
+
+  # Leave account enrollment alone.
+  programs.wikimem.enable = lib.mkForce false;
   # Rex uses the account's Bash login hook independently of the shell in tmux.
   programs.bash.enable = true;
-  programs.tmux.shell = lib.mkForce "${pkgs.zsh}/bin/zsh";
-  home.shellAliases.steam = lib.mkForce "steam";
 }

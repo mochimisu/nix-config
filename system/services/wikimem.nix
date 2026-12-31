@@ -10,7 +10,7 @@
 in {
   imports = [inputs.sops-nix.nixosModules.sops];
   options.services.wikimemClient = {
-    enable = lib.mkEnableOption "declarative Wikimem client credentials and routing" // {default = host != "oai-dev";};
+    enable = lib.mkEnableOption "declarative Wikimem client credentials and routing" // {default = true;};
     sopsFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default =

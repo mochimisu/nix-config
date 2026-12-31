@@ -26,7 +26,7 @@
     ];
     text = ''
       set -euo pipefail
-      export MATTERJS_THREAD_DATASET_WS_URL="''${1:-ws://127.0.0.1:${toString cfg.port}/ws}"
+      export MATTERJS_THREAD_DATASET_WS_URL="''${1:-${cfg.wsUrl}}"
       exec ${pythonEnv}/bin/python3 ${setThreadDatasetScript}
     '';
   };
@@ -41,6 +41,12 @@ in {
       type = lib.types.port;
       default = 5580;
       description = "WebSocket/dashboard port for Gaia's primary Matter backend.";
+    };
+    wsUrl = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      default = "ws://127.0.0.1:${toString cfg.port}/ws";
+      description = "Local endpoint used by Gaia's Matter services and command-line tools.";
     };
   };
 

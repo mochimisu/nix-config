@@ -1,6 +1,7 @@
 # SteamOS owns the system. This target manages only steamos's user environment.
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -18,10 +19,17 @@
     exec /usr/bin/vlc --codec=avcodec --no-one-instance --no-one-instance-when-started-from-file "$@"
   '';
 in {
-  imports = [./nested-desktop.nix ./media-apps.nix ./mpv-browser.nix ./obsidian.nix ./wikimem-secret.nix inputs.gaia-file-dispatch.homeManagerModules.comet];
+  imports = [
+    ../../../home/apps/dot-executor.nix
+    ./nested-desktop.nix
+    ./media-apps.nix
+    ./mpv-browser.nix
+    ./obsidian.nix
+    ./wikimem-secret.nix
+    inputs.gaia-file-dispatch.homeManagerModules.comet
+  ];
   services.gaiaMediaClient.enable = true;
   services.dot-executor = {
-    enable = true;
     hostName = "comet";
     environmentId = "ccarenv_b64_Y2NhcmVudl82YWZlYjliNWQ4MmM4MTkxYTY2Y2NhNjg0YTNlYjM3OA";
   };
@@ -41,8 +49,9 @@ in {
     Install.WantedBy = ["default.target"];
   };
   # Native SteamOS launchers do not search the Nix profile data directory.
-  xdg.dataFile."applications/chatgpt.desktop".source =
-    "${config.home.path}/share/applications/chatgpt.desktop";
+  xdg.dataFile."applications/chatgpt.desktop" = lib.mkIf config.variables.defaultApps {
+    source = "${config.home.path}/share/applications/chatgpt.desktop";
+  };
   xdg.dataFile."applications/mpv.desktop".source = pkgs.runCommand "comet-mpv.desktop" {} ''
     substitute ${cometMpv}/share/applications/mpv.desktop "$out" \
       --replace-fail 'TryExec=mpv' 'TryExec=${cometMpv}/bin/mpv' \

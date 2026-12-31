@@ -1,7 +1,7 @@
 # Shared kirakira defaults
 
-`system/desktop/default.nix` supplies `variables.desktopStyle.kirakira.enable = lib.mkDefault true`
-to its Home Manager users. `home/theme/kirakira` derives compatible per-effect
+`home/apps/hypr/default.nix` enables `variables.desktopStyle.kirakira.enable`
+by default on native Hyprland desktops. `home/theme/kirakira` derives compatible per-effect
 defaults and reuses the existing renderer/assets. Current NixOS desktop hosts are
 Blackmoon, Glasscastle, Espresso and Oasis. Gaia and standalone Home Manager
 configurations do not inherit this opt-in.

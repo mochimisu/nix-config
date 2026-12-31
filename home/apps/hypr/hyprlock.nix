@@ -1,8 +1,10 @@
 {
   pkgs,
+  lib,
   config,
   ...
-}: {
+}:
+lib.mkIf (!config.variables.nestedDesktop) {
   programs.hyprlock = {
     enable = true;
   };

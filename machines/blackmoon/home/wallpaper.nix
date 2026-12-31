@@ -2,10 +2,10 @@
   config,
   lib,
   pkgs,
-  skwdSuite,
+  inputs,
   ...
 }: let
-  suite = skwdSuite;
+  suite = inputs.skwd-wall.packages.${pkgs.stdenv.hostPlatform.system}.default;
   wallpaper = "${config.nixConfig.checkout}/untracked-assets/snowfall-in-forest-motionbgs-4k.mp4";
   cacheDir = "${config.xdg.cacheHome}/skwd-wall-v2";
   configDir = "${config.xdg.configHome}/skwd-wall-v2";
@@ -117,6 +117,7 @@
     '';
   };
 in {
+  variables.desktopStyle.launcher.wallpaperPackage = suite;
   home.packages = [suite];
   systemd.user.services.blackmoon-wallpaper = {
     Unit = {

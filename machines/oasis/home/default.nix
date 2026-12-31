@@ -4,13 +4,14 @@
   ...
 }: {
   imports = [
-    ../../../home/desktop/native.nix
-    ../../../home/desktop/touchscreen.nix
     ./fastfetch.nix
     ./hyprland.nix
     ./touchscreen.nix
   ];
 
+  home.packages = [pkgs.s-tui];
+
+  # Local options from home/options.nix
   variables.keyboardLayout = "dvorak";
   variables.mangohud = {
     cpuTemp = false;

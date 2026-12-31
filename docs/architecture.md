@@ -1,31 +1,60 @@
 # Configuration layout
 
-The [root flake](../flake.nix) selects inputs, host profiles and public outputs.
-A constructor connects each output to its modules. Machine directories remain
-explicit, so adding a directory alone cannot enable a host or service.
+Start with a machine’s `modules` list in [flake.nix](../flake.nix). Each entry
+uses the standard NixOS, nix-darwin or Home Manager constructor. The machine’s
+`configuration.nix` holds its system choices and `home/` holds account settings.
 
-| Output | Constructor | Composition |
-| --- | --- | --- |
-| `nixosConfigurations` | [mkNixosHost](../lib/mkNixosHost.nix) | Hardware, host policy, EFI boot, shared system, selected profiles and integrated Home Manager |
-| `darwinConfigurations` | [mkDarwinHost](../lib/mkDarwinHost.nix) | macOS system defaults, primary account and shared and host-specific homes |
-| `homeConfigurations` | [mkHome](../lib/mkHome.nix) | Standalone Home Manager with its own Nix package, shared home and selected modules |
-| `packages` | [Root outputs](../flake.nix) | Build entry points, including the [Gaia installer](../machines/gaia/installer.nix) |
+## Shared configuration
 
-## Desktop and packages
+| Import | What it provides |
+| --- | --- |
+| [common.nix](../system/common.nix) | NixOS account, networking, system tools and shared services |
+| [common-gui.nix](../system/common-gui.nix) | Login, graphics, UWSM, portals and audio |
+| [darwin.nix](../system/darwin.nix) | macOS account, Nix and Homebrew defaults |
+| [home](../home/default.nix) | Shell, user settings and theme |
+| [defaultApps](../home/apps/default.nix) | Everyday apps and their settings on Linux and macOS |
+| [gaming](../home/apps/gaming.nix) | Games, launchers and MangoHud. On NixOS the [system module](../system/gaming.nix) handles Steam, GameMode and kernel settings |
+| [printing](../home/apps/3d-printing.nix) | Bambu Studio as a user Flatpak with a system runtime |
+| [touchscreen](../home/desktop/touchscreen.nix) | Gestures, scrolling and [login keyboard support](../system/desktop/touchscreen.nix) |
 
-The [package catalog](../lib/packages.nix) supplies base packages, graphical
-applications and fonts. NixOS consumes those lists in the system and desktop
-profiles. SteamOS uses the same lists, filtering for platform support and
-broken packages. `exclusions` records the package names and reasons.
+## Selecting groups
 
-[System desktop modules](../system/desktop/) configure the compositor,
-greeter and session. [Home Manager](../home/desktop/) configures user-facing
-programs. UWSM owns the native graphical session. SteamOS owns its drivers
-and session even when Comet runs a nested desktop.
+Remove a group’s line from one machine’s `modules` list in [flake.nix](../flake.nix).
+For example, removing `gaming` drops Steam, its startup hooks, firewall rules
+and performance tuning together. The machine keeps its [preferred tuning](../system/options.nix)
+for the next time the group is selected. Standalone homes use the paths
+`./home/apps` and `./home/apps/gaming.nix` directly. SteamOS owns its native Steam session.
 
-Hosts set [typed policy](../lib/options.nix). The [capabilities module](../home/capabilities.nix)
-derives which desktop features can run. Styling reads these values without
-starting a compositor or a notification server. See [desktop styling](desktop-style.md).
+The NixOS desktops select `common`, `defaultApps`, `gui`, `gaming` and `printing`.
+Oasis and Espresso also select `touchscreen`. Without `gui`, the three desktop
+groups stay inactive. Without `defaultApps`, the desktop keeps the
+[tools used by its keybindings](../home/desktop/tools.nix).
+Gaia selects `common` and `defaultApps`. The [recovery ISO](../machines/gaia/installer.nix)
+uses Gaia’s system modules with its own boot setup.
+
+Keep app-specific options and actions with the module that provides them.
+Guard machine overrides with the corresponding service or group setting.
+Check the machine with the import removed as well as with it present.
+
+## Adding an app
+
+For an unconfigured utility, add a package to the appropriate [app group](../home/apps/).
+For a configured app, put the package, settings and launchers in one module,
+then import it from the group or machine. Prefer `programs.<app>.enable`
+when Home Manager already installs the package. Keep nixpkgs packages separate
+from local `inputs.<name>` references.
+
+For example, [Hyprland](../home/apps/hypr/default.nix) brings the compositor,
+bindings, wallpaper and lock settings together. The NixOS `gui` import pairs
+it with SDDM and UWSM. Comet imports the user module in its [nested session](../machines/comet/home/nested-desktop.nix)
+while SteamOS keeps control of the outer session. UWSM and the nested launcher
+each start their own session, so Home Manager’s Hyprland systemd integration stays off.
+
+Standard options such as `programs.*`, `services.*` and `home.*` come from the
+imported modules. This repo defines [`variables.*`](../home/options.nix),
+[`nixConfig.*`](../home/shell/nix.nix) and [desktop capabilities](../home/capabilities.nix).
+The [shared package lists](../lib/packages.nix) only cover utilities and fonts
+that NixOS installs system-wide and SteamOS profiles install per user.
 
 ## Choosing a home for code
 

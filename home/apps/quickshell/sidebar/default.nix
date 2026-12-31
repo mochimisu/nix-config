@@ -83,7 +83,7 @@ in {
           if config.variables.desktopStyle.kirakira.menus.enable
           then "true"
           else "false";
-        menuPaletteJson = builtins.toJSON ((lib.importJSON ../../../theme/app-palette.json)
+        menuPaletteJson = builtins.toJSON ((lib.importJSON ../../../../lib/app-palette.json)
           // {
             background = "#c2181d21";
           });
