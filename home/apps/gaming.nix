@@ -2,9 +2,15 @@
   config,
   lib,
   pkgs,
-  inputs,
   ...
-}: {
+}: let
+  # The source archive lacks Git metadata, so setuptools otherwise emits 0.0.0.
+  scController = pkgs.sc-controller.overrideAttrs (old: {
+    pname = "sccontroller";
+    nativeBuildInputs = old.nativeBuildInputs ++ [pkgs.python3Packages.setuptools-scm];
+    env = old.env // {SETUPTOOLS_SCM_PRETEND_VERSION = old.version;};
+  });
+in {
   imports = [
     ./mangohud.nix
     ./xivlauncher-rb.nix
@@ -22,8 +28,7 @@
     # The pinned Parsec .deb is amd64-only. Wine fails to evaluate on ARM.
     ++ lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [pkgs.parsec-bin pkgs.wine]
     ++ lib.optional (lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.itch) pkgs.itch
-    # Local packaging for SC Controller.
-    ++ [(inputs.sc-controller.lib.mkPackage pkgs)];
+    ++ [scController];
 
   # Keep FFXIV running when unfocused or on another monitor.
   wayland.windowManager.hyprland.settings.window_rule =

@@ -6,8 +6,6 @@ Keep third-party source patches, overlays and regression checks in the package f
 
 - Hyprgrass is pinned to upstream-supported commit `355ee6e6e95bdfdf051d8f23eba4973ae6a21bd7` using the Hyprland 0.57.1 compatibility mapping (see upstream `hyprpm.toml`). The old 0.56.2 pairing fails on the moved KeybindManager header. Advance this compatibility pin together with Hyprland; retain the tap-count patch. The old `callLuaFnBind` substitution is no longer needed.
 - wvkbd 0.21 moved motion-key lookup ahead of the swipe branch; `pkgs/wvkbd/wvkbd-nodrag.patch` must match that body while preserving disabled drag/popups and single-touch handling.
-- Avante 0.4.8 needs system AWS-LC and Oniguruma with the current Rust setup hook. `pkgs/avante-nvim/package.nix` adds them to its native library through a scoped package override; remove when upstream declares both dependencies.
-- XIVLauncher-RB upstream removed flake.nix. Keep nixos-xivlauncher-rb as a non-flake input and use the host package set to call its xivlauncher-rb directory. Upstream meta.platforms handles the x86_64-linux restriction.
 
 ## ChatGPT
 

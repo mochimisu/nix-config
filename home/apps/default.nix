@@ -3,11 +3,20 @@
   config,
   lib,
   pkgs,
-  inputs,
   ...
 }: let
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   inherit (config.desktopCapabilities) linuxGui;
+
+  # Expose only the two interpreter names from the Python environment.
+  pythonEnv = pkgs.python3.withPackages (ps: [ps.websockets]);
+  pythonCli = pkgs.runCommand "python-cli" {} ''
+    mkdir -p "$out/bin"
+    ln -s ${pythonEnv}/bin/python3 "$out/bin/python3"
+    ln -s ${pythonEnv}/bin/python3 "$out/bin/python"
+  '';
+  # Match the Python wheel distribution name checked at install time.
+  protonVpn = pkgs.proton-vpn.overrideAttrs {pname = "proton-vpn-gtk-app";};
 in {
   imports = [
     ./chatgpt.nix
@@ -61,9 +70,7 @@ in {
       obs-studio
       appimage-run
     ]))
-    # Local flakes in pkgs/.
-    ++ lib.optionals isLinux [
-      (inputs.python-cli.lib.mkPackage pkgs)
-    ]
-    ++ lib.optional linuxGui (inputs.proton-vpn.lib.mkPackage pkgs);
+    # Local packages.
+    ++ lib.optional isLinux pythonCli
+    ++ lib.optional linuxGui protonVpn;
 }

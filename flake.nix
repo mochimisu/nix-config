@@ -95,10 +95,6 @@
     };
 
     # Local package definitions and overlays in pkgs/
-    avante-nvim = {
-      url = "path:./pkgs/avante-nvim";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     chatgpt = {
       url = "path:./pkgs/chatgpt";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -137,30 +133,13 @@
       url = "path:./pkgs/mako-kirakira";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    proton-vpn = {
-      url = "path:./pkgs/proton-vpn";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    python-cli = {
-      url = "path:./pkgs/python-cli";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     qtvirtualkeyboard = {
       url = "path:./pkgs/qtvirtualkeyboard";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    sc-controller = {
-      url = "path:./pkgs/sc-controller";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wvkbd = {
       url = "path:./pkgs/wvkbd";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    xivlauncher-rb = {
-      url = "path:./pkgs/xivlauncher-rb";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.upstream.follows = "nixos-xivlauncher-rb";
     };
   };
   outputs = {
@@ -179,7 +158,7 @@
       };
 
     # System and Home Manager meet here. Each machine selects its own modules below.
-    common = {config, ...}: {
+    nixos = {config, ...}: {
       imports = [
         ./system/common.nix
         ./system/options.nix
@@ -241,25 +220,20 @@
         blackmoon = nixpkgs.lib.nixosSystem {
           specialArgs = {inherit inputs;};
           modules = [
-            common
+            nixos
             defaultApps
             gui
             gaming
             printing
             ./machines/blackmoon/hardware-configuration.nix
             ./machines/blackmoon/configuration.nix
-            ({config, ...}: {
-              home-manager.users.brandon =
-                if config.programs.hyprland.enable
-                then ./machines/blackmoon/home/desktop.nix
-                else ./machines/blackmoon/home;
-            })
+            {home-manager.users.brandon = ./machines/blackmoon/home;}
           ];
         };
         espresso = nixpkgs.lib.nixosSystem {
           specialArgs = {inherit inputs;};
           modules = [
-            common
+            nixos
             defaultApps
             gui
             gaming
@@ -273,7 +247,7 @@
         gaia = nixpkgs.lib.nixosSystem {
           specialArgs = {inherit inputs;};
           modules = [
-            common
+            nixos
             defaultApps
             ./machines/gaia/hardware-configuration.nix
             ./machines/gaia/configuration.nix
@@ -283,7 +257,7 @@
         glasscastle = nixpkgs.lib.nixosSystem {
           specialArgs = {inherit inputs;};
           modules = [
-            common
+            nixos
             defaultApps
             gui
             gaming
@@ -296,7 +270,7 @@
         oasis = nixpkgs.lib.nixosSystem {
           specialArgs = {inherit inputs;};
           modules = [
-            common
+            nixos
             defaultApps
             gui
             gaming

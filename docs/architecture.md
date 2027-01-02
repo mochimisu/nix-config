@@ -8,7 +8,7 @@ uses the standard NixOS, nix-darwin or Home Manager constructor. The machine’s
 
 | Import | What it provides |
 | --- | --- |
-| [common.nix](../system/common.nix) | NixOS account, networking, system tools and shared services |
+| [common.nix](../system/common.nix) | NixOS account, networking, SOPS, system tools and shared services |
 | [common-gui.nix](../system/common-gui.nix) | Login, graphics, UWSM, portals and audio |
 | [darwin.nix](../system/darwin.nix) | macOS account, Nix and Homebrew defaults |
 | [home](../home/default.nix) | Shell, user settings and theme |
@@ -25,15 +25,20 @@ and performance tuning together. The machine keeps its [preferred tuning](../sys
 for the next time the group is selected. Standalone homes use the paths
 `./home/apps` and `./home/apps/gaming.nix` directly. SteamOS owns its native Steam session.
 
-The NixOS desktops select `common`, `defaultApps`, `gui`, `gaming` and `printing`.
+The `nixos` group combines [common.nix](../system/common.nix), host options,
+EFI boot and Home Manager. The [Gaia recovery ISO](../machines/gaia/installer.nix)
+imports `common.nix` directly and supplies its own boot setup.
+
+The NixOS desktops select `nixos`, `defaultApps`, `gui`, `gaming` and `printing`.
 Oasis and Espresso also select `touchscreen`. Without `gui`, the three desktop
 groups stay inactive. Without `defaultApps`, the desktop keeps the
 [tools used by its keybindings](../home/desktop/tools.nix).
-Gaia selects `common` and `defaultApps`. The [recovery ISO](../machines/gaia/installer.nix)
-uses Gaia’s system modules with its own boot setup.
+Gaia selects `nixos` and `defaultApps`.
 
 Keep app-specific options and actions with the module that provides them.
 Guard machine overrides with the corresponding service or group setting.
+For example, [Blackmoon’s home](../machines/blackmoon/home/default.nix) loads
+its desktop settings only when NixOS enables Hyprland.
 Check the machine with the import removed as well as with it present.
 
 ## Adding an app
@@ -63,7 +68,8 @@ that NixOS installs system-wide and SteamOS profiles install per user.
 | Host service, device assignment, path or private runtime setting | `machines/<name>/` |
 | User preference, sidebar QML or a short configuration helper | [home](../home/) or the machine's `home/` |
 | Reusable first-party program or component with its own tests | [projects](../projects/README.md) |
-| Third-party derivation, dependency fix, overlay or patch | [pkgs](../pkgs/README.md) |
+| Small package override or wrapper used by one app or group | The owning [app module](../home/apps/) |
+| Shared third-party package, overlay or package with patches or tests | [pkgs](../pkgs/README.md) |
 | Separate release cycle or independently consumed tool | [Pinned external project](standalone-projects.md) |
 | Operations on the repository itself | [scripts](../scripts/) |
 

@@ -2,6 +2,15 @@
 
 Use [typed policy](options.nix) for configurable values and [derived capabilities](capabilities.nix) for desktop availability. Check the [desktop matrix](../projects/desktop-tools/style-tests/README.md) after changing either.
 
+## App packages
+
+Keep small, single-use overrides in the app or group that installs them. See
+[compatibility notes](../docs/pins.md) before removing a workaround.
+
+[XIVLauncher-RB](apps/xivlauncher-rb.nix) no longer provides a flake. Call its
+directory with the host package set and keep the upstream platform check for
+x86-64 Linux.
+
 ## Desktop ownership
 
 - UWSM owns the graphical session: keep Home Manager's Hyprland systemd integration disabled when UWSM is enabled.

@@ -4,7 +4,7 @@
   inputs,
   ...
 }: let
-  launcher = inputs.xivlauncher-rb.lib.mkPackage pkgs;
+  launcher = pkgs.callPackage "${inputs.nixos-xivlauncher-rb}/xivlauncher-rb" {};
 in {
   config = lib.mkIf (lib.meta.availableOn pkgs.stdenv.hostPlatform launcher) {
     home.packages = [launcher];

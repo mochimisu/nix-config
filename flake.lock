@@ -37,22 +37,6 @@
         "type": "github"
       }
     },
-    "avante-nvim": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/avante-nvim",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/avante-nvim",
-        "type": "path"
-      },
-      "parent": []
-    },
     "blackvue-sync": {
       "inputs": {
         "nixpkgs": [
@@ -1055,38 +1039,6 @@
         "type": "github"
       }
     },
-    "proton-vpn": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/proton-vpn",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/proton-vpn",
-        "type": "path"
-      },
-      "parent": []
-    },
-    "python-cli": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/python-cli",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/python-cli",
-        "type": "path"
-      },
-      "parent": []
-    },
     "qtvirtualkeyboard": {
       "inputs": {
         "nixpkgs": [
@@ -1123,7 +1075,6 @@
     },
     "root": {
       "inputs": {
-        "avante-nvim": "avante-nvim",
         "blackvue-sync": "blackvue-sync",
         "catppuccin": "catppuccin",
         "chatgpt": "chatgpt",
@@ -1151,19 +1102,15 @@
         "nixos-xivlauncher-rb": "nixos-xivlauncher-rb",
         "nixpkgs": "nixpkgs_4",
         "nixvim": "nixvim",
-        "proton-vpn": "proton-vpn",
-        "python-cli": "python-cli",
         "qtvirtualkeyboard": "qtvirtualkeyboard",
         "rose-pine-hyprcursor": "rose-pine-hyprcursor",
-        "sc-controller": "sc-controller",
         "sekai-shell": "sekai-shell",
         "skwd-wall": "skwd-wall",
         "sops-nix": "sops-nix",
         "steamos-tools": "steamos-tools",
         "tmux-rex-bridge": "tmux-rex-bridge",
         "wikimem-skill": "wikimem-skill",
-        "wvkbd": "wvkbd",
-        "xivlauncher-rb": "xivlauncher-rb"
+        "wvkbd": "wvkbd"
       }
     },
     "rose-pine-hyprcursor": {
@@ -1185,22 +1132,6 @@
         "repo": "rose-pine-hyprcursor",
         "type": "github"
       }
-    },
-    "sc-controller": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/sc-controller",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/sc-controller",
-        "type": "path"
-      },
-      "parent": []
     },
     "sekai-shell": {
       "inputs": {
@@ -1492,25 +1423,6 @@
         "repo": "xdg-desktop-portal-hyprland",
         "type": "github"
       }
-    },
-    "xivlauncher-rb": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "upstream": [
-          "nixos-xivlauncher-rb"
-        ]
-      },
-      "locked": {
-        "path": "./pkgs/xivlauncher-rb",
-        "type": "path"
-      },
-      "original": {
-        "path": "./pkgs/xivlauncher-rb",
-        "type": "path"
-      },
-      "parent": []
     }
   },
   "root": "root",

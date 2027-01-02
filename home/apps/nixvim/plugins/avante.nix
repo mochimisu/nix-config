@@ -1,15 +1,10 @@
-{
-  pkgs,
-  inputs,
-  ...
-}: {
+{pkgs, ...}: {
   programs.nixvim = {
     ###########################################################################
     # Plugins                                                                 #
     ###########################################################################
     plugins.avante = {
       enable = true;
-      package = inputs.avante-nvim.lib.mkPackage pkgs;
 
       # Core behaviour -------------------------------------------------------
       settings = {

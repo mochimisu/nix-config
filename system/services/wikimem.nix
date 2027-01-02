@@ -1,14 +1,12 @@
 {
   config,
   lib,
-  inputs,
   ...
 }: let
   cfg = config.services.wikimemClient;
   host = config.networking.hostName;
   encrypted = ../../secrets + "/wikimem-${host}.enc";
 in {
-  imports = [inputs.sops-nix.nixosModules.sops];
   options.services.wikimemClient = {
     enable = lib.mkEnableOption "declarative Wikimem client credentials and routing" // {default = true;};
     sopsFile = lib.mkOption {

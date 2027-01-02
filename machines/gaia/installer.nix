@@ -6,7 +6,6 @@ inputs: let
     system = "x86_64-linux";
     modules = [
       "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
-      inputs.sops-nix.nixosModules.sops
       ({lib, ...}: {
         boot.supportedFilesystems = lib.mkForce filesystems;
         boot.initrd.supportedFilesystems = lib.mkForce filesystems;

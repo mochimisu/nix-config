@@ -6,6 +6,7 @@
   ...
 }: {
   imports = [
+    inputs.sops-nix.nixosModules.sops
     ./nix
     ./nix/cache.nix
     ./services/obsidian-sync.nix
