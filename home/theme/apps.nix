@@ -142,17 +142,5 @@ in {
         color15 = p.text;
       };
     })
-    (lib.mkIf config.programs.rofi.enable {
-      # Retain the existing Rofi layout while replacing its palette variables.
-      programs.rofi.theme = lib.mkForce "blackmoon";
-      xdg.configFile."rofi/themes/blackmoon.rasi".text = ''
-        @import "mochi.rasi"
-        * {
-          bg0: ${p.background}ee; bg1: ${p.surface}; bg2: ${p.raised};
-          bg3: ${p.lavender}; bg4: ${p.selection};
-          fg0: ${p.text}; fg1: ${p.text}; fg2: ${p.teal};
-        }
-      '';
-    })
   ]);
 }

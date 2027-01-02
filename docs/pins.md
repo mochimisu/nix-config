@@ -19,7 +19,7 @@ old lock timestamps alone are not reasons to remove a dependency. Prefer targete
 | [Proton VPN](../home/apps/gui.nix) and [SC Controller](../home/apps/gaming.nix) | Match the Python distribution names and supply SC Controller’s release version to setuptools-scm | Remove when nixpkgs builds both with Python metadata checks enabled | 2026-12-25: Proton VPN 4.22.0 and SC Controller 0.7.6 passed metadata and package tests |
 | [Avante](../home/apps/nixvim/plugins/avante.nix) native library | Removed the Rust dependency override | nixpkgs packages Avante 0.5.0 with AWS-LC and Oniguruma | On 2027-01-01 the x86-64 Linux plugin matched the previous build byte for byte |
 | [wvkbd](../pkgs/wvkbd/) / [Qt virtual keyboard](../pkgs/qtvirtualkeyboard/) | Local layout, sizing and touch behavior | Remove only after equivalent behavior and device tests | 2026-10-14: retained |
-| [Codex zlib wrapper](../pkgs/codex-cli/) / X11 Rofi | Runtime library and host-specific behavior | Demonstrate upstream runtime fixes before removing | 2026-10-14: retained |
+| [Codex zlib wrapper](../pkgs/codex-cli/) | Runtime library | Demonstrate upstream runtime fixes before removing | 2026-10-14: retained |
 | SOPS Go-builder override | **Removed**: locked upstream now uses `buildGoModule` | Stock and overridden installer derivations were identical; shared NixOS and Comet HM shims removed | 2026-10-14 |
 
 ## Container images

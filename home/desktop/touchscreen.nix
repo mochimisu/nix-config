@@ -151,6 +151,12 @@ in {
 
       home.packages = lib.optional enableScroll pkgs.lisgd ++ lib.optional onScreenKeyboard pkgs.wvkbd;
 
+      wayland.windowManager.hyprland.settings.layer_rule = lib.optional onScreenKeyboard {
+        name = "wvkbd-order";
+        match.namespace = "^(wvkbd)$";
+        order = 0;
+      };
+
       systemd.user.services.lisgd = lib.mkIf enableScroll {
         Unit = {
           Description = "lisgd touchscreen gesture daemon";

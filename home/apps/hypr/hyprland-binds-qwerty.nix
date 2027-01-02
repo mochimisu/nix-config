@@ -12,8 +12,6 @@ in {
       {_args = [(lua "mod .. \" + M\"") (lua "hl.dsp.exit()")];}
       {_args = [(lua "mod .. \" + G\"") (lua "hl.dsp.exec_cmd(fileManager)")];}
       {_args = [(lua "mod .. \" + l\"") (lua "hl.dsp.window.float({ action = \"toggle\" })")];}
-      {_args = [(lua "mod .. \" + o\"") (lua "hl.dsp.exec_cmd(menu)")];}
-      {_args = [(lua "mod .. \" + SHIFT + o\"") (lua "hl.dsp.exec_cmd(menuAll)")];}
       {_args = [(lua "mod .. \" + r\"") (lua "hl.dsp.window.pseudo()")];}
       {_args = [(lua "mod .. \" + f\"") (lua "hl.dsp.layout(\"togglesplit\")")];}
 

@@ -6,6 +6,7 @@
 }: let
   cfg = config.variables.desktopStyle.launcher;
   launcher = config.programs.sekai-shell.launcher.package;
+  launch = lib.generators.mkLuaInline ''hl.dsp.exec_cmd("${launcher}/bin/sekai-launcher")'';
 in {
   imports = [inputs.sekai-shell.homeManagerModules.default];
   config = lib.mkIf cfg.enable {
@@ -14,15 +15,11 @@ in {
       hyprland = config.wayland.windowManager.hyprland.package;
       inherit (cfg) wallpaperPackage;
     };
-    # The shared Super+Space binding invokes menu; run/clipboard menus stay Rofi.
-    wayland.windowManager.hyprland.settings.menu._var = lib.mkForce "${launcher}/bin/sekai-launcher";
-    wayland.windowManager.hyprland.settings.bind = [
-      {
-        _args = [
-          "SUPER + ALT + space"
-          (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("${launcher}/bin/sekai-launcher")'')
-        ];
-      }
-    ];
+    wayland.windowManager.hyprland.settings.bind =
+      [
+        {_args = ["SUPER + space" launch];}
+        {_args = ["SUPER + ALT + space" launch];}
+      ]
+      ++ lib.optional (config.variables.keyboardLayout == "qwerty") {_args = ["SUPER + o" launch];};
   };
 }

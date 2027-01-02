@@ -48,7 +48,6 @@ in {
       cpuTemp = bool true "Display CPU temperature in MangoHud.";
       extraConfig = option types.lines "" "Additional MangoHud settings.";
     };
-    rofi.useX11 = bool false "Use the X11 Rofi package.";
     quickshellSidebar = {
       pttStateFile = str "" "Push-to-talk state file; empty hides the indicator.";
       screens = strings ["0"] "Sidebar output names or indices.";

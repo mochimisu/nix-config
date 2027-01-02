@@ -15,8 +15,6 @@ Coverage:
 - Kitty: dark #181d21 background at the user’s restored 0.6 opacity, #ffffff foreground, coordinated ANSI colors,
   teal selection/cursor and lavender secondary accents. Shared SSH OSC color
   hooks and all non-appearance settings remain unchanged.
-- Rofi: imports the existing mochi layout and overrides only palette variables;
-  menu background is 93% opaque.
 - Mako: #181d21 backgrounds at 60% opacity, matching Kitty, with opaque white
   text/icons and a Hyprland blur rule scoped to the verified `notifications`
   namespace. Teal borders/progress, lavender low-priority accent and red critical
@@ -24,9 +22,9 @@ Coverage:
 - Neovim: retains Ayu and plugins, overriding content/selection/popup colors and
   selected syntax groups. Airline retains its existing theme.
 
-Validation: Blackmoon Home Manager build passed; real GTK3, Qt5, Qt6 and Kitty
-renders were inspected on an isolated display. Effective Rofi theme parsing and
-Neovim Normal/Visual highlight reads passed. White text contrast is 16.98:1 on
+The Blackmoon Home Manager build passed. GTK3, Qt5, Qt6 and Kitty renders were
+inspected on an isolated display. Neovim Normal/Visual highlight reads passed.
+White text contrast is 16.98:1 on
 background, 14.39:1 on surface and 6.42:1 on selection.
 
 Historical deployment: the initial live application linked only the generated appearance files, shell

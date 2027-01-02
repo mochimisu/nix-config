@@ -24,7 +24,6 @@ in {
       pulseaudio
       discord
       proton-pass
-      caprine
       vlc
       signal-desktop
       ani-cli

@@ -24,8 +24,6 @@ in {
                 hl.exec_cmd("sleep 2 && blueman-applet")
                 hl.exec_cmd("sleep 2 && blueman-tray")
                 hl.exec_cmd("systemctl --user start hyprpolkitagent")
-                hl.exec_cmd("wl-paste --type text --watch cliphist store")
-                hl.exec_cmd("wl-paste --type image --watch cliphist store")
               ''}
                 hl.exec_cmd("hyprpaper")
               end
@@ -154,15 +152,6 @@ in {
           enabled = true;
           speed = 6;
           bezier = "default";
-        }
-      ];
-
-      bind = [
-        {
-          _args = [
-            (lua "mod .. \" + V\"")
-            (lua "hl.dsp.exec_cmd(\"cliphist list | rofi-touch --dmenu | cliphist decode | wl-copy\")")
-          ];
         }
       ];
     };

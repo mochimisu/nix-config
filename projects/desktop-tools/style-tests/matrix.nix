@@ -8,7 +8,7 @@
     s = c.variables.desktopStyle;
   in
     assert c.programs.mangohud.enable == c.variables.gaming;
-    assert c.programs.rofi.enable || !(c.xdg.configFile ? "rofi/themes/blackmoon.rasi"); {
+    assert c.programs.sekai-shell.launcher.enable == s.launcher.enable; {
       apps = s.apps.enable;
       desktopIntegration = s.apps.enable && s.apps.desktopIntegration.enable;
       notifications = s.notifications.enable;

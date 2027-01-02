@@ -70,10 +70,6 @@ in {
             ))
           ];
         }
-
-        # launcher
-        {_args = [(lua "mod .. \" + space\"") (lua "hl.dsp.exec_cmd(menu)")];}
-        {_args = [(lua "mod .. \" + SHIFT + space\"") (lua "hl.dsp.exec_cmd(menuAll)")];}
       ]
       ++ lib.optionals config.variables.gaming [
         {_args = [(lua "mod .. \" + F1\"") (lua "hl.dsp.exec_cmd(\"~/.config/hypr/gamemode.sh\")")];}

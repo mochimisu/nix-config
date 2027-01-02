@@ -19,12 +19,17 @@ shell styling, the phone and media feedback. Their SteamOS sessions and plugin
 environments remain owned by SteamOS. Comet's software renderer has not been
 validated for the launcher's shaders/video, so flat mode alone is insufficient.
 
-Home defaults require a Linux GUI. App-local colors cover managed Kitty, Rofi
-and Neovim. GTK/Qt integration additionally requires an existing GTK desktop and
+Home defaults require a Linux GUI. App-local colors cover managed Kitty and
+Neovim. GTK/Qt integration additionally requires an existing GTK desktop and
 excludes externally owned/nested sessions. Notifications require existing Mako;
 this module never enables a notification daemon. Shell/phone defaults require
 native managed Hyprland; media feedback additionally requires Mako. Standalone
 Home Manager cannot own system greeters or bootloaders.
+
+In Hyprland, [Sekai](../home/theme/launcher.nix) registers Super+Space and
+Super+Alt+Space, plus Super+O on QWERTY. Disabling Sekai leaves no launcher
+shortcut, as on Comet. Super+Shift+Space and Super+V are unbound. Super+F
+toggles floating windows.
 
 `system/common-gui.nix` imports `system/desktop/style`: the greeter defaults on for existing
 SDDM, and boot/console appearance for existing SDDM plus GRUB. Gaia does not import
