@@ -14,6 +14,7 @@ in {
     ./commentary.nix
     ./flash.nix
     ./hop.nix
+    ./obsidian.nix
     ./avante.nix
   ];
   programs.nixvim = {

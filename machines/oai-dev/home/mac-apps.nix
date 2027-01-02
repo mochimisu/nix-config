@@ -24,7 +24,7 @@
     '')
     macAppWrappers;
 in
-  lib.mkIf config.variables.defaultApps {
+  lib.mkIf config.variables.guiApps {
     # Expose GUI apps for Finder by creating lightweight wrappers in /Applications/Home-Manager
     # that forward to the Nix-provided binaries.
     home.activation.linkMacApplications = lib.hm.dag.entryAfter ["writeBoundary"] ''

@@ -5,6 +5,7 @@
 }: {
   imports = [
     ./p10k.nix
+    ./ssh-colors.nix
   ];
 
   programs.zsh = {

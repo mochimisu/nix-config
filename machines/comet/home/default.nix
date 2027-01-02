@@ -49,7 +49,7 @@ in {
     Install.WantedBy = ["default.target"];
   };
   # Native SteamOS launchers do not search the Nix profile data directory.
-  xdg.dataFile."applications/chatgpt.desktop" = lib.mkIf config.variables.defaultApps {
+  xdg.dataFile."applications/chatgpt.desktop" = lib.mkIf config.variables.guiApps {
     source = "${config.home.path}/share/applications/chatgpt.desktop";
   };
   xdg.dataFile."applications/mpv.desktop".source = pkgs.runCommand "comet-mpv.desktop" {} ''

@@ -1,4 +1,4 @@
-# Configured apps own their packages. Only plain utilities belong in these lists.
+# Common apps for graphical and headless homes.
 {
   config,
   lib,
@@ -6,7 +6,6 @@
   ...
 }: let
   inherit (pkgs.stdenv.hostPlatform) isLinux;
-  inherit (config.desktopCapabilities) linuxGui;
 
   # Expose only the two interpreter names from the Python environment.
   pythonEnv = pkgs.python3.withPackages (ps: [ps.websockets]);
@@ -15,20 +14,12 @@
     ln -s ${pythonEnv}/bin/python3 "$out/bin/python3"
     ln -s ${pythonEnv}/bin/python3 "$out/bin/python"
   '';
-  # Match the Python wheel distribution name checked at install time.
-  protonVpn = pkgs.proton-vpn.overrideAttrs {pname = "proton-vpn-gtk-app";};
 in {
   imports = [
-    ./chatgpt.nix
-    ./chromium.nix
     ./codex.nix
     ./nixvim
-    ./obsidian.nix
     ./rex.nix
-    ../desktop/tools.nix
   ];
-
-  variables.defaultApps = true;
 
   # Home Manager programs install their own packages.
   programs = {
@@ -55,22 +46,5 @@ in {
       lf
       pulsemixer
     ])
-    ++ lib.optionals linuxGui (lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) (with pkgs; [
-      wf-recorder
-      seahorse
-      pulseaudio
-      discord
-      proton-pass
-      caprine
-      vlc
-      signal-desktop
-      ani-cli
-      transmission-remote-gtk
-      ledger-live-desktop
-      obs-studio
-      appimage-run
-    ]))
-    # Local packages.
-    ++ lib.optional isLinux pythonCli
-    ++ lib.optional linuxGui protonVpn;
+    ++ lib.optional isLinux pythonCli;
 }

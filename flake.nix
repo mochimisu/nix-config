@@ -176,6 +176,7 @@
       };
     };
     defaultApps = {home-manager.sharedModules = [./home/apps];};
+    guiApps = {home-manager.sharedModules = [./home/apps/gui.nix];};
     gui = {
       imports = [./system/common-gui.nix];
       home-manager.sharedModules = [./home/apps/hypr];
@@ -222,6 +223,7 @@
           modules = [
             nixos
             defaultApps
+            guiApps
             gui
             gaming
             printing
@@ -235,6 +237,7 @@
           modules = [
             nixos
             defaultApps
+            guiApps
             gui
             gaming
             printing
@@ -259,6 +262,7 @@
           modules = [
             nixos
             defaultApps
+            guiApps
             gui
             gaming
             printing
@@ -272,6 +276,7 @@
           modules = [
             nixos
             defaultApps
+            guiApps
             gui
             gaming
             printing
@@ -290,6 +295,7 @@
           modules = [
             darwin
             defaultApps
+            guiApps
             ./machines/m2-air/configuration.nix
             {
               system.primaryUser = "brandonwang";
@@ -307,6 +313,7 @@
           modules = [
             darwin
             defaultApps
+            guiApps
             ./machines/oai-dev/configuration.nix
             {
               system.primaryUser = "brandonw";
@@ -326,6 +333,7 @@
           modules = [
             standalone
             ./home/apps
+            ./home/apps/gui.nix
             ./home/desktop
             ./home/apps/gaming.nix
             {
@@ -340,6 +348,7 @@
           modules = [
             standalone
             ./home/apps
+            ./home/apps/gui.nix
             ./home/platforms/steamos.nix
             ./home/apps/gaming.nix
             ./machines/cove/home
@@ -355,6 +364,7 @@
           modules = [
             standalone
             ./home/apps
+            ./home/apps/gui.nix
             ./home/platforms/steamos.nix
             ./home/apps/gaming.nix
             ./machines/comet/home

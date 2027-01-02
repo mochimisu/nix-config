@@ -3,7 +3,7 @@
   lib,
   ...
 }: let
-  inherit (config.variables) defaultApps gaming;
+  inherit (config.variables) guiApps gaming;
   lua = lib.generators.mkLuaInline;
   executable = path: {
     executable = true;
@@ -46,7 +46,7 @@ in {
     ];
 
     window_rule =
-      lib.optionals defaultApps [
+      lib.optionals guiApps [
         {
           name = "discord-workspace";
           match.class = "^(discord)$";
@@ -86,7 +86,7 @@ in {
           "hyprland.start"
           (lua ''
             function()
-              ${lib.optionalString defaultApps ''hl.exec_cmd("discord")''}
+              ${lib.optionalString guiApps ''hl.exec_cmd("discord")''}
               hl.exec_cmd("wlr-randr --output DP-3 --primary")
               hl.exec_cmd("DISPLAY=:1 xrandr --output DP-3 --primary")
               hl.exec_cmd("openrgb --profile /home/brandon/.config/OpenRGB/moon.orp")

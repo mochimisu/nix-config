@@ -12,7 +12,8 @@ uses the standard NixOS, nix-darwin or Home Manager constructor. The machine’s
 | [common-gui.nix](../system/common-gui.nix) | Login, graphics, UWSM, portals and audio |
 | [darwin.nix](../system/darwin.nix) | macOS account, Nix and Homebrew defaults |
 | [home](../home/default.nix) | Shell, user settings and theme |
-| [defaultApps](../home/apps/default.nix) | Everyday apps and their settings on Linux and macOS |
+| [defaultApps](../home/apps/default.nix) | Common tools such as Git, Nixvim and Codex, including on headless hosts |
+| [guiApps](../home/apps/gui.nix) | Graphical apps such as Obsidian, Chromium and ChatGPT on supported platforms |
 | [gaming](../home/apps/gaming.nix) | Games, launchers and MangoHud. On NixOS the [system module](../system/gaming.nix) handles Steam, GameMode and kernel settings |
 | [printing](../home/apps/3d-printing.nix) | Bambu Studio as a user Flatpak with a system runtime |
 | [touchscreen](../home/desktop/touchscreen.nix) | Gestures, scrolling and [login keyboard support](../system/desktop/touchscreen.nix) |
@@ -22,18 +23,21 @@ uses the standard NixOS, nix-darwin or Home Manager constructor. The machine’s
 Remove a group’s line from one machine’s `modules` list in [flake.nix](../flake.nix).
 For example, removing `gaming` drops Steam, its startup hooks, firewall rules
 and performance tuning together. The machine keeps its [preferred tuning](../system/options.nix)
-for the next time the group is selected. Standalone homes use the paths
-`./home/apps` and `./home/apps/gaming.nix` directly. SteamOS owns its native Steam session.
+for the next time the group is selected. Standalone homes import `./home/apps`,
+`./home/apps/gui.nix` and `./home/apps/gaming.nix` directly. SteamOS owns its native Steam session.
 
 The `nixos` group combines [common.nix](../system/common.nix), host options,
 EFI boot and Home Manager. The [Gaia recovery ISO](../machines/gaia/installer.nix)
 imports `common.nix` directly and supplies its own boot setup.
 
-The NixOS desktops select `nixos`, `defaultApps`, `gui`, `gaming` and `printing`.
-Oasis and Espresso also select `touchscreen`. Without `gui`, the three desktop
-groups stay inactive. Without `defaultApps`, the desktop keeps the
-[tools used by its keybindings](../home/desktop/tools.nix).
-Gaia selects `nixos` and `defaultApps`.
+Gaia selects `nixos` and `defaultApps`. Both Macs select `darwin`, `defaultApps`
+and `guiApps`. The NixOS desktops add `guiApps`, `gui`, `gaming` and `printing`
+to Gaia’s two groups. Oasis and Espresso also select `touchscreen`.
+
+On NixOS, `gui` supplies the Hyprland session. Removing `guiApps` leaves the
+session and its [keybinding tools](../home/desktop/tools.nix) in place.
+Removing `gui` disables the graphical groups. Nixvim includes the Obsidian
+plugin even on headless hosts. The graphical Obsidian app uses the same vault.
 
 Keep app-specific options and actions with the module that provides them.
 Guard machine overrides with the corresponding service or group setting.

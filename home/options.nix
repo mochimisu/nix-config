@@ -13,7 +13,7 @@
   settings = option (types.attrsOf types.anything);
 in {
   options.variables = {
-    defaultApps = bool false "Enable host settings for the default apps.";
+    guiApps = bool false "Enable host settings for the graphical app group.";
     gaming = bool false "Enable host gaming settings with the gaming app group.";
     isGui = bool false "Enable graphical Home Manager settings.";
     nestedDesktop = bool false "Run desktop settings inside an existing host session.";
@@ -38,7 +38,7 @@ in {
     };
     gitIdentity = bool true "Install the shared Git author identity.";
     keyboardLayout = option (types.enum ["qwerty" "dvorak"]) "qwerty" "Hyprland keyboard binding layout.";
-    obsidianVaultPath = option (types.nullOr types.str) null "Vault path; null uses the home-relative default.";
+    obsidianVaultPath = str "${config.home.homeDirectory}/Obsidian Vault" "Vault shared by Nixvim and Obsidian.";
     hyprpaper-config = option types.lines "" "Additional Hyprpaper configuration.";
     kitty = {
       sshBackground = str "" "SSH background override; empty uses host-derived color.";

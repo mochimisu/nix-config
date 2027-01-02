@@ -7,8 +7,9 @@ Valve's OS owns boot, networking, SSH, GPU drivers and the VR session.
 ## Configuration
 
 - The [SteamOS profile](../../home/platforms/steamos.nix) supplies native Flatpak
-  integration, tools and fonts. [Default](../../home/apps/default.nix) and
-  [gaming](../../home/apps/gaming.nix) apps check platform support. The pinned\n  Parsec client, Wine and XIVLauncher require x86-64. The nested
+  integration, tools and fonts. Comet selects [common apps](../../home/apps/default.nix),
+  [GUI apps](../../home/apps/gui.nix) and [gaming](../../home/apps/gaming.nix).
+  The pinned Parsec client, Wine and XIVLauncher require x86-64. The nested
   desktop imports [Hyprland](../../home/apps/hypr/default.nix).
   Bash remains the login shell, with Zsh inside tmux. Leave Git identity and
   Wikimem enrollment off.

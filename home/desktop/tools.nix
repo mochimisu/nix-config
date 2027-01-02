@@ -1,4 +1,4 @@
-# The desktop needs these for its bindings even without the default app group.
+# The desktop needs these for its bindings even without the GUI app group.
 {
   config,
   lib,

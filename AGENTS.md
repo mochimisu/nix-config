@@ -7,7 +7,7 @@ List each machine’s imports directly in [flake.nix](flake.nix).
 ## Boundaries
 
 - Keep user packages and settings together in [Home Manager](home/AGENTS.md).
-  Import the module from [default, gaming or 3D printing](home/apps/) or one
+  Import the module from [default, GUI, gaming or 3D printing](home/apps/) or one
   host’s home. Define local `variables` in [home/options.nix](home/options.nix).
 - Use [system modules](system/AGENTS.md) for hardware, boot, login and system
   services. UWSM owns the native Hyprland session. Keep account settings out

@@ -18,8 +18,9 @@ and pinned inputs each machine uses.
 - Put shared system settings in [common.nix](system/common.nix),
   [common-gui.nix](system/common-gui.nix) or [darwin.nix](system/darwin.nix).
 - Install each user app alongside its settings in [home/apps](home/apps/).
-  Select it through [default](home/apps/default.nix), [gaming](home/apps/gaming.nix)
-  or [3D printing](home/apps/3d-printing.nix). A machine can also import it directly.
+  Pick the group for [common apps](home/apps/default.nix), [GUI apps](home/apps/gui.nix),
+  [gaming](home/apps/gaming.nix) or [3D printing](home/apps/3d-printing.nix).
+  A machine can also import an app directly.
 - Build a first-party tool in [projects](projects/README.md) or package third-party
   software in [pkgs](pkgs/README.md). Each component has its own flake and owns
   its patches and tests.
